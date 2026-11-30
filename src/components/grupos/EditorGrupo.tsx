@@ -9,6 +9,8 @@ import {
   apagarGrupo,
   grupoDoApp,
   ID_LIVRE,
+  INTERVALO_MAXIMO,
+  INTERVALO_MINIMO,
   INTERVALOS,
   MENSAGENS_PRONTAS,
   MODOS,
@@ -56,7 +58,7 @@ type Props = { inicial: Grupo; novo: boolean };
 export function EditorGrupo({ inicial, novo }: Props) {
   const { cores } = useTema();
   const [g, setG] = useState<Grupo>(inicial);
-  const [folha, setFolha] = useState<'icone' | 'mensagem' | 'apps' | 'desfazer' | 'pausa' | null>(null);
+  const [folha, setFolha] = useState<'icone' | 'mensagem' | 'apps' | 'desfazer' | 'pausa' | 'intervalo' | null>(null);
   const livre = g.id === ID_LIVRE;
   const mudar = (parte: Partial<Grupo>) => setG((x) => ({ ...x, ...parte }));
   const nomeValido = g.nome.trim().length > 0;
@@ -148,6 +150,11 @@ export function EditorGrupo({ inicial, novo }: Props) {
                   atual={g.intervaloMin}
                   rotulo={(v) => `${v} min`}
                   onEscolher={(intervaloMin) => mudar({ intervaloMin })}
+                  extra={{
+                    rotulo: INTERVALOS.includes(g.intervaloMin) ? 'Personalizado' : `${g.intervaloMin} min · editar`,
+                    ativo: !INTERVALOS.includes(g.intervaloMin),
+                    onPress: () => setFolha('intervalo'),
+                  }}
                 />
               </Secao>
               <Secao titulo="Se você ignorar o lembrete">
@@ -332,6 +339,15 @@ export function EditorGrupo({ inicial, novo }: Props) {
         onFechar={() => setFolha(null)}
         onEscolher={(pausaSegundos) => {
           mudar({ pausaSegundos });
+          setFolha(null);
+        }}
+      />
+      <FolhaIntervalo
+        visivel={folha === 'intervalo'}
+        atual={g.intervaloMin}
+        onFechar={() => setFolha(null)}
+        onEscolher={(intervaloMin) => {
+          mudar({ intervaloMin });
           setFolha(null);
         }}
       />
@@ -554,6 +570,68 @@ function FolhaPausa({
             accessibilityRole="button"
             accessibilityLabel={`Mais ${d} segundos`}
             style={[styles.passoPausa, { backgroundColor: cores.bg.base, opacity: valor >= PAUSA_MAXIMA ? 0.4 : 1 }]}
+          >
+            <Texto estilo="Texto/Botões e rótulos">+{d}</Texto>
+          </Pressable>
+        ))}
+      </View>
+      <Botao rotulo={`Usar ${rotulo}`} onPress={() => onEscolher(valor)} />
+    </Folha>
+  );
+}
+
+/** Intervalo personalizado do "Cuidar tempo", em minutos (1 a 180). */
+function FolhaIntervalo({
+  visivel,
+  atual,
+  onFechar,
+  onEscolher,
+}: {
+  visivel: boolean;
+  atual: number;
+  onFechar: () => void;
+  onEscolher: (min: number) => void;
+}) {
+  const { cores } = useTema();
+  const [valor, setValor] = useState(atual);
+  const [aberta, setAberta] = useState(visivel);
+  if (visivel !== aberta) {
+    setAberta(visivel);
+    if (visivel) setValor(atual);
+  }
+  const somar = (d: number) => setValor((v) => Math.min(INTERVALO_MAXIMO, Math.max(INTERVALO_MINIMO, v + d)));
+  const rotulo = valor >= 60 ? `${Math.floor(valor / 60)} h${valor % 60 ? ` ${valor % 60} min` : ''}` : `${valor} min`;
+  return (
+    <Folha
+      visivel={visivel}
+      onFechar={onFechar}
+      titulo="Lembrar a cada"
+      descricao={`De ${INTERVALO_MINIMO} minuto a ${INTERVALO_MAXIMO / 60} horas entre um lembrete e outro.`}
+    >
+      <View style={styles.seletor}>
+        {[-5, -1].map((d) => (
+          <Pressable
+            key={d}
+            onPress={() => somar(d)}
+            disabled={valor <= INTERVALO_MINIMO}
+            accessibilityRole="button"
+            accessibilityLabel={`Menos ${-d} ${d === -1 ? 'minuto' : 'minutos'}`}
+            style={[styles.passoPausa, { backgroundColor: cores.bg.base, opacity: valor <= INTERVALO_MINIMO ? 0.4 : 1 }]}
+          >
+            <Texto estilo="Texto/Botões e rótulos">{d}</Texto>
+          </Pressable>
+        ))}
+        <Texto estilo="Títulos/Grande" style={styles.valorPausa} accessibilityLiveRegion="polite">
+          {rotulo}
+        </Texto>
+        {[1, 5].map((d) => (
+          <Pressable
+            key={d}
+            onPress={() => somar(d)}
+            disabled={valor >= INTERVALO_MAXIMO}
+            accessibilityRole="button"
+            accessibilityLabel={`Mais ${d} ${d === 1 ? 'minuto' : 'minutos'}`}
+            style={[styles.passoPausa, { backgroundColor: cores.bg.base, opacity: valor >= INTERVALO_MAXIMO ? 0.4 : 1 }]}
           >
             <Texto estilo="Texto/Botões e rótulos">+{d}</Texto>
           </Pressable>

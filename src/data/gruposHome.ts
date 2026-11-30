@@ -55,7 +55,10 @@ export const ORDEM_MODOS: Modo[] = ['nao-interromper', 'apenas-pausar', 'cuidar-
 /** Segundos de espera da pausa. */
 export const PAUSAS = [3, 5, 10, 15, 30];
 /** Minutos entre os lembretes do "Cuidar tempo". */
-export const INTERVALOS = [5, 10, 15, 20, 30, 45, 60];
+export const INTERVALOS = [1, 3, 5, 10, 15, 20, 30, 45, 60];
+/** Limites do intervalo personalizado do "Cuidar tempo", em minutos. */
+export const INTERVALO_MINIMO = 1;
+export const INTERVALO_MAXIMO = 180;
 /** O que a pessoa escolhe depois da pausa (mostrado como prévia no editor). */
 export const TEMPOS_NO_APP = [1, 3, 5, 10, 15, 30];
 
