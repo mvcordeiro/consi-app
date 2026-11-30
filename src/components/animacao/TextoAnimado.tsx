@@ -1,5 +1,14 @@
 import { useEffect, useRef } from 'react';
-import { Animated, Easing, Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Animated,
+  Easing,
+  Platform,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import { easing, tipografia, useTema, type EstiloDeTexto } from '@/theme';
 
@@ -47,10 +56,15 @@ export function TextoAnimado({
   style,
 }: Props) {
   const { cores } = useTema();
+  const { fontScale } = useWindowDimensions();
   const tipo = tipografia[estilo];
   const tamanho = tipo.fontSize ?? 16;
   const tracking = tipo.letterSpacing ?? 0;
   const espaco = tamanho * (ESPACO_EM[tipo.fontFamily ?? ''] ?? 0.27) + tracking;
+  // A entrelinha do DS é menor que a altura real da fonte (o acento de "É" passa do
+  // topo) e cada palavra é um Text isolado, que corta o que sai da própria caixa.
+  // Folga em cima e embaixo, devolvida na margem: o desenho cabe e o layout não muda.
+  const folga = Math.ceil(tamanho * fontScale * 0.35);
   const linhas = texto.split('\n');
   let indice = 0;
 
@@ -76,6 +90,8 @@ export function TextoAnimado({
                       // tracking negativo encolhe a caixa medida e o Android corta a última
                       // letra; devolvemos esse pedaço como padding e tiramos da margem
                       paddingRight: tracking < 0 ? -tracking : 0,
+                      paddingVertical: folga,
+                      marginVertical: -folga,
                       marginRight: ultima ? 0 : espaco - (tracking < 0 ? -tracking : 0),
                     },
                   ]}
