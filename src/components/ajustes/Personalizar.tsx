@@ -286,7 +286,7 @@ export function Personalizar() {
 
       <Ajuste
         titulo="Vibração"
-        icone="mao-doacao"
+       
         descricao="Toques leves ao arrastar, revelar drops e confirmar."
         acessorio={
           <Alternancia rotulo="Vibração" ligado={prefs.vibracao} onMudar={(vibracao) => definirPreferencias({ vibracao })} />

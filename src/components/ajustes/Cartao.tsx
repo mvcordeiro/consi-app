@@ -129,11 +129,11 @@ export function ListaLinks({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  ajuste: { gap: space[8], paddingVertical: space[16] },
-  linha: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
-  controle: { marginTop: space[4], gap: space[8] },
-  flex: { flex: 1, gap: space[2] },
+  ajuste: { gap: space[12], paddingVertical: space[24] },
+  linha: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
+  controle: { marginTop: space[8], gap: space[12] },
+  flex: { flex: 1, gap: space[4] },
   divisoria: { height: borderWidth.thin },
-  link: { flexDirection: 'row', alignItems: 'center', gap: space[12], minHeight: size['touch-target'] + space[16], paddingVertical: space[16] },
+  link: { flexDirection: 'row', alignItems: 'center', gap: space[12], minHeight: size['touch-target'] + space[16], paddingVertical: space[24] },
   selo: { width: 8, height: 8, borderRadius: 4 },
 });
