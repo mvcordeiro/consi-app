@@ -1,3 +1,6 @@
+    val novoMarco = marcoMs != marco || contandoParaCima != paraCima
+    // O formato escolhido tocando no timer vale por cima do estilo do grupo (ver alternarFormato).
+    val estiloPedido = prefs.getString("bolha-estilo-tocado", null) ?: estiloPedido
 package expo.modules.consipausa
 
 import android.animation.ValueAnimator
@@ -41,6 +44,9 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
   private var alvo: FrameLayout? = null
   private var params: WindowManager.LayoutParams? = null
   private var estilo = ""
+  private var fundo: GradientDrawable? = null
+  /** Nos últimos 15 s da contagem: bolha vermelha, pulsando, e o celular vibrando a cada segundo. */
+  private var urgente = false
   /** Até quando (ou desde quando, contando para cima) o timer conta, em ms do relógio. */
   private var marco = 0L
   private var paraCima = false
@@ -59,6 +65,7 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
       val agora = System.currentTimeMillis()
       val ms = if (paraCima) agora - marco else marco - agora
       t.text = formatar(ms, paraCima)
+      sinalizarFim(ms)
       ajustarATela()
       // próxima virada de segundo do marco (+ 15 ms de folga)
       val resto = ((ms % 1000) + 1000) % 1000
@@ -183,8 +190,65 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
     }
   }
 
+  /**
+   * Os últimos 15 s de uma contagem regressiva (ou ela toda, se for mais curta): a bolha fica
+   * vermelha e pulsa, e o celular dá um toque curto a cada segundo. Fora da janela (outra
+   * contagem, contando para cima ou o fim), tudo volta ao normal.
+   */
+  private fun sinalizarFim(ms: Long) {
+    val v = vista ?: return
+    val naJanela = !paraCima && ms in 1..JANELA_URGENTE_MS
+    if (naJanela != urgente) {
+      urgente = naJanela
+      fundo?.setColor(Color.parseColor(if (naJanela) COR_URGENTE else COR_FUNDO))
+      if (!naJanela) {
+        v.animate().cancel()
+        v.scaleX = 1f
+        v.scaleY = 1f
+      }
+    }
+    if (!naJanela) return
+    v.animate().scaleX(1.12f).scaleY(1.12f).setDuration(140).withEndAction {
+      v.animate().scaleX(1f).scaleY(1f).setDuration(220).start()
+    }.start()
+    vibrar(longArrayOf(0, 40), intArrayOf(0, 140))
+  }
+
+  /** Toque no timer: avança para o próximo formato e guarda a escolha. A contagem continua. */
+  private fun alternarFormato() {
+    if (vista == null) return
+    val proximo = FORMATOS[(FORMATOS.indexOf(estilo) + 1).mod(FORMATOS.size)]
+    prefs.edit().putString("bolha-estilo-tocado", proximo).apply()
+    val eraUrgente = urgente
+    esconder()
+    urgente = eraUrgente
+    criar(proximo)
+    handler.post(relogio)
+  }
+
+  private fun vibrar(tempos: LongArray, forcas: IntArray) {
+    try {
+      val vibrador = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as android.os.VibratorManager).defaultVibrator
+      } else {
+        @Suppress("DEPRECATION")
+        context.getSystemService(Context.VIBRATOR_SERVICE) as android.os.Vibrator
+      }
+      if (!vibrador.hasVibrator()) return
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        vibrador.vibrate(android.os.VibrationEffect.createWaveform(tempos, forcas, -1))
+      } else {
+        @Suppress("DEPRECATION")
+        vibrador.vibrate(tempos, -1)
+      }
+    } catch (_: Exception) {
+      // sem vibração: fica só a animação
+    }
+  }
+
   fun esconder() {
     handler.removeCallbacks(relogio)
+    urgente = false
     vista?.let { runCatching { wm.removeView(it) } }
     alvo?.let { runCatching { wm.removeView(it) } }
     vista = null
@@ -208,7 +272,7 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
     estilo = e
     val fonte = runCatching { ResourcesCompat.getFont(context, R.font.consi_sans_book) }.getOrNull() ?: Typeface.DEFAULT
     val fundo = GradientDrawable().apply {
-      setColor(Color.parseColor("#111D4F"))
+      setColor(Color.parseColor(if (urgente) COR_URGENTE else COR_FUNDO))
       setStroke(dpi(1f), Color.parseColor("#6A82EA"))
       cornerRadius = dp(999f)
       if (e == "bolha") shape = GradientDrawable.OVAL
@@ -272,6 +336,7 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
     telaH = tela.h
     v.setOnTouchListener(Arraste(v, p))
     runCatching { wm.addView(v, p) }.onFailure { return }
+    this.fundo = fundo
     vista = v
     texto = t
     params = p
@@ -361,7 +426,11 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
         }
         MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
           esconderAlvo()
-          if (!moveu) return true
+          if (!moveu) {
+            // Um toque (sem arrastar) troca o formato: vertical → horizontal → circular.
+            handler.post { alternarFormato() }
+            return true
+          }
           if (sobreAlvo) {
             sobreAlvo = false
             esconder()
@@ -398,3 +467,8 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
     }
   }
 }
+
+private const val COR_FUNDO = "#111D4F"
+private const val COR_URGENTE = "#C62F2F"
+private const val JANELA_URGENTE_MS = 15_000L
+private val FORMATOS = listOf("pilula", "faixa", "bolha")
