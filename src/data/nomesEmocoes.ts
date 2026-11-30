@@ -21,72 +21,79 @@ export const LIMITE_NOME_EMOCAO = 18;
 export const NOMES_POR_ESTILO: Record<Exclude<EstiloNomes, 'padrao'>, Record<string, string>> = {
   leve: {
     tristeza: 'Pra baixo',
-    vergonha: 'Sem jeito',
     ansioso: 'Agitado',
     preocupacao: 'Encucado',
     repulsa: 'Eca',
     nojo: 'Enjoado',
     arrependido: 'Vacilei',
-    culpa: 'Consciência pesada',
     tedio: 'Sem graça',
     desinteresse: 'Tanto faz',
     deboa: 'Tranquilo',
     tranquilidade: 'Calminho',
     alegria: 'Contente',
+    orgulho: 'Mandei bem',
     empolgacao: 'Animado',
+    desejo: 'Com vontade',
   },
   direto: {
     tristeza: 'Triste',
-    vergonha: 'Envergonhado',
     ansioso: 'Ansioso',
     preocupacao: 'Preocupado',
     repulsa: 'Com repulsa',
     nojo: 'Enojado',
     arrependido: 'Arrependido',
-    culpa: 'Culpado',
     tedio: 'Entediado',
     desinteresse: 'Desinteressado',
     deboa: 'Satisfeito',
     tranquilidade: 'Tranquilo',
     alegria: 'Feliz',
+    orgulho: 'Orgulhoso',
     empolgacao: 'Empolgado',
+    desejo: 'Querendo muito',
   },
   poetico: {
     tristeza: 'Chuva',
-    vergonha: 'Rubor',
     ansioso: 'Frio na barriga',
     preocupacao: 'Nuvem carregada',
     repulsa: 'Estômago virado',
     nojo: 'Nariz torcido',
     arrependido: 'Volta no tempo',
-    culpa: 'Pedra no sapato',
     tedio: 'Marasmo',
     desinteresse: 'Névoa',
     deboa: 'Calmaria',
     tranquilidade: 'Água parada',
     alegria: 'Sol',
+    orgulho: 'Peito estufado',
     empolgacao: 'Fogos',
+    desejo: 'Brilho no olho',
   },
 };
 
 /**
  * Até a 1.3 eram 14 emoções soltas; desde a 1.4 (#34) são 7 principais e 7 variações.
  * Check-ins e nomes gravados com os ids antigos são lidos com o id novo: nada se perde.
+ * Culpa e Vergonha (variações do primeiro arco da 1.4) passam para Arrependido, a variação de Triste.
  */
 export const ID_EMOCAO_ANTIGO: Record<string, string> = {
   medo: 'ansioso',
   raiva: 'repulsa',
   desprezo: 'nojo',
   satisfeito: 'deboa',
-  orgulho: 'alegria',
   admiracao: 'alegria',
   esperanca: 'alegria',
   fascinacao: 'empolgacao',
-  desejo: 'empolgacao',
+  culpa: 'arrependido',
+  vergonha: 'arrependido',
 };
 
 /** Emoções antigas que só trocaram de id: o nome que a pessoa deu continua valendo. */
-const NOME_PASSA_PARA: Record<string, string> = { medo: 'ansioso', desprezo: 'nojo', satisfeito: 'deboa' };
+const NOME_PASSA_PARA: Record<string, string> = {
+  medo: 'ansioso',
+  desprezo: 'nojo',
+  satisfeito: 'deboa',
+  fascinacao: 'empolgacao',
+  culpa: 'arrependido',
+};
 
 /** O id atual de uma emoção gravada com um id antigo (os atuais passam direto). */
 export const idEmocaoAtual = (id: string) => ID_EMOCAO_ANTIGO[id] ?? id;

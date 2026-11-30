@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, PanResponder, Platform, StyleSheet } from 'react-native';
 
 import { emocaoPorId, principais, useNomesEmocoes, type Emocao } from '@/data/emocoes';
+import { useMovimentoReduzido } from '@/data/preferencias';
 import { duration, easing, spaceFixo as space, useCoresSvg } from '@/theme';
 
 import { Texto } from '../Texto';
@@ -10,7 +11,7 @@ import { BalaoEmocao, LADO_BALAO, LADO_SVG_BALAO } from './BalaoEmocao';
 /**
  * Peças da escolha de emoção ("Leve a emoção até aqui"), usadas na hero da Home e no
  * check-in da tela de pausa: o arco das 7 emoções principais (#34), com o nome sempre à
- * vista, e a variação de cada uma, que aparece ao segurar a principal.
+ * vista (em cima de cada balão), e a variação de cada uma, que aparece ao segurar a principal.
  */
 
 const nativo = Platform.OS !== 'web';
@@ -25,48 +26,93 @@ const RAIO_SOLTAR = 80;
 const SEGURAR_MS = 400;
 /** Até quantos px o dedo pode andar e ainda contar como "segurar". */
 const TOLERANCIA_SEGURAR = 8;
-/** Altura reservada para o nome embaixo do balão. */
+/** Altura reservada para o nome em cima do balão. */
 const ALTURA_ROTULO = 22;
 /** A variação é um pouco menor que a principal. */
 const ESCALA_VARIACAO = 0.78;
 
-export type Lugar = { x: number; y: number; tamanho: number };
+export type Lugar = {
+  x: number;
+  y: number;
+  tamanho: number;
+  /** Leve inclinação do balão, em graus. */
+  giro?: number;
+};
 
 /** Lugar de cada emoção principal no arco e o da variação dela (para dentro do arco). */
 export type LugarArco = Lugar & { variacao: Lugar };
 
 /**
- * As principais num arco (meia elipse aberta para baixo): a primeira na ponta esquerda, a última
- * na direita, as do meio no alto. Os balões diminuem se a tela for estreita ou baixa.
+ * Desvios fixos de cada posição do arco, para ele não parecer feito com régua: raio (fração do
+ * raio), posição ao longo do arco (fração do espaço entre vizinhos) e inclinação (graus).
+ * São sempre os mesmos, então o arco não muda de um render para outro.
+ */
+const DESVIOS = [
+  { r: -0.02, a: 0.04, g: -4 },
+  { r: 0.03, a: -0.05, g: 3 },
+  { r: -0.01, a: 0.03, g: -2 },
+  { r: 0.03, a: 0, g: 2 },
+  { r: -0.02, a: -0.04, g: -3 },
+  { r: 0.02, a: 0.05, g: 4 },
+  { r: -0.03, a: -0.03, g: -2 },
+];
+const SEM_DESVIO = { r: 0, a: 0, g: 0 };
+/** Espaço mínimo, ao longo do arco, entre os centros de dois vizinhos (balão + nome + folga). */
+const FOLGA_VIZINHOS = 24;
+
+/**
+ * As principais num arco aberto para baixo, logo acima do boneco: a primeira na ponta esquerda,
+ * a última na direita, as do meio no alto. Os balões ficam no tamanho normal e são espalhados por
+ * igual ao longo da curva (pela distância, não pelo ângulo); a curva fica tão alta quanto for
+ * preciso para nenhum balão ou nome encostar no vizinho. O nome fica em cima de cada balão.
  */
 export function arcoLugares(n: number, largura: number, topo: number, fundo: number): LugarArco[] {
-  const margem = space[8];
-  const angulo = (i: number) => (Math.PI * i) / Math.max(1, n - 1);
-  // menor distância entre vizinhos numa elipse de raios (1, 1,1): define o tamanho dos balões
-  const passo = 2 * Math.sin(Math.PI / Math.max(1, n - 1) / 2);
-  const ladoDe = (t: number) => (LADO_SVG_BALAO * t) / LADO_BALAO;
-  let tamanho = LADO_BALAO;
-  let rx = 0;
-  let ry = 0;
-  let base = 0;
-  for (let k = 0; k < 6; k++) {
-    const lado = ladoDe(tamanho);
-    rx = Math.max(1, (largura - margem * 2 - lado) / 2);
-    base = fundo - lado - ALTURA_ROTULO;
-    ry = Math.max(1, Math.min(rx * 1.1, base - topo));
-    tamanho = Math.min(LADO_BALAO, (Math.min(rx, ry) * passo - ALTURA_ROTULO) * (LADO_BALAO / LADO_SVG_BALAO));
-  }
-  tamanho = Math.max(40, tamanho);
-  const lado = ladoDe(tamanho);
+  const margem = space[12];
+  const tamanho = LADO_BALAO;
+  const lado = LADO_SVG_BALAO;
   const cx = largura / 2;
+  // o balão de baixo encosta na área do boneco: a proximidade vem daqui, não de encolher os balões
+  const base = fundo - lado / 2;
+  const rx = Math.max(1, (largura - margem * 2 - lado) / 2);
+  const espaco = lado + ALTURA_ROTULO + FOLGA_VIZINHOS;
+  const precisa = espaco * Math.max(1, n - 1);
+  const alturaLivre = Math.max(1, base - lado / 2 - ALTURA_ROTULO - topo);
+  // comprimento da meia elipse (Ramanujan) para achar a altura que dá o espaço necessário
+  const meiaElipse = (ry: number) =>
+    (Math.PI / 2) * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)));
+  let ry = rx * 0.6;
+  while (meiaElipse(ry) < precisa && ry < alturaLivre) ry += 4;
+  ry = Math.min(ry, alturaLivre);
+
+  // pontos da curva com o comprimento acumulado, para espalhar por distância
+  const AMOSTRAS = 240;
+  const pontos = Array.from({ length: AMOSTRAS + 1 }, (_, k) => {
+    const t = (Math.PI * k) / AMOSTRAS;
+    return { t, x: -rx * Math.cos(t), y: -ry * Math.sin(t) };
+  });
+  const acumulado = [0];
+  for (let k = 1; k <= AMOSTRAS; k++) {
+    acumulado.push(acumulado[k - 1] + Math.hypot(pontos[k].x - pontos[k - 1].x, pontos[k].y - pontos[k - 1].y));
+  }
+  const total = acumulado[AMOSTRAS];
+  const passo = total / Math.max(1, n - 1);
+  const anguloEm = (d: number) => {
+    const alvo = Math.min(total, Math.max(0, d));
+    const k = Math.max(1, acumulado.findIndex((v) => v >= alvo));
+    const f = (alvo - acumulado[k - 1]) / Math.max(1e-6, acumulado[k] - acumulado[k - 1]);
+    return pontos[k - 1].t + (pontos[k].t - pontos[k - 1].t) * f;
+  };
+
   const tamVar = tamanho * ESCALA_VARIACAO;
-  const ladoVar = ladoDe(tamVar);
+  const ladoVar = (LADO_SVG_BALAO * tamVar) / LADO_BALAO;
   return Array.from({ length: n }, (_, i) => {
-    const a = angulo(i);
-    const centro = { x: cx - rx * Math.cos(a), y: base + lado / 2 - ry * Math.sin(a) };
-    // a variação vai para dentro do arco, na direção do centro da elipse
+    const desvio = DESVIOS[i % DESVIOS.length] ?? SEM_DESVIO;
+    const a = anguloEm(passo * (i + desvio.a));
+    const k = 1 + desvio.r;
+    const centro = { x: cx - rx * k * Math.cos(a), y: base - ry * k * Math.sin(a) };
+    // a variação vai para dentro do arco, na direção do centro da elipse, longe dos vizinhos
     const dx = cx - centro.x;
-    const dy = base + lado / 2 - centro.y + ry * 0.25;
+    const dy = base - centro.y;
     const d = Math.max(1, Math.hypot(dx, dy));
     const dist = lado / 2 + ladoVar / 2 + ALTURA_ROTULO;
     const cv = { x: centro.x + (dx / d) * dist, y: centro.y + (dy / d) * dist };
@@ -74,7 +120,8 @@ export function arcoLugares(n: number, largura: number, topo: number, fundo: num
       x: centro.x - lado / 2,
       y: centro.y - lado / 2,
       tamanho,
-      variacao: { x: cv.x - ladoVar / 2, y: cv.y - ladoVar / 2, tamanho: tamVar },
+      giro: desvio.g,
+      variacao: { x: cv.x - ladoVar / 2, y: cv.y - ladoVar / 2, tamanho: tamVar, giro: -desvio.g / 2 },
     };
   });
 }
@@ -161,6 +208,7 @@ export function BalaoArrastavel({
 }: Props) {
   useNomesEmocoes();
   const svg = useCoresSvg();
+  const parado = useMovimentoReduzido();
   const [pan] = useState(() => new Animated.ValueXY({ x: 0, y: 0 }));
   // 0 = onde começou o arraste, 1 = em cima da cabeça. O balão cresce conforme se aproxima.
   const [perto] = useState(() => new Animated.Value(0));
@@ -303,13 +351,13 @@ export function BalaoArrastavel({
         },
       ]}
     >
-      {/* O nome fica sempre à vista, embaixo do balão (#34); some quando o balão chega na cabeça. */}
+      {/* O nome fica sempre à vista, em cima do balão (#34); some quando o balão chega na cabeça. */}
       <Animated.View
         pointerEvents="none"
         style={[
           styles.nome,
           {
-            top: lado - (lado - lugar.tamanho) / 2 + space[4],
+            bottom: lado - (lado - lugar.tamanho) / 2 + space[4],
             opacity: Animated.multiply(
               opacidadeAtual,
               perto.interpolate({ inputRange: [0, 0.5], outputRange: [1, 0], extrapolate: 'clamp' }),
@@ -326,7 +374,13 @@ export function BalaoArrastavel({
           {emocao.nome}
         </Texto>
       </Animated.View>
-      <Animated.View style={{ opacity: opacidadeAtual, transform: [{ scale: crescer }] }}>
+      <Animated.View
+        style={{
+          opacity: opacidadeAtual,
+          // a leve inclinação some com o movimento reduzido
+          transform: [{ scale: crescer }, { rotate: `${parado ? 0 : (lugar.giro ?? 0)}deg` }],
+        }}
+      >
         <BalaoEmocao
           Svg={emocao.Svg}
           Textura={emocao.Textura}

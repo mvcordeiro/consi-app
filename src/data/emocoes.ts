@@ -1,44 +1,38 @@
 /**
- * Emoções do Consi (#34): 7 principais num arco, da mais difícil à mais leve, e uma variação
- * de cada, que aparece ao segurar a principal.
+ * Emoções do Consi (#34): 7 principais num arco e uma variação de cada, que aparece ao segurar
+ * a principal.
  *
- * Nomenclatura escolhida: a proposta "Direta" do #34 (Triste → Vergonha, Repulsa → Nojo,
- * Arrependido → Culpa, Tédio → Desinteresse, De boa → Tranquilidade, Alegria → Empolgação,
- * Ansioso → Preocupação). É a que soa mais natural em PT-BR, cabe nos balões e é ampla o
- * bastante para várias situações; a "Descritiva" é formal demais e a "Cotidiana" é vaga
- * ("Bem", "Peso"). Os outros jeitos de falar ficam nos estilos de Ajustes (nomesEmocoes.ts).
+ * Ordem por valência, da mais desagradável à mais agradável, com Tédio no meio exato:
+ * Triste, Repulsa, Ansioso | Tédio | De boa, Alegria, Empolgação. Cada variação é parente
+ * da sua principal: Triste → Arrependido, Repulsa → Nojo, Ansioso → Preocupação,
+ * Tédio → Desinteresse, De boa → Tranquilidade, Alegria → Orgulho, Empolgação → Desejo.
+ * Arrependido deixou de ser principal e virou a variação de Triste; Empolgação subiu para o arco.
  *
- * Ordem: o #34 põe Ansioso na ponta positiva, mas ansiedade não é uma emoção agradável;
- * Ansioso fica logo depois de Triste, entre as difíceis.
+ * Nomes no estilo "Direta" do #34, que soa natural em PT-BR e cabe nos balões. Os outros jeitos
+ * de falar ficam nos estilos de Ajustes (nomesEmocoes.ts).
  *
- * Ids antigos (medo, raiva, satisfeito…) são lidos como os novos: ver ID_EMOCAO_ANTIGO.
+ * Ids antigos (medo, raiva, culpa, vergonha…) são lidos como os atuais: ver ID_EMOCAO_ANTIGO.
  * A emoção escolhida fica salva no aparelho e vale só para o dia.
  */
 
-import Admiracao from '../../assets/home/emocoes/emocao-admiracao.svg';
 import Alegria from '../../assets/home/emocoes/emocao-alegria.svg';
 import Desejo from '../../assets/home/emocoes/emocao-desejo.svg';
-import Desprezo from '../../assets/home/emocoes/emocao-desprezo.svg';
 import Esperanca from '../../assets/home/emocoes/emocao-esperanca.svg';
 import Fascinacao from '../../assets/home/emocoes/emocao-fascinacao.svg';
 import Medo from '../../assets/home/emocoes/emocao-medo.svg';
 import Orgulho from '../../assets/home/emocoes/emocao-orgulho.svg';
-import Raiva from '../../assets/home/emocoes/emocao-raiva.svg';
 import Repulsa from '../../assets/home/emocoes/emocao-repulsa.svg';
 import Satisfeito from '../../assets/home/emocoes/emocao-satisfeito.svg';
 import Tedio from '../../assets/home/emocoes/emocao-tedio.svg';
 import Tristeza from '../../assets/home/emocoes/emocao-tristeza.svg';
 import Vazio from '../../assets/home/emocoes/emocao-vazio.svg';
 import Vergonha from '../../assets/home/emocoes/emocao-vergonha.svg';
-import AdmiracaoTextura from '../../assets/home/emocoes/emocao-admiracao-textura.svg';
 import AlegriaTextura from '../../assets/home/emocoes/emocao-alegria-textura.svg';
 import DesejoTextura from '../../assets/home/emocoes/emocao-desejo-textura.svg';
-import DesprezoTextura from '../../assets/home/emocoes/emocao-desprezo-textura.svg';
 import EsperancaTextura from '../../assets/home/emocoes/emocao-esperanca-textura.svg';
 import FascinacaoTextura from '../../assets/home/emocoes/emocao-fascinacao-textura.svg';
 import MedoTextura from '../../assets/home/emocoes/emocao-medo-textura.svg';
 import OrgulhoTextura from '../../assets/home/emocoes/emocao-orgulho-textura.svg';
-import RaivaTextura from '../../assets/home/emocoes/emocao-raiva-textura.svg';
 import RepulsaTextura from '../../assets/home/emocoes/emocao-repulsa-textura.svg';
 import SatisfeitoTextura from '../../assets/home/emocoes/emocao-satisfeito-textura.svg';
 import TedioTextura from '../../assets/home/emocoes/emocao-tedio-textura.svg';
@@ -82,35 +76,34 @@ type Base = Omit<Emocao, 'nome' | 'nomeOriginal'> & { nome: string };
 const C = { cx: 43.4922, cy: 44.8477 };
 const C2 = { cx: 43.4922, cy: 44.8481 };
 
-/** As 7 principais, na ordem do arco (da esquerda para a direita). */
+/** As 7 principais, na ordem do arco (da esquerda para a direita, da mais difícil à mais leve). */
 const PRINCIPAIS: Base[] = [
-  { id: 'tristeza', nome: 'Triste', Svg: Tristeza, Textura: TristezaTextura, circulo: C, variacao: 'vergonha' },
+  { id: 'tristeza', nome: 'Triste', Svg: Tristeza, Textura: TristezaTextura, circulo: C, variacao: 'arrependido' },
+  { id: 'repulsa', nome: 'Repulsa', Svg: Repulsa, Textura: RepulsaTextura, circulo: C, variacao: 'nojo' },
   // PROVISÓRIO: usa a arte de Medo; falta o SVG e a textura de Ansioso
   { id: 'ansioso', nome: 'Ansioso', Svg: Medo, Textura: MedoTextura, circulo: C2, variacao: 'preocupacao' },
-  { id: 'repulsa', nome: 'Repulsa', Svg: Repulsa, Textura: RepulsaTextura, circulo: C, variacao: 'nojo' },
-  // PROVISÓRIO: usa a arte de Raiva; falta o SVG e a textura de Arrependido
-  { id: 'arrependido', nome: 'Arrependido', Svg: Raiva, Textura: RaivaTextura, circulo: C, variacao: 'culpa' },
   { id: 'tedio', nome: 'Tédio', Svg: Tedio, Textura: TedioTextura, circulo: C2, variacao: 'desinteresse' },
   // PROVISÓRIO: usa a arte de Satisfeito; falta o SVG e a textura de De boa
   { id: 'deboa', nome: 'De boa', Svg: Satisfeito, Textura: SatisfeitoTextura, circulo: C, variacao: 'tranquilidade' },
-  { id: 'alegria', nome: 'Alegria', Svg: Alegria, Textura: AlegriaTextura, circulo: { cx: 44, cy: 44.8477 }, variacao: 'empolgacao' },
+  { id: 'alegria', nome: 'Alegria', Svg: Alegria, Textura: AlegriaTextura, circulo: { cx: 44, cy: 44.8477 }, variacao: 'orgulho' },
+  // PROVISÓRIO: usa a arte de Fascinação; falta o SVG e a textura de Empolgação
+  { id: 'empolgacao', nome: 'Empolgação', Svg: Fascinacao, Textura: FascinacaoTextura, circulo: C, variacao: 'desejo' },
 ];
 
 /** As 7 variações, na mesma ordem das principais. */
 const VARIACOES: Base[] = [
-  { id: 'vergonha', nome: 'Vergonha', Svg: Vergonha, Textura: VergonhaTextura, circulo: C, principal: 'tristeza' },
-  // PROVISÓRIO: usa a arte de Admiração; falta o SVG e a textura de Preocupação
-  { id: 'preocupacao', nome: 'Preocupação', Svg: Admiracao, Textura: AdmiracaoTextura, circulo: C, principal: 'ansioso' },
-  // PROVISÓRIO: usa a arte de Desprezo; falta o SVG e a textura de Nojo
-  { id: 'nojo', nome: 'Nojo', Svg: Desprezo, Textura: DesprezoTextura, circulo: { cx: 43.8896, cy: 44.8481 }, principal: 'repulsa' },
-  // PROVISÓRIO: usa a arte de Desejo; falta o SVG e a textura de Culpa
-  { id: 'culpa', nome: 'Culpa', Svg: Desejo, Textura: DesejoTextura, circulo: { cx: 43.4932, cy: 44.8477 }, principal: 'arrependido' },
-  // PROVISÓRIO: usa a arte de Orgulho; falta o SVG e a textura de Desinteresse
-  { id: 'desinteresse', nome: 'Desinteresse', Svg: Orgulho, Textura: OrgulhoTextura, circulo: C2, principal: 'tedio' },
+  // PROVISÓRIO: usa a arte de Vergonha; falta o SVG e a textura de Arrependido
+  { id: 'arrependido', nome: 'Arrependido', Svg: Vergonha, Textura: VergonhaTextura, circulo: C, principal: 'tristeza' },
+  // PROVISÓRIO: usa a arte de Repulsa; falta o SVG e a textura de Nojo
+  { id: 'nojo', nome: 'Nojo', Svg: Repulsa, Textura: RepulsaTextura, circulo: C, principal: 'repulsa' },
+  // PROVISÓRIO: usa a arte de Medo; falta o SVG e a textura de Preocupação
+  { id: 'preocupacao', nome: 'Preocupação', Svg: Medo, Textura: MedoTextura, circulo: C2, principal: 'ansioso' },
+  // PROVISÓRIO: usa a arte de Tédio; falta o SVG e a textura de Desinteresse
+  { id: 'desinteresse', nome: 'Desinteresse', Svg: Tedio, Textura: TedioTextura, circulo: C2, principal: 'tedio' },
   // PROVISÓRIO: usa a arte de Esperança; falta o SVG e a textura de Tranquilidade
   { id: 'tranquilidade', nome: 'Tranquilidade', Svg: Esperanca, Textura: EsperancaTextura, circulo: C2, principal: 'deboa' },
-  // PROVISÓRIO: usa a arte de Fascinação; falta o SVG e a textura de Empolgação
-  { id: 'empolgacao', nome: 'Empolgação', Svg: Fascinacao, Textura: FascinacaoTextura, circulo: C, principal: 'alegria' },
+  { id: 'orgulho', nome: 'Orgulho', Svg: Orgulho, Textura: OrgulhoTextura, circulo: C2, principal: 'alegria' },
+  { id: 'desejo', nome: 'Desejo', Svg: Desejo, Textura: DesejoTextura, circulo: { cx: 43.4932, cy: 44.8477 }, principal: 'empolgacao' },
 ];
 
 const comNome = ({ nome, ...e }: Base): Emocao => ({
@@ -129,8 +122,8 @@ export const variacoes: Emocao[] = VARIACOES.map(comNome);
 export const emocoes: Emocao[] = [...principais, ...variacoes];
 
 /** Agradáveis e difíceis (Sua semana e Reflexões); Tédio e Desinteresse ficam no meio. */
-export const AGRADAVEIS = new Set(['deboa', 'tranquilidade', 'alegria', 'empolgacao']);
-export const DIFICEIS = new Set(['tristeza', 'vergonha', 'ansioso', 'preocupacao', 'repulsa', 'nojo', 'arrependido', 'culpa']);
+export const AGRADAVEIS = new Set(['deboa', 'tranquilidade', 'alegria', 'orgulho', 'empolgacao', 'desejo']);
+export const DIFICEIS = new Set(['tristeza', 'arrependido', 'repulsa', 'nojo', 'ansioso', 'preocupacao']);
 
 /**
  * PROVISÓRIO: o widget e o ícone do app (módulo nativo consi-widgets) só têm a arte das emoções
@@ -138,12 +131,11 @@ export const DIFICEIS = new Set(['tristeza', 'vergonha', 'ansioso', 'preocupacao
  */
 const ARTE_NATIVA: Record<string, string> = {
   ansioso: 'medo',
-  arrependido: 'raiva',
+  arrependido: 'vergonha',
   deboa: 'satisfeito',
-  preocupacao: 'admiracao',
-  nojo: 'desprezo',
-  culpa: 'desejo',
-  desinteresse: 'orgulho',
+  preocupacao: 'medo',
+  nojo: 'repulsa',
+  desinteresse: 'tedio',
   tranquilidade: 'esperanca',
   empolgacao: 'fascinacao',
 };

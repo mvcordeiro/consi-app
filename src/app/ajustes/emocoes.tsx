@@ -8,7 +8,7 @@ import { CampoTexto } from '@/components/CampoTexto';
 import { Folha } from '@/components/Folha';
 import { BalaoEmocao } from '@/components/home/BalaoEmocao';
 import { Texto } from '@/components/Texto';
-import { emocoes, useNomesEmocoes, type Emocao } from '@/data/emocoes';
+import { emocaoPorId, principais, useNomesEmocoes, type Emocao } from '@/data/emocoes';
 import { vibrarSucesso } from '@/data/haptica';
 import {
   LIMITE_NOME_EMOCAO,
@@ -22,17 +22,25 @@ import { space, useTema } from '@/theme';
 
 const gravar = (nomesEmocoes: NomesEmocoes) => definirPreferencias({ nomesEmocoes });
 
+/** Uma emoção principal e a variação dela (a que aparece ao segurar no check-in). */
+type Par = { principal: Emocao; variacao?: Emocao };
+const pares = (): Par[] => principais.map((p) => ({ principal: p, variacao: emocaoPorId(p.variacao) }));
+
+const trocado = (e: Emocao) => e.nome !== e.nomeOriginal;
+const falar = (e: Emocao) => (trocado(e) ? `${e.nome}, era ${e.nomeOriginal}` : e.nome);
+
 /**
  * Ajustes → Personalizar → Nomes das emoções (Figma: "Nomes das emoções · grade").
- * Tocar numa emoção abre a folha para escrever o nome dela. O nome novo aparece em todo o app e
+ * As 7 emoções principais na ordem do arco, cada uma com a sua variação pequena ao lado.
+ * Tocar num par abre a folha para escrever o nome das duas. O nome novo aparece em todo o app e
  * nos widgets. No fim da página, um link volta todos aos nomes padrão.
  */
 export default function PaginaNomesEmocoes() {
   const { cores } = useTema();
   const nomes = useNomesEmocoes();
   const [aviso, mostrarAviso] = useAviso({ comBarra: false });
-  // A emoção da folha continua montada enquanto a folha desce.
-  const [folha, setFolha] = useState<{ emocao: Emocao; visivel: boolean } | null>(null);
+  // O par da folha continua montado enquanto a folha desce.
+  const [folha, setFolha] = useState<{ par: Par; visivel: boolean } | null>(null);
   const mudou = nomes.estilo !== 'padrao' || Object.keys(nomes.proprios).length > 0;
 
   const restaurar = () => {
@@ -45,33 +53,45 @@ export default function PaginaNomesEmocoes() {
     <TelaAjustes titulo="Nomes das emoções" voltar="Personalizar" aviso={aviso}>
       <View style={styles.conteudo}>
         <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
-          Toque numa emoção para dar outro nome. O nome novo aparece em todo o app.
+          Toque numa emoção para dar outro nome a ela e à variação dela. O nome novo aparece em todo o app.
         </Texto>
 
         <View style={styles.grade}>
-          {emocoes.map((e) => {
-            const trocado = e.nome !== e.nomeOriginal;
+          {pares().map((par) => {
+            const { principal: p, variacao: v } = par;
             return (
               <Pressable
-                key={e.id}
-                onPress={() => setFolha({ emocao: e, visivel: true })}
+                key={p.id}
+                onPress={() => setFolha({ par, visivel: true })}
                 accessibilityRole="button"
-                accessibilityLabel={trocado ? `${e.nome}, era ${e.nomeOriginal}` : e.nome}
-                accessibilityHint="Trocar o nome"
+                accessibilityLabel={v ? `${falar(p)}, e a variação ${falar(v)}` : falar(p)}
+                accessibilityHint="Trocar os nomes"
                 style={({ pressed }) => [styles.celula, pressed && { opacity: 0.7 }]}
               >
-                <BalaoEmocao Svg={e.Svg} Textura={e.Textura} circulo={e.circulo} tamanho={64} flutuar={false} />
+                <View style={styles.rostos}>
+                  <BalaoEmocao Svg={p.Svg} Textura={p.Textura} circulo={p.circulo} tamanho={64} flutuar={false} />
+                  {v ? (
+                    <View style={styles.rostoVariacao}>
+                      <BalaoEmocao Svg={v.Svg} Textura={v.Textura} circulo={v.circulo} tamanho={34} flutuar={false} />
+                    </View>
+                  ) : null}
+                </View>
                 <Texto
                   estilo="Texto/Botões e rótulos"
-                  cor={trocado ? cores.text.primary : cores.text.secondary}
+                  cor={trocado(p) ? cores.text.primary : cores.text.secondary}
                   style={styles.centro}
                   numberOfLines={2}
                 >
-                  {e.nome}
+                  {p.nome}
                 </Texto>
-                {trocado ? (
-                  <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.centro} numberOfLines={1}>
-                    era {e.nomeOriginal}
+                {v ? (
+                  <Texto
+                    estilo="Legenda/Pequena"
+                    cor={trocado(v) ? cores.text.secondary : cores.text.tertiary}
+                    style={styles.centro}
+                    numberOfLines={2}
+                  >
+                    {v.nome}
                   </Texto>
                 ) : null}
               </Pressable>
@@ -89,15 +109,15 @@ export default function PaginaNomesEmocoes() {
       </View>
 
       {folha ? (
-        <FolhaNome
-          key={folha.emocao.id}
-          emocao={folha.emocao}
+        <FolhaNomes
+          key={folha.par.principal.id}
+          par={folha.par}
           visivel={folha.visivel}
           nomes={nomes}
           onFechar={() => setFolha({ ...folha, visivel: false })}
-          onSalvo={(nome) => {
+          onSalvo={() => {
             setFolha({ ...folha, visivel: false });
-            mostrarAviso(`Agora é ${nome}`);
+            mostrarAviso('Nomes salvos');
           }}
         />
       ) : null}
@@ -105,71 +125,103 @@ export default function PaginaNomesEmocoes() {
   );
 }
 
-/** Folha de uma emoção: o nome escrito pela pessoa, as sugestões dos estilos e voltar ao nome do estilo. */
-function FolhaNome({
-  emocao: e,
+/** Um campo de nome na folha, com a contagem de letras. */
+function CampoNome({
+  rotulo,
+  valor,
+  onChange,
+  onEnviar,
+  foco,
+}: {
+  rotulo: string;
+  valor: string;
+  onChange: (v: string) => void;
+  onEnviar: () => void;
+  foco?: boolean;
+}) {
+  const { cores } = useTema();
+  return (
+    <View style={styles.campo}>
+      <CampoTexto
+        rotulo={rotulo}
+        value={valor}
+        onChangeText={onChange}
+        maxLength={LIMITE_NOME_EMOCAO}
+        autoCapitalize="sentences"
+        autoFocus={foco}
+        selectTextOnFocus
+        returnKeyType="done"
+        onSubmitEditing={onEnviar}
+      />
+      <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
+        {`${valor.length} de ${LIMITE_NOME_EMOCAO} letras`}
+      </Texto>
+    </View>
+  );
+}
+
+/** Folha de um par: o nome da emoção principal e o da variação, e voltar aos nomes do estilo. */
+function FolhaNomes({
+  par: { principal: p, variacao: v },
   visivel,
   nomes,
   onFechar,
   onSalvo,
 }: {
-  emocao: Emocao;
+  par: Par;
   visivel: boolean;
   nomes: NomesEmocoes;
   onFechar: () => void;
-  onSalvo: (nome: string) => void;
+  onSalvo: () => void;
 }) {
-  const { cores } = useTema();
-  const [valor, setValor] = useState(e.nome);
-  const doEstilo = nomeNoEstilo(nomes.estilo, e.id, e.nomeOriginal);
-  const limpo = limparNome(valor);
+  const [valorP, setValorP] = useState(p.nome);
+  const [valorV, setValorV] = useState(v?.nome ?? '');
+  const lista = v ? ([[p, valorP], [v, valorV]] as const) : ([[p, valorP]] as const);
+  const prontos = lista.every(([, valor]) => !!limparNome(valor));
+  const temProprio = lista.some(([e]) => !!nomes.proprios[e.id]);
 
   const salvar = () => {
-    if (!limpo) return;
+    if (!prontos) return;
     const proprios = { ...nomes.proprios };
-    if (limpo === doEstilo) delete proprios[e.id];
-    else proprios[e.id] = limpo;
+    for (const [e, valor] of lista) {
+      const limpo = limparNome(valor);
+      if (limpo === nomeNoEstilo(nomes.estilo, e.id, e.nomeOriginal)) delete proprios[e.id];
+      else proprios[e.id] = limpo;
+    }
     gravar({ ...nomes, proprios });
     vibrarSucesso();
-    onSalvo(limpo);
+    onSalvo();
   };
 
   const voltar = () => {
     const proprios = { ...nomes.proprios };
-    delete proprios[e.id];
+    for (const [e] of lista) delete proprios[e.id];
     gravar({ ...nomes, proprios });
-    onSalvo(doEstilo);
+    onSalvo();
   };
 
   return (
     <Folha visivel={visivel} onFechar={onFechar}>
       <View style={styles.topoFolha}>
-        <BalaoEmocao Svg={e.Svg} Textura={e.Textura} circulo={e.circulo} tamanho={56} flutuar={false} />
+        <View style={styles.rostos}>
+          <BalaoEmocao Svg={p.Svg} Textura={p.Textura} circulo={p.circulo} tamanho={56} flutuar={false} />
+          {v ? (
+            <View style={styles.rostoVariacao}>
+              <BalaoEmocao Svg={v.Svg} Textura={v.Textura} circulo={v.circulo} tamanho={30} flutuar={false} />
+            </View>
+          ) : null}
+        </View>
         <Texto estilo="Títulos/Médio" style={styles.flex} numberOfLines={2}>
-          {e.nome}
+          {v ? `${p.nome} e ${v.nome}` : p.nome}
         </Texto>
       </View>
 
-      <View style={styles.campo}>
-        <CampoTexto
-          rotulo="Nome desta emoção"
-          value={valor}
-          onChangeText={setValor}
-          maxLength={LIMITE_NOME_EMOCAO}
-          autoCapitalize="sentences"
-          autoFocus
-          selectTextOnFocus
-          returnKeyType="done"
-          onSubmitEditing={salvar}
-        />
-        <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-          {`${valor.length} de ${LIMITE_NOME_EMOCAO} letras`}
-        </Texto>
-      </View>
+      <CampoNome rotulo="Nome da emoção" valor={valorP} onChange={setValorP} onEnviar={salvar} foco />
+      {v ? <CampoNome rotulo="Nome da variação" valor={valorV} onChange={setValorV} onEnviar={salvar} /> : null}
 
       <View style={styles.botoes}>
-        <Botao rotulo="Salvar" estado={limpo ? 'normal' : 'desabilitado'} disabled={!limpo} onPress={salvar} />
-        {nomes.proprios[e.id] ? <Botao estilo="secundario" rotulo={`Voltar para ${doEstilo}`} onPress={voltar} /> : null}
+        <Botao rotulo="Salvar" estado={prontos ? 'normal' : 'desabilitado'} disabled={!prontos} onPress={salvar} />
+        {temProprio ? <Botao estilo="secundario" rotulo="Voltar aos nomes do estilo" onPress={voltar} /> : null}
       </View>
     </Folha>
   );
@@ -178,8 +230,11 @@ function FolhaNome({
 const styles = StyleSheet.create({
   conteudo: { gap: space[24] },
   restaurar: { paddingVertical: space[8] },
-  grade: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[20] },
-  celula: { width: '25%', paddingHorizontal: space[2], alignItems: 'center', gap: space[4] },
+  grade: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[24] },
+  celula: { width: '33.33%', paddingHorizontal: space[4], alignItems: 'center', gap: space[2] },
+  // a variação fica pequena, encaixada embaixo à direita da principal
+  rostos: { paddingRight: space[12], paddingBottom: space[4], marginBottom: space[4] },
+  rostoVariacao: { position: 'absolute', right: 0, bottom: 0 },
   centro: { textAlign: 'center' },
   topoFolha: { flexDirection: 'row', alignItems: 'center', gap: space[16] },
   flex: { flex: 1 },
