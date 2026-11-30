@@ -226,6 +226,7 @@ export default function Hobbies() {
                     onArrastando={setArrastando}
                     onAbrir={() => irPara.detalhe(a.id)}
                     onMenu={() => acoes.abrirMenu(a)}
+                    onAgenda={() => acoes.abrirAgenda(a)}
                     onApagar={() => acoes.confirmarApagar(a)}
                     onArrastarApagar={() => apagarArrastando(a.id)}
                     onAtualizacoes={() => irPara.atualizacoes(a.id)}

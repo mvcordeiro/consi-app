@@ -16,6 +16,8 @@ type Props = {
   atividade: AtividadeMinha;
   onAbrir: () => void;
   onMenu: () => void;
+  /** Atalho ao lado do "•••": abre o mesmo "Adicionar à agenda" do menu. */
+  onAgenda?: () => void;
   /** Botão "Apagar" (confirma antes). */
   onApagar: () => void;
   /** Arrastar para a esquerda: apaga na hora (com "Desfazer" no aviso). */
@@ -41,6 +43,7 @@ export function CardAtividade({
   atividade,
   onAbrir,
   onMenu,
+  onAgenda,
   onApagar,
   onArrastarApagar,
   onAtualizacoes,
@@ -70,7 +73,25 @@ export function CardAtividade({
         <View style={styles.topo}>
           <IconeHobby hobby={atividade.hobby} icone={atividade.icone} caixa={24} />
           <View style={styles.topoDireita}>
-            {atividade.lembrete && !concluida ? (
+            {!concluida && onAgenda ? (
+              <Pressable
+                onPress={onAgenda}
+                hitSlop={12}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  atividade.lembrete
+                    ? `Na agenda, ${atividade.lembrete.rotulo}. Mudar o lembrete de ${atividade.titulo}`
+                    : `Adicionar ${atividade.titulo} à agenda`
+                }
+                style={atividade.lembrete ? null : styles.menu}
+              >
+                {atividade.lembrete ? (
+                  <Etiqueta rotulo={atividade.lembrete.rotulo} tom="info" iconeNode={<Icone nome="calendario" tamanho={16} />} />
+                ) : (
+                  <Icone nome="calendario" />
+                )}
+              </Pressable>
+            ) : atividade.lembrete && !concluida ? (
               <Etiqueta rotulo={atividade.lembrete.rotulo} tom="info" iconeNode={<Icone nome="calendario" tamanho={16} />} />
             ) : null}
             <Pressable

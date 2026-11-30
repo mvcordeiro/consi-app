@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import type { AtividadeMinha } from '@/data/catalogo';
+import { vibrarSelecao } from '@/data/haptica';
 import { useHobbies } from '@/data/hobbiesEstado';
 import { pedirNotificacoes } from '@/data/vigia';
 import { borderWidth, radius, space, useTema } from '@/theme';
@@ -82,7 +83,11 @@ export function useAcoesAtividade(opcoes?: {
     setSemanal(!!a.lembrete?.semanal);
     setAgendando(a);
   };
-  const depoisDoMenu = (fn: () => void) => {
+  const escolher = (fn: () => void) => {
+    vibrarSelecao();
+    fn();
+  };
+  const depoisDoMenu =(fn: () => void) => {
     setMenu(null);
     // espera a folha descer antes de abrir a próxima tela ou folha
     setTimeout(fn, 220);
@@ -170,13 +175,29 @@ export function useAcoesAtividade(opcoes?: {
 
       <Folha visivel={!!agendando} onFechar={() => setAgendando(null)} titulo="Adicionar à agenda" descricao={ultimo?.titulo}>
         <View style={styles.agenda}>
+          {/* Resumo: dia e horário lidos juntos, atualiza a cada toque. */}
+          <View
+            style={[styles.resumo, { backgroundColor: cores.bg.base }]}
+            accessibilityLiveRegion="polite"
+            accessible
+          >
+            <Icone nome="calendario" />
+            <View style={styles.flex}>
+              <Texto estilo="Legenda/Pequena" cor={cores.text.secondary}>
+                LEMBRETE EM
+              </Texto>
+              <Texto estilo="Títulos/Pequeno">
+                {semanal ? `${todo(dias[dia].data.getDay())} · ${hora}` : `${dias[dia].rotulo} · ${hora}`}
+              </Texto>
+            </View>
+          </View>
           <View style={styles.grupo}>
             <Texto estilo="Legenda/Pequena" cor={cores.text.secondary}>
               DIA
             </Texto>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
               {dias.map((d, i) => (
-                <Filtro key={d.rotulo} rotulo={d.rotulo} ativo={i === dia} onPress={() => setDia(i)} />
+                <Filtro key={d.rotulo} rotulo={d.rotulo} ativo={i === dia} onPress={() => escolher(() => setDia(i))} />
               ))}
             </ScrollView>
           </View>
@@ -190,7 +211,7 @@ export function useAcoesAtividade(opcoes?: {
                   key={t}
                   rotulo={t}
                   ativo={t === hora}
-                  onPress={() => setHora(t)}
+                  onPress={() => escolher(() => setHora(t))}
                   icone={(cor) => <Icone nome="relogio" tamanho={16} cor={cor} />}
                 />
               ))}
@@ -244,6 +265,7 @@ const styles = StyleSheet.create({
   botoes: { gap: space[12] },
   agenda: { gap: space[24] },
   grupo: { gap: space[8] },
+  resumo: { flexDirection: 'row', alignItems: 'center', gap: space[12], padding: space[16], borderRadius: radius.card },
   chips: { gap: space[8] },
   flex: { flex: 1, minWidth: 0 },
   linhaRepetir: { flexDirection: 'row', alignItems: 'center', gap: space[12] },

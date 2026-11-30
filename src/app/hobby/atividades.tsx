@@ -41,6 +41,7 @@ export default function TodasAtividades() {
               margem={MARGEM}
               onAbrir={() => irPara.detalhe(a.id)}
               onMenu={() => acoes.abrirMenu(a)}
+              onAgenda={() => acoes.abrirAgenda(a)}
               onApagar={() => acoes.confirmarApagar(a)}
               onArrastando={setArrastando}
               onArrastarApagar={() => {
