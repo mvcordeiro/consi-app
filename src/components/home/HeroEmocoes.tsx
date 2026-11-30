@@ -360,19 +360,13 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
         ]}
       >
         <PessoaPensando width={PESSOA.largura} height={PESSOA.altura} corTraco={cores.icon.primary} />
-      </Animated.View>
-      {/* Completa os 100vh no modo imersivo (a seção de baixo fica fora da tela); o boneco não muda de lugar no layout */}
-      {escolhendo ? <View style={{ height: Math.max(0, alturaImersiva - altura) }} /> : null}
-
-      {/* Emoções */}
-      {escolhendo ? (
-        <>
+        {escolhendo ? (
+          // Presa ao boneco: fica sempre logo acima da cabeça, em qualquer altura de tela.
           <Animated.View
             pointerEvents="none"
             style={[
               styles.instrucao,
               {
-                top: topoPessoaFinal - ALTURA_INSTRUCAO,
                 // some aos poucos conforme o balão arrastado chega perto do boneco
                 opacity:
                   etapa === 'soltou'
@@ -388,6 +382,14 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
             <Texto estilo="Títulos/Pequeno">↓</Texto>
           </Animated.View>
           <EscolhaEmocoes
+        ) : null}
+      </Animated.View>
+      {/* Completa os 100vh no modo imersivo (a seção de baixo fica fora da tela); o boneco não muda de lugar no layout */}
+      {escolhendo ? <View style={{ height: Math.max(0, alturaImersiva - altura) }} /> : null}
+
+      {/* Emoções */}
+      {escolhendo ? (
+        <>
             lugares={lugares}
             cabeca={cabeca}
             aparecer={nuvem}
@@ -470,5 +472,5 @@ const styles = StyleSheet.create({
   pergunta: { alignItems: 'center', gap: space[16] - 3, marginBottom: space[24] },
   invisivel: { opacity: 0 },
   pessoa: { width: PESSOA.largura, height: PESSOA.altura },
-  instrucao: { position: 'absolute', left: 0, right: 0, alignItems: 'center', gap: 10 },
+  instrucao: { position: 'absolute', bottom: '100%', marginBottom: 10, left: -200, right: -200, alignItems: 'center', gap: 10 },
 });

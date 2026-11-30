@@ -139,7 +139,9 @@ export function espalharLugares(n: number, largura: number, topo: number, fundo:
   }
   return c.map((centro, i) => {
     const g = (DESVIOS[i % DESVIOS.length] ?? SEM_DESVIO).g;
-    const cv = { x: centro.x + vdx, y: centro.y + vdy };
+    // A variação fica do lado de dentro da tela: à direita na metade esquerda, à esquerda na direita.
+    const sentido = centro.x > largura / 2 ? -1 : 1;
+    const cv = { x: centro.x + vdx * sentido, y: centro.y + vdy };
     return {
       x: centro.x - lado / 2,
       y: centro.y - lado / 2,

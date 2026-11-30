@@ -16,12 +16,17 @@
  * A emoção escolhida fica salva no aparelho e vale só para o dia.
  */
 
+import Admiracao from '../../assets/home/emocoes/emocao-admiracao.svg';
+import AdmiracaoTextura from '../../assets/home/emocoes/emocao-admiracao-textura.svg';
 import Alegria from '../../assets/home/emocoes/emocao-alegria.svg';
 import Desejo from '../../assets/home/emocoes/emocao-desejo.svg';
-import Esperanca from '../../assets/home/emocoes/emocao-esperanca.svg';
+import Desprezo from '../../assets/home/emocoes/emocao-desprezo.svg';
+import DesprezoTextura from '../../assets/home/emocoes/emocao-desprezo-textura.svg';
 import Fascinacao from '../../assets/home/emocoes/emocao-fascinacao.svg';
 import Medo from '../../assets/home/emocoes/emocao-medo.svg';
 import Orgulho from '../../assets/home/emocoes/emocao-orgulho.svg';
+import Raiva from '../../assets/home/emocoes/emocao-raiva.svg';
+import RaivaTextura from '../../assets/home/emocoes/emocao-raiva-textura.svg';
 import Repulsa from '../../assets/home/emocoes/emocao-repulsa.svg';
 import Satisfeito from '../../assets/home/emocoes/emocao-satisfeito.svg';
 import Tedio from '../../assets/home/emocoes/emocao-tedio.svg';
@@ -30,7 +35,6 @@ import Vazio from '../../assets/home/emocoes/emocao-vazio.svg';
 import Vergonha from '../../assets/home/emocoes/emocao-vergonha.svg';
 import AlegriaTextura from '../../assets/home/emocoes/emocao-alegria-textura.svg';
 import DesejoTextura from '../../assets/home/emocoes/emocao-desejo-textura.svg';
-import EsperancaTextura from '../../assets/home/emocoes/emocao-esperanca-textura.svg';
 import FascinacaoTextura from '../../assets/home/emocoes/emocao-fascinacao-textura.svg';
 import MedoTextura from '../../assets/home/emocoes/emocao-medo-textura.svg';
 import OrgulhoTextura from '../../assets/home/emocoes/emocao-orgulho-textura.svg';
@@ -83,7 +87,7 @@ const PRINCIPAIS: Base[] = [
   { id: 'repulsa', Svg: Repulsa, Textura: RepulsaTextura, circulo: C, variacao: 'nojo' },
   // PROVISÓRIO: usa a arte de Medo; falta o SVG e a textura de Ansioso
   { id: 'ansioso', Svg: Medo, Textura: MedoTextura, circulo: C2, variacao: 'preocupacao' },
-  { id: 'tedio', Svg: Tedio, Textura: TedioTextura, circulo: C2, variacao: 'desinteresse' },
+  { id: 'tedio', Svg: Tedio, Textura: TedioTextura, circulo: C2 },
   // PROVISÓRIO: usa a arte de Satisfeito; falta o SVG e a textura de De boa
   { id: 'deboa', Svg: Satisfeito, Textura: SatisfeitoTextura, circulo: C, variacao: 'tranquilidade' },
   { id: 'alegria', Svg: Alegria, Textura: AlegriaTextura, circulo: { cx: 44, cy: 44.8477 }, variacao: 'orgulho' },
@@ -95,14 +99,12 @@ const PRINCIPAIS: Base[] = [
 const VARIACOES: Base[] = [
   // PROVISÓRIO: usa a arte de Vergonha; falta o SVG e a textura de Arrependido
   { id: 'arrependido', Svg: Vergonha, Textura: VergonhaTextura, circulo: C, principal: 'tristeza' },
-  // PROVISÓRIO: usa a arte de Repulsa; falta o SVG e a textura de Nojo
-  { id: 'nojo', Svg: Repulsa, Textura: RepulsaTextura, circulo: C, principal: 'repulsa' },
-  // PROVISÓRIO: usa a arte de Medo; falta o SVG e a textura de Preocupação
-  { id: 'preocupacao', Svg: Medo, Textura: MedoTextura, circulo: C2, principal: 'ansioso' },
-  // PROVISÓRIO: usa a arte de Tédio; falta o SVG e a textura de Desinteresse
-  { id: 'desinteresse', Svg: Tedio, Textura: TedioTextura, circulo: C2, principal: 'tedio' },
-  // PROVISÓRIO: usa a arte de Esperança; falta o SVG e a textura de Tranquilidade
-  { id: 'tranquilidade', Svg: Esperanca, Textura: EsperancaTextura, circulo: C2, principal: 'deboa' },
+  // PROVISÓRIO: usa a arte de Raiva (incômodo); falta o SVG e a textura de Nojo
+  { id: 'nojo', Svg: Raiva, Textura: RaivaTextura, circulo: { cx: 43.4922, cy: 44.8477 }, principal: 'repulsa' },
+  // PROVISÓRIO: usa a arte de Desprezo (olhos apertados, tenso); falta o SVG e a textura de Preocupação
+  { id: 'preocupacao', Svg: Desprezo, Textura: DesprezoTextura, circulo: { cx: 43.8896, cy: 44.8481 }, principal: 'ansioso' },
+  // PROVISÓRIO: usa a arte de Admiração (sorriso leve); falta o SVG e a textura de Tranquilidade
+  { id: 'tranquilidade', Svg: Admiracao, Textura: AdmiracaoTextura, circulo: C2, principal: 'deboa' },
   { id: 'orgulho', Svg: Orgulho, Textura: OrgulhoTextura, circulo: C2, principal: 'alegria' },
   { id: 'desejo', Svg: Desejo, Textura: DesejoTextura, circulo: { cx: 43.4932, cy: 44.8477 }, principal: 'empolgacao' },
 ];

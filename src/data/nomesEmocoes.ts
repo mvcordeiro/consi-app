@@ -52,7 +52,7 @@ export const NOMES_POR_ESTILO: Record<EstiloNomes, Record<string, Flexao>> = {
     alegria: 'Alegre',
     empolgacao: ['Empolgado', 'Empolgada'],
     arrependido: ['Arrependido', 'Arrependida'],
-    nojo: ['Enjoado', 'Enjoada'],
+    nojo: ['Incomodado', 'Incomodada'],
     preocupacao: ['Preocupado', 'Preocupada'],
     desinteresse: ['Desinteressado', 'Desinteressada'],
     tranquilidade: ['Tranquilo', 'Tranquila'],
@@ -124,6 +124,8 @@ export const ID_EMOCAO_ANTIGO: Record<string, string> = {
   fascinacao: 'empolgacao',
   culpa: 'arrependido',
   vergonha: 'arrependido',
+  // Entediado não tem variação (é o neutro do meio).
+  desinteresse: 'tedio',
 };
 
 /** Emoções antigas que só trocaram de id: o nome que a pessoa deu continua valendo. */
