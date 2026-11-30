@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Botao, Icone, Texto } from '@/components';
 import { Aparecer, TextoAnimado, fimDoTexto } from '@/components/animacao';
-import { arcoLugares, EscolhaEmocoes, type LugarArco } from '@/components/home/BalaoArrastavel';
+import { espalharLugares, EscolhaEmocoes, type LugarArco } from '@/components/home/BalaoArrastavel';
 import { BalaoEmocao } from '@/components/home/BalaoEmocao';
 import { BotaoContagem } from '@/components/home/BotaoContagem';
 import { BotaoTimer } from '@/components/pausa/BotaoTimer';
@@ -254,7 +254,7 @@ export default function Pausa() {
   const abrirCheckin = (de: Origem) => {
     const topoArea = top + space[16];
     const fundoArea = de === 'pausa' ? topoRodape - space[16] : topoPessoa - ALTURA_INSTRUCAO;
-    setLugares(arcoLugares(principais.length, width, topoArea, fundoArea));
+    setLugares(espalharLugares(principais.length, width, topoArea, fundoArea));
     setOrigem(de);
     setSelecionada(null);
     setArrastando(false);

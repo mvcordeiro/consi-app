@@ -10,7 +10,7 @@ import { BalaoEmocao, LADO_BALAO, LADO_SVG_BALAO } from './BalaoEmocao';
 
 /**
  * Peças da escolha de emoção ("Leve a emoção até aqui"), usadas na hero da Home e no
- * check-in da tela de pausa: o arco das 7 emoções principais (#34), com o nome sempre à
+ * check-in da tela de pausa: as 7 emoções principais espalhadas (#34), com o nome sempre à
  * vista (em cima de cada balão), e a variação de cada uma, que aparece ao segurar a principal.
  */
 
@@ -22,14 +22,15 @@ const ESCALA_NA_CABECA = 1.5;
 /** Até onde (em px) do centro da cabeça o balão é aceito ao soltar. */
 const RAIO_SOLTAR = 80;
 
+/** Raio (em lados do balão) dentro do qual os outros saem da frente do arrastado. */
+const RAIO_FUGA = 1.3;
+
 /** Quanto tempo segurando (sem arrastar) mostra a variação. */
 const SEGURAR_MS = 400;
 /** Até quantos px o dedo pode andar e ainda contar como "segurar". */
 const TOLERANCIA_SEGURAR = 8;
 /** Altura reservada para o nome em cima do balão. */
 const ALTURA_ROTULO = 22;
-/** A variação é um pouco menor que a principal. */
-const ESCALA_VARIACAO = 0.78;
 
 export type Lugar = {
   x: number;
@@ -39,89 +40,112 @@ export type Lugar = {
   giro?: number;
 };
 
-/** Lugar de cada emoção principal no arco e o da variação dela (para dentro do arco). */
+/** Lugar de cada emoção principal e o da variação dela (pequena, no alto à direita). */
 export type LugarArco = Lugar & { variacao: Lugar };
 
-/**
- * Desvios fixos de cada posição do arco, para ele não parecer feito com régua: raio (fração do
- * raio), posição ao longo do arco (fração do espaço entre vizinhos) e inclinação (graus).
- * São sempre os mesmos, então o arco não muda de um render para outro.
- */
-const DESVIOS = [
-  { r: -0.02, a: 0.04, g: -4 },
-  { r: 0.03, a: -0.05, g: 3 },
-  { r: -0.01, a: 0.03, g: -2 },
-  { r: 0.03, a: 0, g: 2 },
-  { r: -0.02, a: -0.04, g: -3 },
-  { r: 0.02, a: 0.05, g: 4 },
-  { r: -0.03, a: -0.03, g: -2 },
-];
-const SEM_DESVIO = { r: 0, a: 0, g: 0 };
-/** Espaço mínimo, ao longo do arco, entre os centros de dois vizinhos (balão + nome + folga). */
-const FOLGA_VIZINHOS = 24;
+/** Leve inclinação fixa de cada balão (graus), para não parecerem feitos com régua. */
+const DESVIOS = [{ g: -4 }, { g: 3 }, { g: -2 }, { g: 2 }, { g: -3 }, { g: 4 }, { g: -2 }];
+const SEM_DESVIO = { g: 0 };
+/** A variação aparece pequena, encaixada no alto à direita da principal. */
+const ESCALA_VARIACAO = 0.6;
+/** Onde fica o centro da variação em relação ao centro da principal (fração do lado). */
+const VARIACAO_DX = 0.66;
+const VARIACAO_DY = -0.58;
 
 /**
- * As principais num arco aberto para baixo, logo acima do boneco: a primeira na ponta esquerda,
- * a última na direita, as do meio no alto. Os balões ficam no tamanho normal e são espalhados por
- * igual ao longo da curva (pela distância, não pelo ângulo); a curva fica tão alta quanto for
- * preciso para nenhum balão ou nome encostar no vizinho. O nome fica em cima de cada balão.
+ * Pontos de partida fixos (faixa da largura e fração dela/da altura) para as 7 principais, na ordem dos dados: as
+ * negativas à esquerda (Triste, Enojado, Ansioso), Tédio no meio e as positivas à direita
+ * (De boa, Alegre, Empolgado). As alturas são soltas, para não parecer fileira nem grade.
  */
-export function arcoLugares(n: number, largura: number, topo: number, fundo: number): LugarArco[] {
+const SEMENTES = [
+  { terco: 0, x: 0.2, y: 0.42 },
+  { terco: 0, x: 0.8, y: 0.02 },
+  { terco: 0, x: 0.5, y: 0.84 },
+  { terco: 1, x: 0.5, y: 0.6 },
+  { terco: 2, x: 0.3, y: 0.97 },
+  { terco: 2, x: 0.2, y: 0.12 },
+  { terco: 2, x: 0.8, y: 0.3 },
+];
+/** Faixas da largura (fração da tela) de cada grupo: negativas, Tédio, positivas. */
+const FAIXAS = [
+  [0, 0.36],
+  [0.36, 0.64],
+  [0.64, 1],
+];
+
+/**
+ * Espalha as principais pela área de forma solta, mas sempre igual: parte das sementes e afasta
+ * quem estiver perto até que nenhum balão, nome ou variação (com o nome dela) encoste no de outra
+ * emoção. Os balões ficam no tamanho normal; o nome fica em cima de cada um.
+ */
+export function espalharLugares(n: number, largura: number, topo: number, fundo: number): LugarArco[] {
   const margem = space[12];
   const tamanho = LADO_BALAO;
   const lado = LADO_SVG_BALAO;
-  const cx = largura / 2;
-  // o balão de baixo encosta na área do boneco: a proximidade vem daqui, não de encolher os balões
-  const base = fundo - lado / 2;
-  const rx = Math.max(1, (largura - margem * 2 - lado) / 2);
-  const espaco = lado + ALTURA_ROTULO + FOLGA_VIZINHOS;
-  const precisa = espaco * Math.max(1, n - 1);
-  const alturaLivre = Math.max(1, base - lado / 2 - ALTURA_ROTULO - topo);
-  // comprimento da meia elipse (Ramanujan) para achar a altura que dá o espaço necessário
-  const meiaElipse = (ry: number) =>
-    (Math.PI / 2) * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)));
-  let ry = rx * 0.6;
-  while (meiaElipse(ry) < precisa && ry < alturaLivre) ry += 4;
-  ry = Math.min(ry, alturaLivre);
-
-  // pontos da curva com o comprimento acumulado, para espalhar por distância
-  const AMOSTRAS = 240;
-  const pontos = Array.from({ length: AMOSTRAS + 1 }, (_, k) => {
-    const t = (Math.PI * k) / AMOSTRAS;
-    return { t, x: -rx * Math.cos(t), y: -ry * Math.sin(t) };
-  });
-  const acumulado = [0];
-  for (let k = 1; k <= AMOSTRAS; k++) {
-    acumulado.push(acumulado[k - 1] + Math.hypot(pontos[k].x - pontos[k - 1].x, pontos[k].y - pontos[k - 1].y));
-  }
-  const total = acumulado[AMOSTRAS];
-  const passo = total / Math.max(1, n - 1);
-  const anguloEm = (d: number) => {
-    const alvo = Math.min(total, Math.max(0, d));
-    const k = Math.max(1, acumulado.findIndex((v) => v >= alvo));
-    const f = (alvo - acumulado[k - 1]) / Math.max(1e-6, acumulado[k] - acumulado[k - 1]);
-    return pontos[k - 1].t + (pontos[k].t - pontos[k - 1].t) * f;
-  };
-
   const tamVar = tamanho * ESCALA_VARIACAO;
   const ladoVar = (LADO_SVG_BALAO * tamVar) / LADO_BALAO;
-  return Array.from({ length: n }, (_, i) => {
-    const desvio = DESVIOS[i % DESVIOS.length] ?? SEM_DESVIO;
-    const a = anguloEm(passo * (i + desvio.a));
-    const k = 1 + desvio.r;
-    const centro = { x: cx - rx * k * Math.cos(a), y: base - ry * k * Math.sin(a) };
-    // a variação vai para dentro do arco, na direção do centro da elipse, longe dos vizinhos
-    const dx = cx - centro.x;
-    const dy = base - centro.y;
-    const d = Math.max(1, Math.hypot(dx, dy));
-    const dist = lado / 2 + ladoVar / 2 + ALTURA_ROTULO;
-    const cv = { x: centro.x + (dx / d) * dist, y: centro.y + (dy / d) * dist };
+  const vdx = lado * VARIACAO_DX;
+  const vdy = lado * VARIACAO_DY;
+  // limites para o centro de cada balão: cabe a variação (com o nome) no alto à direita
+  const xMin = margem + lado / 2;
+  const xMax = Math.max(xMin, largura - margem - (vdx + ladoVar / 2));
+  const yMin = topo - vdy + ladoVar / 2 + ALTURA_ROTULO;
+  const yMax = Math.max(yMin, fundo - lado / 2 - space[8]);
+  // cada emoção fica no seu terço da largura: negativas à esquerda, Tédio no meio, positivas à direita
+  const faixa = (i: number) => {
+    const [a, b] = FAIXAS[(SEMENTES[i % SEMENTES.length] ?? { terco: 1 }).terco] ?? [0, 1];
+    const lo = Math.max(xMin, largura * a + lado / 2);
+    const hi = Math.min(xMax, largura * b - lado / 2);
+    return hi >= lo ? { lo, hi } : { lo: (lo + hi) / 2, hi: (lo + hi) / 2 };
+  };
+  // cada emoção ocupa três discos: o balão, o nome e a variação com o nome dela
+  const discos = [
+    { dx: 0, dy: 0, r: lado / 2 },
+    { dx: 0, dy: -lado / 2 - ALTURA_ROTULO / 2, r: ALTURA_ROTULO + 6 },
+    { dx: vdx, dy: vdy - ALTURA_ROTULO / 2, r: ladoVar / 2 + ALTURA_ROTULO / 2 },
+  ];
+  const c = Array.from({ length: n }, (_, i) => {
+    const s = SEMENTES[i % SEMENTES.length] ?? { x: 0.5, y: 0.5 };
+    const fx = faixa(i);
+    return { x: fx.lo + (fx.hi - fx.lo) * s.x, y: yMin + (yMax - yMin) * s.y };
+  });
+  for (let volta = 0; volta < 200; volta++) {
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        for (const a of discos) {
+          for (const b of discos) {
+            const ax = c[i].x + a.dx;
+            const ay = c[i].y + a.dy;
+            const bx = c[j].x + b.dx;
+            const by = c[j].y + b.dy;
+            const d = Math.max(0.01, Math.hypot(bx - ax, by - ay));
+            const falta = a.r + b.r - d;
+            if (falta <= 0) continue;
+            const ux = (bx - ax) / d;
+            const uy = (by - ay) / d;
+            c[i].x -= (ux * falta) / 2;
+            c[i].y -= (uy * falta) / 2;
+            c[j].x += (ux * falta) / 2;
+            c[j].y += (uy * falta) / 2;
+          }
+        }
+      }
+    }
+    for (const [i, p] of c.entries()) {
+      const fx = faixa(i);
+      p.x = Math.min(fx.hi, Math.max(fx.lo, p.x));
+      p.y = Math.min(yMax, Math.max(yMin, p.y));
+    }
+  }
+  return c.map((centro, i) => {
+    const g = (DESVIOS[i % DESVIOS.length] ?? SEM_DESVIO).g;
+    const cv = { x: centro.x + vdx, y: centro.y + vdy };
     return {
       x: centro.x - lado / 2,
       y: centro.y - lado / 2,
       tamanho,
-      giro: desvio.g,
-      variacao: { x: cv.x - ladoVar / 2, y: cv.y - ladoVar / 2, tamanho: tamVar, giro: -desvio.g / 2 },
+      giro: g,
+      variacao: { x: cv.x - ladoVar / 2, y: cv.y - ladoVar / 2, tamanho: tamVar, giro: -g / 2 },
     };
   });
 }
@@ -188,6 +212,10 @@ type Props = {
   onSegurar?: () => void;
   /** Nome da variação, para o leitor de tela. */
   nomeVariacao?: string;
+  /** Quanto o balão foi empurrado para sair da frente de outro que está sendo arrastado. */
+  fuga?: Animated.ValueXY;
+  /** Onde está o centro do balão durante o arraste (null ao soltar). */
+  onMover?: (p: { x: number; y: number } | null) => void;
 };
 
 export function BalaoArrastavel({
@@ -205,6 +233,8 @@ export function BalaoArrastavel({
   onSoltarNaCabeca,
   onSegurar,
   nomeVariacao,
+  fuga,
+  onMover,
 }: Props) {
   useNomesEmocoes();
   const svg = useCoresSvg();
@@ -214,15 +244,17 @@ export function BalaoArrastavel({
   const [perto] = useState(() => new Animated.Value(0));
   const [realce] = useState(() => new Animated.Value(0));
   const [base] = useState(() => new Animated.Value(opacidade));
+  // 1 = parado, 0,6 = sendo arrastado (o nome esmaece um pouco)
+  const [arrastando] = useState(() => new Animated.Value(1));
   const lado = (LADO_SVG_BALAO * lugar.tamanho) / LADO_BALAO;
   const centro = { x: lugar.x + lado / 2, y: lugar.y + lado / 2 };
   // na cabeça, o balão chega a 1,5 × o tamanho do Figma, mesmo que na grade esteja menor
   const escalaFinal = (ESCALA_NA_CABECA * LADO_BALAO) / lugar.tamanho;
   // As funções da tela mudam a cada render (na pausa, o timer re-renderiza várias vezes por segundo).
   // Guardadas aqui, o PanResponder não é recriado no meio do arraste, o que cancelava o gesto.
-  const acoes = useRef({ onSelecionar, onArrastando, onSoltarNaCabeca, onSegurar });
+  const acoes = useRef({ onSelecionar, onArrastando, onSoltarNaCabeca, onSegurar, onMover });
   useEffect(() => {
-    acoes.current = { onSelecionar, onArrastando, onSoltarNaCabeca, onSegurar };
+    acoes.current = { onSelecionar, onArrastando, onSoltarNaCabeca, onSegurar, onMover };
   });
   const segurar = useRef<ReturnType<typeof setTimeout> | null>(null);
   const soltarTimer = useCallback(() => {
@@ -250,7 +282,9 @@ export function BalaoArrastavel({
       Math.min(1, Math.max(0, 1 - Math.hypot(centro.x + dx - cabeca.x, centro.y + dy - cabeca.y) / distanciaInicial));
     const voltar = () => {
       acoes.current.onArrastando(false);
+      acoes.current.onMover?.(null);
       Animated.parallel([
+        Animated.timing(arrastando, { toValue: 1, duration: duration.base, easing: curva, useNativeDriver: nativo }),
         Animated.spring(pan, { toValue: { x: 0, y: 0 }, useNativeDriver: nativo, bounciness: 6 }),
         Animated.spring(perto, { toValue: 0, useNativeDriver: nativo, bounciness: 6 }),
         Animated.timing(aproximacao, { toValue: 0, duration: duration.slow, easing: curva, useNativeDriver: nativo }),
@@ -263,6 +297,7 @@ export function BalaoArrastavel({
       onMoveShouldSetPanResponder: () => !travado,
       onPanResponderTerminationRequest: () => false,
       onPanResponderGrant: () => {
+        Animated.timing(arrastando, { toValue: 0.6, duration: duration.fast, easing: curva, useNativeDriver: nativo }).start();
         acoes.current.onSelecionar();
         acoes.current.onArrastando(true);
         soltarTimer();
@@ -276,6 +311,7 @@ export function BalaoArrastavel({
       onPanResponderMove: (_, g) => {
         if (Math.hypot(g.dx, g.dy) > TOLERANCIA_SEGURAR) soltarTimer();
         pan.setValue({ x: g.dx, y: g.dy });
+        acoes.current.onMover?.({ x: centro.x + g.dx, y: centro.y + g.dy });
         const p = proximidade(g.dx, g.dy);
         perto.setValue(p);
         aproximacao.setValue(p);
@@ -297,6 +333,7 @@ export function BalaoArrastavel({
             }),
             Animated.timing(perto, { toValue: 1, duration: duration.base, easing: curva, useNativeDriver: nativo }),
           ]).start();
+          acoes.current.onMover?.(null);
           acoes.current.onSoltarNaCabeca();
         } else {
           voltar();
@@ -307,7 +344,7 @@ export function BalaoArrastavel({
         voltar();
       },
     });
-  }, [pan, perto, aproximacao, travado, centro.x, centro.y, cabeca.x, cabeca.y, soltarTimer]);
+  }, [pan, perto, arrastando, aproximacao, travado, centro.x, centro.y, cabeca.x, cabeca.y, soltarTimer]);
 
   // Os balões surgem em sequência (fade + leve zoom), um pouco depois do anterior.
   const atraso = indice * 0.03;
@@ -344,14 +381,14 @@ export function BalaoArrastavel({
           zIndex: selecionada ? 2 : 1,
           opacity: progresso,
           transform: [
-            { translateX: pan.x },
-            { translateY: pan.y },
+            { translateX: fuga ? Animated.add(pan.x, fuga.x) : pan.x },
+            { translateY: fuga ? Animated.add(pan.y, fuga.y) : pan.y },
             { scale: progresso.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) },
           ],
         },
       ]}
     >
-      {/* O nome fica sempre à vista, em cima do balão (#34); some quando o balão chega na cabeça. */}
+      {/* O nome fica sempre à vista (#34) e anda junto com o balão; ao arrastar, esmaece um pouco. */}
       <Animated.View
         pointerEvents="none"
         style={[
@@ -360,7 +397,10 @@ export function BalaoArrastavel({
             bottom: lado - (lado - lugar.tamanho) / 2 + space[4],
             opacity: Animated.multiply(
               opacidadeAtual,
-              perto.interpolate({ inputRange: [0, 0.5], outputRange: [1, 0], extrapolate: 'clamp' }),
+              Animated.multiply(
+                arrastando,
+                perto.interpolate({ inputRange: [0.6, 0.9], outputRange: [1, 0], extrapolate: 'clamp' }),
+              ),
             ),
           },
         ]}
@@ -414,12 +454,42 @@ type PropsEscolha = {
 };
 
 /**
- * As 7 emoções principais no arco e, ao segurar (ou tocar) uma delas, a variação dela, menor,
- * logo ao lado (para dentro do arco). Só uma variação fica aberta por vez.
+ * As 7 emoções principais espalhadas e, ao segurar (ou tocar) uma delas, a variação dela, menor,
+ * no alto à direita dela. Só uma variação fica aberta por vez. Ao arrastar uma, as vizinhas saem da frente.
  */
 export function EscolhaEmocoes({ lugares, opacidade, onSelecionar, onSoltar, selecionada, ...comum }: PropsEscolha) {
   const [aberta, setAberta] = useState<string | null>(null);
   const [mostrar] = useState(() => new Animated.Value(0));
+  const parado = useMovimentoReduzido();
+  // um deslocamento por principal (a variação aberta anda junto com a dela)
+  const [fugas] = useState(() => principais.map(() => new Animated.ValueXY({ x: 0, y: 0 })));
+  const empurradas = useRef(new Set<number>());
+  const mover = useCallback(
+    (arrastada: number, p: { x: number; y: number } | null) => {
+      const lado = LADO_SVG_BALAO;
+      const raio = lado * RAIO_FUGA;
+      const molaPara = (i: number, x: number, y: number) =>
+        Animated.spring(fugas[i], { toValue: { x, y }, useNativeDriver: nativo, speed: 14, bounciness: 4 }).start();
+      lugares.forEach((l, i) => {
+        if (i === arrastada) return;
+        const cx = l.x + lado / 2;
+        const cy = l.y + lado / 2;
+        const d = p ? Math.hypot(cx - p.x, cy - p.y) : Infinity;
+        if (p && !parado && d < raio) {
+          // empurra para longe do balão arrastado, na linha entre os centros
+          const f = raio - d;
+          const ux = d > 0.5 ? (cx - p.x) / d : 1;
+          const uy = d > 0.5 ? (cy - p.y) / d : 0;
+          empurradas.current.add(i);
+          molaPara(i, ux * f, uy * f);
+        } else if (empurradas.current.has(i)) {
+          empurradas.current.delete(i);
+          molaPara(i, 0, 0);
+        }
+      });
+    },
+    [fugas, lugares, parado],
+  );
   useEffect(() => {
     mostrar.setValue(0);
     if (aberta) Animated.timing(mostrar, { toValue: 1, duration: duration.base, easing: curva, useNativeDriver: nativo }).start();
@@ -443,6 +513,8 @@ export function EscolhaEmocoes({ lugares, opacidade, onSelecionar, onSoltar, sel
             onSoltarNaCabeca={() => onSoltar(e)}
             onSegurar={v ? () => setAberta(e.id) : undefined}
             nomeVariacao={v?.nome}
+            fuga={fugas[i]}
+            onMover={(p) => mover(i, p)}
             {...comum}
           />,
           aberta === e.id && v ? (
@@ -455,6 +527,8 @@ export function EscolhaEmocoes({ lugares, opacidade, onSelecionar, onSoltar, sel
               opacidade={opacidade}
               onSelecionar={() => onSelecionar(v.id)}
               onSoltarNaCabeca={() => onSoltar(v)}
+              fuga={fugas[i]}
+              onMover={(p) => mover(i, p)}
               {...comum}
               aparecer={mostrar}
             />

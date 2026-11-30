@@ -35,7 +35,7 @@ import { Aparecer, TextoAnimado, fimDoTexto } from '../animacao';
 import { Etiqueta } from '../Etiqueta';
 import { useModoImersivo } from '../ModoImersivo';
 import { Texto } from '../Texto';
-import { arcoLugares, EscolhaEmocoes, type LugarArco } from './BalaoArrastavel';
+import { espalharLugares, EscolhaEmocoes, type LugarArco } from './BalaoArrastavel';
 import { BalaoEmocao } from './BalaoEmocao';
 
 const nativo = Platform.OS !== 'web';
@@ -169,13 +169,15 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
   const alturaImersiva = height - alturaTopo;
   const topoPessoaImersiva = alturaImersiva - bottom - RESPIRO_PE - PESSOA.altura;
   const descida = Math.max(0, topoPessoaImersiva - topoPessoa);
-  const cabeca = { x: esquerdaPessoa + CABECA.x, y: topoPessoaImersiva + CABECA.y };
+  // onde o boneco fica de fato: em telas baixas ele já está abaixo do pé da seção e não sobe
+  const topoPessoaFinal = topoPessoa + descida;
+  const cabeca = { x: esquerdaPessoa + CABECA.x, y: topoPessoaFinal + CABECA.y };
 
   const abrir = () => {
     // Área livre: do alto da tela (o topo sai) até a instrução acima do boneco.
     const topoArea = -alturaTopo + top + space[16];
-    const fundoArea = topoPessoaImersiva - ALTURA_INSTRUCAO;
-    setLugares(arcoLugares(principais.length, width, topoArea, fundoArea));
+    const fundoArea = topoPessoaFinal - ALTURA_INSTRUCAO;
+    setLugares(espalharLugares(principais.length, width, topoArea, fundoArea));
     aproximacao.setValue(0);
     setSelecionada(null);
     setEtapa('escolhendo');
@@ -370,7 +372,7 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
             style={[
               styles.instrucao,
               {
-                top: topoPessoaImersiva - ALTURA_INSTRUCAO,
+                top: topoPessoaFinal - ALTURA_INSTRUCAO,
                 // some aos poucos conforme o balão arrastado chega perto do boneco
                 opacity:
                   etapa === 'soltou'
