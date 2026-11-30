@@ -5,7 +5,7 @@ import { useTema } from '@/theme';
 
 /**
  * Fluxo de onboarding (Figma: seção "// ONBOARDING").
- *   index (logo) → splash → nome → boas-vindas → objetivo → respiracao
+ *   index (logo) → splash → nome → genero → boas-vindas → objetivo → respiracao
  *   → hobbies → hobbies-resumo → aplicativos → permissoes → compromisso → Home
  * O modo de cor vem do celular (definido no layout raiz).
  */

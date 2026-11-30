@@ -2,14 +2,15 @@
  * Emoções do Consi (#34): 7 principais num arco e uma variação de cada, que aparece ao segurar
  * a principal.
  *
- * Ordem por valência, da mais desagradável à mais agradável, com Tédio no meio exato:
- * Triste, Repulsa, Ansioso | Tédio | De boa, Alegria, Empolgação. Cada variação é parente
- * da sua principal: Triste → Arrependido, Repulsa → Nojo, Ansioso → Preocupação,
- * Tédio → Desinteresse, De boa → Tranquilidade, Alegria → Orgulho, Empolgação → Desejo.
- * Arrependido deixou de ser principal e virou a variação de Triste; Empolgação subiu para o arco.
+ * Ordem por valência, da mais desagradável à mais agradável, com Entediado no meio exato:
+ * Triste, Enojado, Ansioso | Entediado | De boa, Alegre, Empolgado. Cada variação é parente
+ * da sua principal: Triste → Arrependido, Enojado → Enjoado, Ansioso → Preocupado,
+ * Entediado → Desinteressado, De boa → Tranquilo, Alegre → Orgulhoso, Empolgado → Desejoso.
+ * Os ids continuam os do #34 (tristeza, repulsa, nojo, tedio, alegria, empolgacao…).
  *
- * Nomes no estilo "Direta" do #34, que soa natural em PT-BR e cabe nos balões. Os outros jeitos
- * de falar ficam nos estilos de Ajustes (nomesEmocoes.ts).
+ * Os nomes são estados em primeira pessoa ("Estou me sentindo ___") e seguem o gênero escolhido
+ * no onboarding ou em Ajustes: Empolgado ou Empolgada; no neutro, a palavra que não muda (Alegre) ou a masculina. Os nomes e os
+ * outros estilos ficam em nomesEmocoes.ts; para mostrar um nome, use `nomeEmocao` ou `emocao.nome`.
  *
  * Ids antigos (medo, raiva, culpa, vergonha…) são lidos como os atuais: ver ID_EMOCAO_ANTIGO.
  * A emoção escolhida fica salva no aparelho e vale só para o dia.
@@ -49,7 +50,7 @@ import {
   type Momento,
   type OrigemMomento,
 } from './momentos';
-import { idEmocaoAtual, resolverNome } from './nomesEmocoes';
+import { idEmocaoAtual, nomeNoEstilo, resolverNome, type Genero } from './nomesEmocoes';
 import { preferenciasAtuais, usePreferencias } from './preferencias';
 
 export { ID_EMOCAO_ANTIGO, idEmocaoAtual } from './nomesEmocoes';
@@ -58,8 +59,8 @@ export type Emocao = {
   id: string;
   /** O nome que aparece no app: o escolhido em Ajustes → Nomes das emoções, ou o original. */
   readonly nome: string;
-  /** Nome original (o do #34). */
-  nomeOriginal: string;
+  /** Nome padrão (estilo Padrão), no gênero escolhido. */
+  readonly nomeOriginal: string;
   /** Contorno e rosto (por cima). */
   Svg: IconeSvg;
   /** Textura do fundo, recortada no círculo abaixo (no lugar da máscara do Figma). */
@@ -72,45 +73,55 @@ export type Emocao = {
   principal?: string;
 };
 
-type Base = Omit<Emocao, 'nome' | 'nomeOriginal'> & { nome: string };
+type Base = Omit<Emocao, 'nome' | 'nomeOriginal'>;
 const C = { cx: 43.4922, cy: 44.8477 };
 const C2 = { cx: 43.4922, cy: 44.8481 };
 
 /** As 7 principais, na ordem do arco (da esquerda para a direita, da mais difícil à mais leve). */
 const PRINCIPAIS: Base[] = [
-  { id: 'tristeza', nome: 'Triste', Svg: Tristeza, Textura: TristezaTextura, circulo: C, variacao: 'arrependido' },
-  { id: 'repulsa', nome: 'Repulsa', Svg: Repulsa, Textura: RepulsaTextura, circulo: C, variacao: 'nojo' },
+  { id: 'tristeza', Svg: Tristeza, Textura: TristezaTextura, circulo: C, variacao: 'arrependido' },
+  { id: 'repulsa', Svg: Repulsa, Textura: RepulsaTextura, circulo: C, variacao: 'nojo' },
   // PROVISÓRIO: usa a arte de Medo; falta o SVG e a textura de Ansioso
-  { id: 'ansioso', nome: 'Ansioso', Svg: Medo, Textura: MedoTextura, circulo: C2, variacao: 'preocupacao' },
-  { id: 'tedio', nome: 'Tédio', Svg: Tedio, Textura: TedioTextura, circulo: C2, variacao: 'desinteresse' },
+  { id: 'ansioso', Svg: Medo, Textura: MedoTextura, circulo: C2, variacao: 'preocupacao' },
+  { id: 'tedio', Svg: Tedio, Textura: TedioTextura, circulo: C2, variacao: 'desinteresse' },
   // PROVISÓRIO: usa a arte de Satisfeito; falta o SVG e a textura de De boa
-  { id: 'deboa', nome: 'De boa', Svg: Satisfeito, Textura: SatisfeitoTextura, circulo: C, variacao: 'tranquilidade' },
-  { id: 'alegria', nome: 'Alegria', Svg: Alegria, Textura: AlegriaTextura, circulo: { cx: 44, cy: 44.8477 }, variacao: 'orgulho' },
+  { id: 'deboa', Svg: Satisfeito, Textura: SatisfeitoTextura, circulo: C, variacao: 'tranquilidade' },
+  { id: 'alegria', Svg: Alegria, Textura: AlegriaTextura, circulo: { cx: 44, cy: 44.8477 }, variacao: 'orgulho' },
   // PROVISÓRIO: usa a arte de Fascinação; falta o SVG e a textura de Empolgação
-  { id: 'empolgacao', nome: 'Empolgação', Svg: Fascinacao, Textura: FascinacaoTextura, circulo: C, variacao: 'desejo' },
+  { id: 'empolgacao', Svg: Fascinacao, Textura: FascinacaoTextura, circulo: C, variacao: 'desejo' },
 ];
 
 /** As 7 variações, na mesma ordem das principais. */
 const VARIACOES: Base[] = [
   // PROVISÓRIO: usa a arte de Vergonha; falta o SVG e a textura de Arrependido
-  { id: 'arrependido', nome: 'Arrependido', Svg: Vergonha, Textura: VergonhaTextura, circulo: C, principal: 'tristeza' },
+  { id: 'arrependido', Svg: Vergonha, Textura: VergonhaTextura, circulo: C, principal: 'tristeza' },
   // PROVISÓRIO: usa a arte de Repulsa; falta o SVG e a textura de Nojo
-  { id: 'nojo', nome: 'Nojo', Svg: Repulsa, Textura: RepulsaTextura, circulo: C, principal: 'repulsa' },
+  { id: 'nojo', Svg: Repulsa, Textura: RepulsaTextura, circulo: C, principal: 'repulsa' },
   // PROVISÓRIO: usa a arte de Medo; falta o SVG e a textura de Preocupação
-  { id: 'preocupacao', nome: 'Preocupação', Svg: Medo, Textura: MedoTextura, circulo: C2, principal: 'ansioso' },
+  { id: 'preocupacao', Svg: Medo, Textura: MedoTextura, circulo: C2, principal: 'ansioso' },
   // PROVISÓRIO: usa a arte de Tédio; falta o SVG e a textura de Desinteresse
-  { id: 'desinteresse', nome: 'Desinteresse', Svg: Tedio, Textura: TedioTextura, circulo: C2, principal: 'tedio' },
+  { id: 'desinteresse', Svg: Tedio, Textura: TedioTextura, circulo: C2, principal: 'tedio' },
   // PROVISÓRIO: usa a arte de Esperança; falta o SVG e a textura de Tranquilidade
-  { id: 'tranquilidade', nome: 'Tranquilidade', Svg: Esperanca, Textura: EsperancaTextura, circulo: C2, principal: 'deboa' },
-  { id: 'orgulho', nome: 'Orgulho', Svg: Orgulho, Textura: OrgulhoTextura, circulo: C2, principal: 'alegria' },
-  { id: 'desejo', nome: 'Desejo', Svg: Desejo, Textura: DesejoTextura, circulo: { cx: 43.4932, cy: 44.8477 }, principal: 'empolgacao' },
+  { id: 'tranquilidade', Svg: Esperanca, Textura: EsperancaTextura, circulo: C2, principal: 'deboa' },
+  { id: 'orgulho', Svg: Orgulho, Textura: OrgulhoTextura, circulo: C2, principal: 'alegria' },
+  { id: 'desejo', Svg: Desejo, Textura: DesejoTextura, circulo: { cx: 43.4932, cy: 44.8477 }, principal: 'empolgacao' },
 ];
 
-const comNome = ({ nome, ...e }: Base): Emocao => ({
+/**
+ * O nome da emoção como aparece no app: o escrito pela pessoa (como ela escreveu), senão o do
+ * estilo escolhido, no gênero. Sem `genero`, usa o das preferências.
+ */
+export function nomeEmocao(id: string, genero: Genero = preferenciasAtuais().genero) {
+  return resolverNome(preferenciasAtuais().nomesEmocoes, id, genero);
+}
+
+const comNome = (e: Base): Emocao => ({
   ...e,
-  nomeOriginal: nome,
+  get nomeOriginal() {
+    return nomeNoEstilo('padrao', e.id, preferenciasAtuais().genero);
+  },
   get nome() {
-    return resolverNome(preferenciasAtuais().nomesEmocoes, e.id, nome);
+    return nomeEmocao(e.id);
   },
 });
 
@@ -144,7 +155,7 @@ export const idNativo = (id: string) => ARTE_NATIVA[id] ?? id;
 
 /**
  * Assina os nomes das emoções: quem mostra `emocao.nome` chama este hook para se redesenhar
- * quando a pessoa troca um nome em Ajustes.
+ * quando a pessoa troca um nome ou o gênero em Ajustes (o hook assina as preferências todas).
  */
 export function useNomesEmocoes() {
   return usePreferencias().nomesEmocoes;

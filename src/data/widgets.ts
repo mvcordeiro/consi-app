@@ -12,10 +12,11 @@ import { useEffect, useMemo } from 'react';
 
 import { ConsiWidgets, type AssuntoWidget } from '../../modules/consi-widgets';
 import { hobbyInfo } from './catalogo';
-import { emocoes, horaMinuto, idNativo, useNomesEmocoes } from './emocoes';
+import { emocoes, horaMinuto, idNativo } from './emocoes';
 import { FRASES } from './frases';
 import { useHobbies } from './hobbiesEstado';
 import { chaveDia, emocoesDoDia, useMomentos } from './momentos';
+import { usePreferencias } from './preferencias';
 
 /** Etiquetas do widget grande ("Alegria · às 10:12"), como as da Home. */
 const ETIQUETAS_NO_WIDGET = 3;
@@ -43,7 +44,7 @@ export function useWidgets() {
   const momentos = useMomentos();
   const h = useHobbies();
   const hoje = chaveDia(new Date());
-  const nomesEmocoes = useNomesEmocoes();
+  const { nomesEmocoes, genero } = usePreferencias();
 
   const dia = useMemo(() => {
     const doDia = momentos.filter((m) => chaveDia(m.em) === hoje);
@@ -53,7 +54,7 @@ export function useWidgets() {
     const nomes = Object.fromEntries(emocoes.map((e) => [idNativo(e.id), e.nome]));
     return JSON.stringify({ dia: hoje, emocoes: emocoesDoDia(doDia).map(idNativo), total: doDia.length, recentes, nomes });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `e.nome` lê os nomes escolhidos por um getter
-  }, [momentos, hoje, nomesEmocoes]);
+  }, [momentos, hoje, nomesEmocoes, genero]);
 
   const atividades = useMemo(() => {
     if (!h.carregado) return null;

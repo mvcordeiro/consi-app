@@ -8,7 +8,7 @@ import { AccessibilityInfo } from 'react-native';
 import type { Modo } from '@/theme/tokens';
 
 import { apagarEstado, gravarEstado, lerEstado } from './banco';
-import { NOMES_PADRAO, normalizarNomes, type NomesEmocoes } from './nomesEmocoes';
+import { GENERO_PADRAO, NOMES_PADRAO, normalizarGenero, normalizarNomes, type Genero, type NomesEmocoes } from './nomesEmocoes';
 
 export type Aparencia = 'sistema' | Modo;
 export type Movimento = 'sistema' | 'reduzido' | 'normal';
@@ -50,6 +50,8 @@ export type Preferencias = {
   secoesHome: { id: SecaoHome; visivel: boolean }[];
   /** Estilo dos nomes das emoções e os nomes escritos pela pessoa (data/nomesEmocoes.ts). */
   nomesEmocoes: NomesEmocoes;
+  /** Gênero dos nomes das emoções (Empolgado, Empolgada); neutro por padrão, que usa a forma masculina ou a que não muda. */
+  genero: Genero;
 };
 
 export const NOMES_SECOES: Record<SecaoHome, string> = {
@@ -69,6 +71,7 @@ const PADRAO: Preferencias = {
   iconePorEmocao: false,
   secoesHome: SECOES.map((id) => ({ id, visivel: true })),
   nomesEmocoes: NOMES_PADRAO,
+  genero: GENERO_PADRAO,
 };
 
 const CHAVE = 'consi:preferencias';
@@ -100,7 +103,8 @@ function normalizar(dado: unknown): Preferencias {
   }
   for (const id of SECOES) if (!vistas.has(id)) secoesHome.push({ id, visivel: true });
   const nomesEmocoes = normalizarNomes(d.nomesEmocoes);
-  return { aparencia, movimento, vibracao, tamanhoTexto, abaInicial, iconePorEmocao, secoesHome, nomesEmocoes };
+  const genero = normalizarGenero(d.genero);
+  return { aparencia, movimento, vibracao, tamanhoTexto, abaInicial, iconePorEmocao, secoesHome, nomesEmocoes, genero };
 }
 
 async function carregar() {

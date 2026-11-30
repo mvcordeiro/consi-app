@@ -17,55 +17,95 @@ export const ESTILOS_NOMES: { id: EstiloNomes; nome: string }[] = [
 /** Limite de letras de um nome escrito pela pessoa. */
 export const LIMITE_NOME_EMOCAO = 18;
 
-/** Nomes de cada estilo, por id da emoção. O "Padrão" é o nome da própria emoção (data/emocoes.ts). */
-export const NOMES_POR_ESTILO: Record<Exclude<EstiloNomes, 'padrao'>, Record<string, string>> = {
+/** Gênero gramatical dos nomes (onboarding e Ajustes → Personalizar). Neutro é o padrão. */
+export type Genero = 'masculino' | 'feminino' | 'neutro';
+
+export const GENEROS: { id: Genero; nome: string }[] = [
+  { id: 'masculino', nome: 'Ele' },
+  { id: 'feminino', nome: 'Ela' },
+  { id: 'neutro', nome: 'Prefiro neutro' },
+];
+
+export const GENERO_PADRAO: Genero = 'neutro';
+
+/** Aceita o que estiver gravado; o desconhecido vira neutro. */
+export const normalizarGenero = (g: unknown): Genero =>
+  g === 'masculino' || g === 'feminino' ? g : GENERO_PADRAO;
+
+/** Um nome igual nos gêneros, ou [masculino, feminino]; o neutro usa o masculino. */
+type Flexao = string | readonly [string, string];
+
+const I_GENERO: Record<Genero, number> = { masculino: 0, feminino: 1, neutro: 0 };
+const flexionar = (f: Flexao, genero: Genero) => (typeof f === 'string' ? f : f[I_GENERO[genero]]);
+
+/**
+ * Nomes de cada estilo, por id da emoção. Todos são um estado em primeira pessoa ("Estou me sentindo ___"),
+ * nunca "Com X". No neutro, vale a palavra que não muda (Alegre, Triste, De boa), senão a masculina.
+ */
+export const NOMES_POR_ESTILO: Record<EstiloNomes, Record<string, Flexao>> = {
+  padrao: {
+    tristeza: 'Triste',
+    repulsa: ['Enojado', 'Enojada'],
+    ansioso: ['Ansioso', 'Ansiosa'],
+    tedio: ['Entediado', 'Entediada'],
+    deboa: 'De boa',
+    alegria: 'Alegre',
+    empolgacao: ['Empolgado', 'Empolgada'],
+    arrependido: ['Arrependido', 'Arrependida'],
+    nojo: ['Enjoado', 'Enjoada'],
+    preocupacao: ['Preocupado', 'Preocupada'],
+    desinteresse: ['Desinteressado', 'Desinteressada'],
+    tranquilidade: ['Tranquilo', 'Tranquila'],
+    orgulho: ['Orgulhoso', 'Orgulhosa'],
+    desejo: ['Desejoso', 'Desejosa'],
+  },
   leve: {
     tristeza: 'Pra baixo',
-    ansioso: 'Agitado',
-    preocupacao: 'Encucado',
-    repulsa: 'Eca',
-    nojo: 'Enjoado',
+    ansioso: ['Agitado', 'Agitada'],
+    preocupacao: ['Encucado', 'Encucada'],
+    repulsa: ['Enjoado', 'Enjoada'],
+    nojo: ['Enojadinho', 'Enojadinha'],
     arrependido: 'Vacilei',
     tedio: 'Sem graça',
-    desinteresse: 'Tanto faz',
-    deboa: 'Tranquilo',
-    tranquilidade: 'Calminho',
+    desinteresse: 'Nem aí',
+    deboa: ['Tranquilo', 'Tranquila'],
+    tranquilidade: ['Calminho', 'Calminha'],
     alegria: 'Contente',
     orgulho: 'Mandei bem',
-    empolgacao: 'Animado',
-    desejo: 'Com vontade',
+    empolgacao: ['Animado', 'Animada'],
+    desejo: ['Vidrado', 'Vidrada'],
   },
   direto: {
     tristeza: 'Triste',
-    ansioso: 'Ansioso',
-    preocupacao: 'Preocupado',
-    repulsa: 'Com repulsa',
-    nojo: 'Enojado',
-    arrependido: 'Arrependido',
-    tedio: 'Entediado',
-    desinteresse: 'Desinteressado',
-    deboa: 'Satisfeito',
-    tranquilidade: 'Tranquilo',
+    ansioso: ['Ansioso', 'Ansiosa'],
+    preocupacao: ['Preocupado', 'Preocupada'],
+    repulsa: ['Repugnado', 'Repugnada'],
+    nojo: ['Enojado', 'Enojada'],
+    arrependido: ['Arrependido', 'Arrependida'],
+    tedio: ['Entediado', 'Entediada'],
+    desinteresse: ['Desinteressado', 'Desinteressada'],
+    deboa: ['Satisfeito', 'Satisfeita'],
+    tranquilidade: ['Tranquilo', 'Tranquila'],
     alegria: 'Feliz',
-    orgulho: 'Orgulhoso',
-    empolgacao: 'Empolgado',
+    orgulho: ['Orgulhoso', 'Orgulhosa'],
+    empolgacao: ['Empolgado', 'Empolgada'],
     desejo: 'Querendo muito',
   },
   poetico: {
-    tristeza: 'Chuva',
-    ansioso: 'Frio na barriga',
-    preocupacao: 'Nuvem carregada',
-    repulsa: 'Estômago virado',
-    nojo: 'Nariz torcido',
-    arrependido: 'Volta no tempo',
-    tedio: 'Marasmo',
-    desinteresse: 'Névoa',
-    deboa: 'Calmaria',
-    tranquilidade: 'Água parada',
-    alegria: 'Sol',
-    orgulho: 'Peito estufado',
-    empolgacao: 'Fogos',
-    desejo: 'Brilho no olho',
+    tristeza: ['Nublado', 'Nublada'],
+    ansioso: ['Arrepiado', 'Arrepiada'],
+    preocupacao: 'Sob nuvem carregada',
+    repulsa: 'De estômago virado',
+    nojo: 'De nariz torcido',
+    arrependido: 'Voltando no tempo',
+    tedio: 'No marasmo',
+    desinteresse: 'Na névoa',
+    deboa: 'Em calmaria',
+    tranquilidade: 'Feito água parada',
+    alegria: ['Ensolarado', 'Ensolarada'],
+    orgulho: 'De peito estufado',
+    empolgacao: 'Soltando fogos',
+    desejo: ['Deslumbrado', 'Deslumbrada'],
   },
 };
 
@@ -127,17 +167,19 @@ export function normalizarNomes(dado: unknown): NomesEmocoes {
   return { estilo, proprios };
 }
 
-/** O nome do estilo para a emoção (sem os nomes da pessoa). */
-export function nomeNoEstilo(estilo: EstiloNomes, id: string, original: string) {
-  return estilo === 'padrao' ? original : (NOMES_POR_ESTILO[estilo][id] ?? original);
+/** O nome do estilo para a emoção, no gênero (sem os nomes da pessoa). */
+export function nomeNoEstilo(estilo: EstiloNomes, id: string, genero: Genero = GENERO_PADRAO) {
+  const atual = idEmocaoAtual(id);
+  const f = NOMES_POR_ESTILO[estilo][atual] ?? NOMES_POR_ESTILO.padrao[atual];
+  return f === undefined ? id : flexionar(f, genero);
 }
 
-/** O nome que aparece no app: o da pessoa, senão o do estilo, senão o original. */
-export function resolverNome(n: NomesEmocoes, id: string, original: string) {
-  return n.proprios[id] ?? nomeNoEstilo(n.estilo, id, original);
+/** O nome que aparece no app: o escrito pela pessoa (como ela escreveu), senão o do estilo no gênero. */
+export function resolverNome(n: NomesEmocoes, id: string, genero: Genero = GENERO_PADRAO) {
+  return n.proprios[idEmocaoAtual(id)] ?? nomeNoEstilo(n.estilo, id, genero);
 }
 
-/** Os nomes da emoção nos quatro estilos, sem repetir (sugestões na folha). */
-export function sugestoesDeNome(id: string, original: string) {
-  return [...new Set(ESTILOS_NOMES.map((e) => nomeNoEstilo(e.id, id, original)))];
+/** Os nomes da emoção nos quatro estilos, no gênero, sem repetir (sugestões na folha). */
+export function sugestoesDeNome(id: string, genero: Genero = GENERO_PADRAO) {
+  return [...new Set(ESTILOS_NOMES.map((e) => nomeNoEstilo(e.id, id, genero)))];
 }

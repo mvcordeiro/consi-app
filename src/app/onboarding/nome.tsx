@@ -26,7 +26,7 @@ export default function B1Nome() {
   const seguir = () => {
     if (!valido) return;
     atualizar({ nome: nome.trim() });
-    transicao.sair(() => router.push('/onboarding/boas-vindas'));
+    transicao.sair(() => router.push('/onboarding/genero'));
   };
 
   return (

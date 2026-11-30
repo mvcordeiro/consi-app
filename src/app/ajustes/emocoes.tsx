@@ -17,7 +17,7 @@ import {
   nomeNoEstilo,
   type NomesEmocoes,
 } from '@/data/nomesEmocoes';
-import { definirPreferencias } from '@/data/preferencias';
+import { definirPreferencias, preferenciasAtuais } from '@/data/preferencias';
 import { space, useTema } from '@/theme';
 
 const gravar = (nomesEmocoes: NomesEmocoes) => definirPreferencias({ nomesEmocoes });
@@ -185,7 +185,7 @@ function FolhaNomes({
     const proprios = { ...nomes.proprios };
     for (const [e, valor] of lista) {
       const limpo = limparNome(valor);
-      if (limpo === nomeNoEstilo(nomes.estilo, e.id, e.nomeOriginal)) delete proprios[e.id];
+      if (limpo === nomeNoEstilo(nomes.estilo, e.id, preferenciasAtuais().genero)) delete proprios[e.id];
       else proprios[e.id] = limpo;
     }
     gravar({ ...nomes, proprios });

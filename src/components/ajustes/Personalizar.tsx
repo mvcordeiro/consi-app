@@ -6,6 +6,7 @@ import { router, type Href } from 'expo-router';
 
 import { emocaoPorId } from '@/data/emocoes';
 import { temIconePorEmocao } from '@/data/iconeEmocao';
+import { GENEROS, nomeNoEstilo, type Genero } from '@/data/nomesEmocoes';
 import {
   alternarSecao,
   definirPreferencias,
@@ -292,6 +293,19 @@ export function Personalizar() {
           <Alternancia rotulo="Vibração" ligado={prefs.vibracao} onMudar={(vibracao) => definirPreferencias({ vibracao })} />
         }
       />
+
+      <Divisoria />
+
+      <Ajuste
+        titulo="Como a gente se refere a você"
+        descricao={`Muda o jeito dos nomes das emoções: "${nomeNoEstilo('padrao', 'empolgacao', prefs.genero)}".`}
+      >
+        <Opcoes
+          lista={GENEROS.map((g): [Genero, string] => [g.id, g.nome])}
+          atual={prefs.genero}
+          onEscolher={(genero) => definirPreferencias({ genero })}
+        />
+      </Ajuste>
 
       <Divisoria />
 
