@@ -2,7 +2,8 @@
  * Trava do Diário (issue #12): PIN de 4 a 6 dígitos e, opcional, biometria. Fica no aparelho:
  * o PIN só existe como hash com sal no SecureStore (Keystore/Keychain), nunca em texto.
  *
- * - Tranca ao abrir o app e quando ele volta do segundo plano depois de TRANCAR_DEPOIS_MS.
+ * - Destravado, fica assim a sessão toda (só na memória, nunca gravado), mesmo saindo do Diário
+ *   e voltando (issue #29). Tranca ao abrir o app e quando ele volta do segundo plano depois de TRANCAR_DEPOIS_MS.
  * - Escrever um momento novo não pede o PIN (não mostra nada antigo); ler, editar e buscar pedem.
  * - Esqueceu o PIN: o bloqueio do próprio celular (digital, rosto, PIN ou padrão) destrava e a
  *   pessoa cria um PIN novo. Nada é apagado.
@@ -23,7 +24,7 @@ try {
 }
 
 const CHAVE = 'consi.diario.trava';
-export const TRANCAR_DEPOIS_MS = 60 * 1000;
+export const TRANCAR_DEPOIS_MS = 5 * 60 * 1000;
 export const PIN_MIN = 4;
 export const PIN_MAX = 6;
 
@@ -163,14 +164,4 @@ export function useTravaDiario(): EstadoTrava {
     };
   }, []);
   return e;
-}
-
-/**
- * Tranca assim que a pessoa sai do Diário (qualquer rota fora de /diario): voltar ao Diário
- * sempre pede o PIN. Usado uma vez, no layout raiz.
- */
-export function useTrancarAoSairDoDiario(caminho: string) {
-  useEffect(() => {
-    if (caminho !== '/diario' && !caminho.startsWith('/diario/')) trancar();
-  }, [caminho]);
 }
