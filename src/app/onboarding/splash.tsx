@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Aparecer, TextoAnimado } from '@/components/animacao';
 import { TelaOnboarding } from '@/components/onboarding';
-import { Logo, SplashTraco } from '@/components/onboarding/assets';
+import { IconeAjuda, SplashTraco } from '@/components/onboarding/assets';
 import { easing, spaceFixo as space, tipografia, useCoresSvg, useTema } from '@/theme';
 
 /**
@@ -92,7 +92,7 @@ export default function A1Splash() {
       <View style={StyleSheet.absoluteFill} {...gesto.panHandlers} accessibilityLabel="Arraste para cima para começar">
         <Animated.View style={[styles.logo, subir(1.1), sumir(240)]}>
           <Aparecer atraso={100}>
-            <Logo width={67} height={25} accessibilityLabel="Consi" {...coresSvg} />
+            <IconeAjuda width={26} height={25} accessibilityLabel="Consi" {...coresSvg} />
           </Aparecer>
         </Animated.View>
 

@@ -11,7 +11,7 @@ import { Avatar, Botao, CabecalhoVoltar, Etiqueta, Icone, IconeDuracao, Texto, u
 import { Aparecer } from '@/components/animacao';
 import { IconeHobby } from '@/components/hobbies';
 import { vibrar } from '@/components/hobbies/Arraste';
-import { LogoConsi } from '@/components/hobbies/assets';
+import { IconeAjuda } from '@/components/onboarding/assets';
 import { rotuloDuracao } from '@/data/duracao';
 import { hobbyInfo, type Bloco } from '@/data/catalogo';
 import { useHobbies } from '@/data/hobbiesEstado';
@@ -147,7 +147,7 @@ export default function Compartilhar() {
             </View>
             {/* Marca do Consi embaixo */}
             <View style={styles.marca}>
-              <LogoConsi width={68} height={25} corTraco={cores.icon.primary} />
+              <IconeAjuda width={26} height={25} corTraco={cores.icon.primary} accessibilityLabel="Consi" />
               <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.direita}>
                 Você consigo,{'\n'}no seu ritmo.
               </Texto>
