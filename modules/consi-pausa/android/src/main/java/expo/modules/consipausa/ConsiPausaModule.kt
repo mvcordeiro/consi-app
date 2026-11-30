@@ -157,6 +157,8 @@ class ConsiPausaModule : Module() {
       if (minutos > 0) {
         prefs.bloquearAte(pacote, System.currentTimeMillis() + (minutos * 60_000).toLong())
       }
+      prefs.resolverPausa(pacote)
+      fecharApp(pacote)
       Unit
     }
 
@@ -170,6 +172,7 @@ class ConsiPausaModule : Module() {
       } else {
         prefs.liberadoNaSessao = pacote
       }
+      prefs.resolverPausa(pacote)
       Notificacoes.cancelarPausa(context)
     }
   }
@@ -177,6 +180,28 @@ class ConsiPausaModule : Module() {
   /** O vigia roda enquanto a pausa nos apps ou os lembretes de tela estiverem ligados. */
   private fun reiniciarOuParar() {
     if (prefs.precisaDoVigia) VigiaService.iniciar(context) else VigiaService.parar(context)
+  }
+
+  /**
+   * A pausa terminou sem liberar o app: ele não pode ficar por trás do Consi esperando. Vai
+   * para a tela inicial do celular (o app sai da frente) e, já em segundo plano, o processo
+   * dele é encerrado (o Android só deixa encerrar apps em segundo plano).
+   */
+  private fun fecharApp(pacote: String) {
+    try {
+      val inicio = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      (appContext.currentActivity ?: context).startActivity(inicio)
+    } catch (_: Exception) {
+      // sem a tela inicial, o vigia ainda reabre a pausa no modo bloqueado
+    }
+    val ctx = context.applicationContext
+    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+      try {
+        (ctx.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager).killBackgroundProcesses(pacote)
+      } catch (_: Exception) {
+        // sem a permissão: o app fica em segundo plano, e o bloqueio segura a volta
+      }
+    }, 800L)
   }
 
   private fun restritas(): Boolean {

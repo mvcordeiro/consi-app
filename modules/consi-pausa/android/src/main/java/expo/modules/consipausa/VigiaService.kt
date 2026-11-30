@@ -44,8 +44,6 @@ class VigiaService : Service() {
   private var liberacaoAplicada = 0L
   private var ultimaPausa: Pair<String, Long>? = null
   private var inicios: Set<String> = emptySet()
-  /** A pessoa arrastou o timer para o X neste uso do app: só a notificação conta. */
-  private var bolhaDescartadaPara: String? = null
   private var contagemNaNotificacao: Notificacoes.Contagem? = null
 
   private val passo = object : Runnable {
@@ -70,7 +68,7 @@ class VigiaService : Service() {
   override fun onCreate() {
     super.onCreate()
     prefs = Preferencias(this)
-    bolha = Bolha(this) { bolhaDescartadaPara = naFrente }
+    bolha = Bolha(this) { ocultarBolha(System.currentTimeMillis()) }
     tempoDeTela = TempoDeTela(this, prefs)
     Notificacoes.criarCanais(this)
     inicios = telasIniciais()
@@ -103,6 +101,16 @@ class VigiaService : Service() {
     return START_STICKY
   }
 
+  /**
+   * A pessoa fechou o Consi pelas abas recentes. Em alguns Androids isso leva o processo junto
+   * e o START_STICKY demora (ou nem volta): o vigia se reinicia na hora, para a pausa continuar
+   * valendo ao voltar direto para o app.
+   */
+  override fun onTaskRemoved(rootIntent: Intent?) {
+    super.onTaskRemoved(rootIntent)
+    if (prefs.precisaDoVigia) iniciar(applicationContext)
+  }
+
   override fun onDestroy() {
     handler.removeCallbacks(passo)
     bolha.esconder()
@@ -125,7 +133,11 @@ class VigiaService : Service() {
       prefs.guardarCiclo(app, proximoLembrete, agora)
       guardadoEm = agora
     }
-    if (app != null && regra != null && prefs.bloqueadoAte(app) > agora) {
+    if (app != null && regra != null && pausaPendente(app, agora)) {
+      // A pausa foi aberta e a pessoa saiu dela sem escolher (abas recentes, fechou o Consi):
+      // volta a pausa, mesmo no "Cuidar tempo" com o ciclo já recomeçado.
+      abrirPausa(app, regra, agora)
+    } else if (app != null && regra != null && prefs.bloqueadoAte(app) > agora) {
       // A pessoa escolheu não abrir há pouco: a pausa volta, agora sem a opção de continuar.
       abrirPausa(app, regra, agora, bloqueado = true)
     } else if (app != null && regra != null) {
@@ -164,7 +176,6 @@ class VigiaService : Service() {
     if (app != ultimoApp || (saiuEm > 0 && agora - saiuEm > LONGE_MS)) {
       // A liberação "até sair do app" e o X do timer valem só para o uso anterior.
       if (ultimoApp != null && ultimoApp == prefs.liberadoNaSessao) prefs.liberadoNaSessao = null
-      bolhaDescartadaPara = null
       desdeNaFrente = agora
     }
     ultimoApp = app
@@ -193,6 +204,20 @@ class VigiaService : Service() {
     }
     prefs.guardarCiclo(app, ciclo, agora)
     return ciclo
+  }
+
+  /**
+   * Uma pausa aberta e não resolvida ainda vale. Depois de PAUSA_PENDENTE_MS sem resposta ela
+   * caduca, para uma pausa esquecida não voltar horas depois.
+   */
+  private fun pausaPendente(app: String, agora: Long): Boolean {
+    val desde = prefs.pausaPendenteDesde(app)
+    if (desde == 0L) return false
+    if (agora - desde > PAUSA_PENDENTE_MS || liberado(app, agora)) {
+      prefs.resolverPausa(app)
+      return false
+    }
+    return true
   }
 
   private fun liberado(app: String, agora: Long) = prefs.liberadoAte(app) > agora || prefs.liberadoNaSessao == app
@@ -254,7 +279,7 @@ class VigiaService : Service() {
   private fun mostrarContagem(app: String?, regra: Regra?, agora: Long) {
     val c = if (app != null && regra != null) contagem(app, regra, agora) else null
     val podeFlutuar = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this)
-    val flutua = c != null && regra != null && regra.flutuante && podeFlutuar && bolhaDescartadaPara != app
+    val flutua = c != null && regra != null && regra.flutuante && podeFlutuar && app != null && prefs.bolhaOcultaAte(app) <= agora
     if (flutua && c != null && regra != null) {
       bolha.mostrar(regra.estiloTimer, c.ate, c.paraCima)
     } else {
@@ -267,10 +292,26 @@ class VigiaService : Service() {
     }
   }
 
+  /**
+   * A pessoa arrastou o timer para o X: ele some até o fim da contagem que estava mostrando
+   * (ex.: os 10 min escolhidos), sem reiniciar nem prolongar nada; contando para cima, até o
+   * intervalo do grupo. Fica guardado por app, então vale mesmo com o Consi fechado no meio.
+   * Enquanto isso, a contagem segue na notificação fixa.
+   */
+  private fun ocultarBolha(agora: Long) {
+    val app = naFrente ?: return
+    val regra = prefs.regras()[app]
+    val c = if (regra != null) contagem(app, regra, agora) else null
+    val ate = if (c != null && !c.paraCima && c.ate > agora) c.ate else agora + (regra?.intervaloMin ?: 15) * 60_000L
+    prefs.ocultarBolhaAte(app, ate)
+  }
+
   private fun abrirPausa(app: String, regra: Regra, agora: Long, bloqueado: Boolean = false) {
     // Não reabre a mesma pausa em sequência enquanto o Consi ainda está subindo.
     ultimaPausa?.let { (de, em) -> if (de == app && agora - em < REABRIR_PAUSA_MS) return }
     ultimaPausa = app to agora
+    // Fica pendente até o JS chamar liberar ou bloquear (ver pausaPendente).
+    if (!bloqueado && prefs.pausaPendenteDesde(app) == 0L) prefs.marcarPausaPendente(app, agora)
     bolha.esconder()
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !Settings.canDrawOverlays(this)) {
       Notificacoes.pausaPendente(this, regra, app)
@@ -300,6 +341,8 @@ class VigiaService : Service() {
     private const val INTERVALO_TELA_APAGADA_MS = 3_000L
     private const val JANELA_MS = 30_000L
     private const val REABRIR_PAUSA_MS = 4_000L
+    /** Uma pausa aberta e não respondida volta ao reabrir o app por até 30 min. */
+    private const val PAUSA_PENDENTE_MS = 30 * 60_000L
     /** Longe do app por mais que isso (tela apagada, outro app…) = um uso novo ao voltar. */
     private const val LONGE_MS = 10 * 60_000L
 

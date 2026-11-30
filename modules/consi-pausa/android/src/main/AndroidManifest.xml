@@ -12,6 +12,8 @@
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <!-- Vibração curta do timer flutuante quando o "Cuidar tempo" termina. -->
   <uses-permission android:name="android.permission.VIBRATE" />
+  <!-- Encerrar o app pausado quando a pausa termina sem liberar (já em segundo plano). -->
+  <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
   <!-- Voltar a vigiar depois de reiniciar o celular. -->
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 

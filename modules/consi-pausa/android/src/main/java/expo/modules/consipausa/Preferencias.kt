@@ -110,6 +110,15 @@ internal class Preferencias(context: Context) {
   fun liberarAte(pacote: String, ate: Long) = prefs.edit().putLong("liberado:$pacote", ate).apply()
 
   /**
+   * Timer flutuante arrastado para o X: até quando ele fica escondido naquele app (epoch ms).
+   * Guardado aqui (e não só na memória do vigia) para valer mesmo se o Consi for fechado ou o
+   * serviço reiniciar: passado esse horário, o timer volta sozinho.
+   */
+  fun bolhaOcultaAte(pacote: String) = prefs.getLong("bolha-oculta:$pacote", 0L)
+
+  fun ocultarBolhaAte(pacote: String, ate: Long) = prefs.edit().putLong("bolha-oculta:$pacote", ate).apply()
+
+  /**
    * "Cuidar tempo": quando vence o lembrete do app e quando ele foi visto na frente pela última
    * vez. Guardado para o timer continuar valendo depois que a pessoa sai e volta (ou "fecha" o
    * app pelas abas recentes).
@@ -132,6 +141,18 @@ internal class Preferencias(context: Context) {
 
   fun guardarCiclo(pacote: String, proximo: Long, visto: Long) =
     prefs.edit().putLong("lembrete:$pacote", proximo).putLong("visto:$pacote", visto).apply()
+
+  /**
+   * Pausa aberta pelo vigia que a pessoa ainda não resolveu (não escolheu continuar nem
+   * "não abro"): desde quando (epoch ms; 0 = nenhuma). Se ela fechar o Consi pelas abas
+   * recentes e voltar direto ao app, a pausa abre de novo, mesmo que o ciclo do "Cuidar tempo"
+   * já tenha recomeçado ou o vigia tenha reiniciado.
+   */
+  fun pausaPendenteDesde(pacote: String) = prefs.getLong("pausa-pendente:$pacote", 0L)
+
+  fun marcarPausaPendente(pacote: String, desde: Long) = prefs.edit().putLong("pausa-pendente:$pacote", desde).apply()
+
+  fun resolverPausa(pacote: String) = prefs.edit().remove("pausa-pendente:$pacote").apply()
 
   fun regras(): Map<String, Regra> {
     val json = regrasJson
