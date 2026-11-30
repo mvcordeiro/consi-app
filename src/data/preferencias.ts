@@ -66,7 +66,7 @@ const PADRAO: Preferencias = {
   vibracao: true,
   tamanhoTexto: 'normal',
   abaInicial: 'index',
-  iconePorEmocao: true,
+  iconePorEmocao: false,
   secoesHome: SECOES.map((id) => ({ id, visivel: true })),
   nomesEmocoes: NOMES_PADRAO,
 };
@@ -89,7 +89,7 @@ function normalizar(dado: unknown): Preferencias {
   const vibracao = typeof d.vibracao === 'boolean' ? d.vibracao : true;
   const tamanhoTexto = TAMANHOS_TEXTO.includes(d.tamanhoTexto as TamanhoTexto) ? (d.tamanhoTexto as TamanhoTexto) : 'normal';
   const abaInicial = d.abaInicial === 'hobbies' || d.abaInicial === 'diario' ? d.abaInicial : 'index';
-  const iconePorEmocao = d.iconePorEmocao !== false;
+  const iconePorEmocao = d.iconePorEmocao === true;
   const vistas = new Set<SecaoHome>();
   const secoesHome: Preferencias['secoesHome'] = [];
   for (const s of Array.isArray(d.secoesHome) ? d.secoesHome : []) {
