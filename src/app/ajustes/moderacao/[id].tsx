@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
   cabecalho: { gap: space[12] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
   decisao: { flexDirection: 'row', gap: space[12], marginTop: space[8] },
-  secao: { gap: space[16], paddingTop: space[24], marginTop: space[8], borderTopWidth: 1 },
+  secao: { gap: space[16], paddingTop: space[24], marginTop: space[8] },
   secaoTopo: { gap: space[4] },
   acaoTexto: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
   opcao: { flexDirection: 'row', alignItems: 'center', gap: space[8], minHeight: 48, paddingHorizontal: space[12], borderWidth: 1, borderRadius: radius.md },

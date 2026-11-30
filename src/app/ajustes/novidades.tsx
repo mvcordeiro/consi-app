@@ -47,7 +47,7 @@ export default function Novidades() {
 function CartaoVersao({ versao, maisNova }: { versao: Versao; maisNova: boolean }) {
   const { cores } = useTema();
   return (
-    <View style={[styles.cartao, !maisNova && { borderTopWidth: 1, borderTopColor: cores.border.subtle }]} accessible={false}>
+    <View style={[styles.cartao, !maisNova && { marginTop: space[8] }]} accessible={false}>
       <View>
         <Texto estilo="Títulos/Pequeno" accessibilityRole="header">
           {versao.titulo ? `${versao.titulo} · ${versao.versao}` : `Versão ${versao.versao}`}

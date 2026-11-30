@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { borderWidth, size, space, useTema } from '@/theme';
+import { size, space, useTema } from '@/theme';
 
 import { Icone, type NomeIcone } from '../Icone';
 import { Texto } from '../Texto';
@@ -9,7 +9,7 @@ import { Texto } from '../Texto';
 /**
  * Peças das páginas de Ajustes. Tudo fica direto no fundo, sem cartões e sem eyebrows:
  * título do ajuste (Títulos/Pequeno) → explicação (Texto/Pequeno, text/secondary) → controle,
- * e uma `Divisoria` de 1 px entre um ajuste e outro.
+ * e um respiro (`Divisoria`) entre um ajuste e outro.
  */
 
 /** Um ajuste: título, explicação opcional, controle à direita (`acessorio`) ou abaixo (`children`). */
@@ -57,9 +57,9 @@ export function IconeAjuste({ nome }: { nome: NomeIcone }) {
   );
 }
 
+/** Sem linha: só um respiro entre um ajuste e outro (pedido do produto). */
 export function Divisoria() {
-  const { cores } = useTema();
-  return <View style={[styles.divisoria, { backgroundColor: cores.border.subtle }]} />;
+  return <View style={styles.divisoria} />;
 }
 
 /** Linha que abre outra página: título, explicação curta, valor ou ponto de "novo" e "›". */
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   linha: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
   controle: { marginTop: space[8], gap: space[12] },
   flex: { flex: 1, gap: space[4] },
-  divisoria: { height: borderWidth.thin },
+  divisoria: { height: space[8] },
   link: { flexDirection: 'row', alignItems: 'center', gap: space[12], minHeight: size['touch-target'] + space[16], paddingVertical: space[24] },
   selo: { width: 8, height: 8, borderRadius: 4 },
 });

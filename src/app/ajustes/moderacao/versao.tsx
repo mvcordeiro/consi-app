@@ -143,7 +143,7 @@ function Formulario({ inicial }: { inicial: Versao | null }) {
 const styles = StyleSheet.create({
   linha: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
   flex: { flex: 1, gap: space[4] },
-  bloco: { gap: space[12], paddingTop: space[16], borderTopWidth: 1 },
-  item: { gap: space[8], paddingTop: space[12], borderTopWidth: 1 },
+  bloco: { gap: space[12], paddingTop: space[16] },
+  item: { gap: space[8], paddingTop: space[12] },
   opcoes: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
 });
