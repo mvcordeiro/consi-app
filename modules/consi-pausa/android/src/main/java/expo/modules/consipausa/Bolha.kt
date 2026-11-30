@@ -1,6 +1,3 @@
-    val novoMarco = marcoMs != marco || contandoParaCima != paraCima
-    // O formato escolhido tocando no timer vale por cima do estilo do grupo (ver alternarFormato).
-    val estiloPedido = prefs.getString("bolha-estilo-tocado", null) ?: estiloPedido
 package expo.modules.consipausa
 
 import android.animation.ValueAnimator
@@ -28,8 +25,9 @@ import kotlin.math.hypot
 /**
  * O timer flutuante por cima do app (Figma 736:13664, "02 · FLUTUANTE 1"): uma pílula azul
  * com o relógio e o tempo. Dá para arrastar para qualquer lugar; ao soltar, encosta na borda
- * mais próxima. Arrastando, aparece um X embaixo: soltar em cima dele esconde o timer até a
- * pessoa sair do app (a contagem continua e passa para a notificação).
+ * mais próxima. Arrastando, aparece um X embaixo: soltar em cima dele esconde o timer até o
+ * fim da contagem que ele mostrava (a contagem continua e passa para a notificação; ver
+ * VigiaService.ocultarBolha).
  *
  * Estilos (escolhidos no grupo, em Consi):
  * - pilula: vertical, relógio em cima e "12min" embaixo (o do Figma);
@@ -107,6 +105,8 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
    */
   fun mostrar(estiloPedido: String, marcoMs: Long, contandoParaCima: Boolean) {
     val novoMarco = marcoMs != marco || contandoParaCima != paraCima
+    // O formato escolhido tocando no timer vale por cima do estilo do grupo (ver alternarFormato).
+    val estiloPedido = prefs.getString("bolha-estilo-tocado", null) ?: estiloPedido
     marco = marcoMs
     paraCima = contandoParaCima
     if (vista == null || estilo != estiloPedido) {
