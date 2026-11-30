@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { borderWidth, size, space, useTema } from '@/theme';
 
+import { Icone, type NomeIcone } from '../Icone';
 import { Texto } from '../Texto';
 
 /**
@@ -53,9 +54,12 @@ export function LinhaLink({
   descricao,
   valor,
   selo,
+  icone,
   onPress,
 }: {
   titulo: string;
+  /** Ícone decorativo à esquerda, para distinguir as seções (oculto da acessibilidade). */
+  icone?: NomeIcone;
   descricao?: string;
   valor?: string;
   /** Ponto de "novo" (ex.: versão ainda não vista). */
@@ -71,6 +75,11 @@ export function LinhaLink({
       accessibilityHint={descricao}
       style={({ pressed }) => [styles.link, pressed && { opacity: 0.7 }]}
     >
+      {icone ? (
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Icone nome={icone} tamanho={size['icon-md']} cor={cores.icon.secondary} />
+        </View>
+      ) : null}
       <View style={styles.flex}>
         <View style={styles.linha}>
           <Texto estilo="Títulos/Pequeno">{titulo}</Texto>

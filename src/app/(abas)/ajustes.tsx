@@ -43,27 +43,27 @@ export default function Ajustes() {
       {/* Sem o título "Ajustes": a aba já está marcada na barra de navegação. */}
       <ListaLinks>
         <LinhaLink
-          titulo="Personalizar"
+          titulo="Personalizar" icone="pincel"
           descricao="Tema, texto, movimento e o que aparece no Início."
           onPress={() => ir('/ajustes/personalizar')}
         />
         {temPausaDeVerdade || temLembretesDeTela ? (
-          <LinhaLink titulo="Pausa e lembretes" descricao="Permissões da pausa nos apps e lembretes de tela." onPress={() => ir('/ajustes/pausa')} />
+          <LinhaLink titulo="Pausa e lembretes" icone="cronometro" descricao="Permissões da pausa nos apps e lembretes de tela." onPress={() => ir('/ajustes/pausa')} />
         ) : null}
         {nuvem ? (
           <LinhaLink
-            titulo="Comunidade"
+            titulo="Comunidade" icone="conversa"
             descricao={admin || __DEV__ ? 'Sugestões, novidades e moderação.' : 'Sugira ideias e veja o que há de novo.'}
             selo={novidade}
             onPress={() => ir('/ajustes/comunidade')}
           />
         ) : null}
         {nuvem ? (
-          <LinhaLink titulo="Mandar feedback" descricao="Conte um problema, uma ideia ou um elogio." onPress={() => ir('/ajustes/feedback')} />
+          <LinhaLink titulo="Mandar feedback" icone="aviao-papel" descricao="Conte um problema, uma ideia ou um elogio." onPress={() => ir('/ajustes/feedback')} />
         ) : null}
-        <LinhaLink titulo="Privacidade e dados" descricao="Onde seus dados ficam, exportar e apagar." onPress={() => ir('/ajustes/privacidade')} />
-        <LinhaLink titulo="Sobre" valor={`Versão ${versaoDoApp()}`} onPress={() => ir('/ajustes/sobre')} />
-        {__DEV__ || admin ? <LinhaLink titulo="Para testes" descricao="Refazer onboarding, abrir a pausa." onPress={() => ir('/ajustes/testes')} /> : null}
+        <LinhaLink titulo="Privacidade e dados" icone="cadeado" descricao="Onde seus dados ficam, exportar e apagar." onPress={() => ir('/ajustes/privacidade')} />
+        <LinhaLink titulo="Sobre" icone="selo" valor={`Versão ${versaoDoApp()}`} onPress={() => ir('/ajustes/sobre')} />
+        {__DEV__ || admin ? <LinhaLink titulo="Para testes" icone="martelo" descricao="Refazer onboarding, abrir a pausa." onPress={() => ir('/ajustes/testes')} /> : null}
       </ListaLinks>
 
       {/* Piloto: em que dia dos 7 a pessoa está e, depois, o formulário. */}
