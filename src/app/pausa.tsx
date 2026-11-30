@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
+  AccessibilityInfo,
   Animated,
   BackHandler,
   Easing,
@@ -74,6 +75,13 @@ const DESCRICAO_EMOCAO = 'Registramos essa emoção para você.\nVocê pode edit
  * - bloqueado: o app foi fechado há pouco com "Dessa vez não abro" e ainda está bloqueado
  */
 type Etapa = 'pausa' | 'checkin' | 'emocao' | 'naoAbri' | 'tempo' | 'hobbies' | 'bloqueado';
+
+/** O que o leitor de tela fala quando a pausa muda de etapa (a tela troca sem navegar). */
+const ANUNCIO_ETAPA: Partial<Record<Etapa, string>> = {
+  checkin: 'Check-in: escolha uma emoção',
+  tempo: 'Quanto tempo você precisa?',
+  hobbies: 'Escolha um hobby',
+};
 /** De onde o check-in foi aberto: do "?" da pausa ou da tela de "não abri". */
 type Origem = 'pausa' | 'naoAbri';
 
@@ -91,7 +99,6 @@ export default function Pausa() {
   const doVigia = params.origem === 'vigia' && !!params.app;
   const grupos = useGrupos();
   const { grupo } = regraDaPausa(grupos, params);
-  const timer = useTimer(grupo.pausaSegundos * 1000);
   // "Frases filosóficas": uma frase sorteada por pausa (do período do grupo), no lugar da
   // mensagem. Depende do período porque os grupos gravados chegam depois da primeira renderização.
   const periodo = grupo.periodoFilosofico ?? null;
@@ -133,6 +140,10 @@ export default function Pausa() {
   const [topoRodape, setTopoRodape] = useState(0);
 
   const [etapa, setEtapa] = useState<Etapa>(doVigia && params.bloqueado === '1' ? 'bloqueado' : 'pausa');
+  useEffect(() => {
+    const anuncio = ANUNCIO_ETAPA[etapa];
+    if (anuncio) AccessibilityInfo.announceForAccessibility(anuncio);
+  }, [etapa]);
   const [origem, setOrigem] = useState<Origem>('pausa');
   const [jaFezCheckin, setJaFezCheckin] = useState(false);
   const [lugares, setLugares] = useState<Lugar[]>([]);
@@ -184,17 +195,18 @@ export default function Pausa() {
     else router.back();
   };
   const continuar = () => (perguntaTempoNoApp(grupo) ? setEtapa('tempo') : irParaOApp(0));
-  // "Diário" abre direto um novo momento (escolher a emoção e escrever), no lugar da pausa.
+  // "Diário" abre direto um novo momento (escolher a emoção e escrever) por cima da pausa: o voltar
+  // do sistema volta para a pausa, que segue guardando o app (issue #33).
   // Com o aviso de abertura excessiva, o momento já começa com o app como contexto.
   const escreverNoDiario = () => {
     gravarDesfecho('diario');
     return abreMuito
-      ? router.replace({ pathname: '/diario/novo', params: { pergunta: `Por que tenho aberto tanto o ${abreMuito.app}?` } })
-      : router.replace('/diario/novo');
+      ? router.push({ pathname: '/diario/novo', params: { pergunta: `Por que tenho aberto tanto o ${abreMuito.app}?` } })
+      : router.push('/diario/novo');
   };
-  // Abre o momento do check-in no Diário para escrever (no lugar da pausa).
+  // Abre o momento do check-in no Diário para escrever (por cima da pausa, como o Diário).
   const explorarEmocao = () =>
-    router.replace({
+    router.push({
       pathname: '/diario/novo',
       params: momentoEm ? { em: String(momentoEm) } : { emocao: emocao?.id ?? '' },
     });
@@ -214,7 +226,8 @@ export default function Pausa() {
       hobby: hobbyRoda,
       checkinEm: momentoEm ?? undefined,
     });
-    router.dismissTo({ pathname: '/hobbies', params: { hobby: hobbyRoda } });
+    // por cima da pausa (issue #33): com `de=pausa`, o voltar do sistema nos Hobbies volta para ela
+    router.push({ pathname: '/hobbies', params: { hobby: hobbyRoda, de: 'pausa' } });
   };
   const naoAbro = () => {
     registrar('pausa_nao_abri', { via: doVigia ? 'vigia' : 'manual' });
@@ -348,9 +361,7 @@ export default function Pausa() {
 
   const botaoTimer = (
     <BotaoTimer
-      progresso={timer.progresso}
-      segundos={timer.segundos}
-      pronto={timer.pronto}
+      duracaoMs={grupo.pausaSegundos * 1000}
       variante={jaFezCheckin ? 'abrir' : 'continuar'}
       onContinuar={continuar}
     />
@@ -565,44 +576,6 @@ export default function Pausa() {
       ) : null}
     </View>
   );
-}
-
-/** Quanto o botão fica cheio (com "0s") antes de virar o botão de continuar. */
-const SEGURAR_CHEIO_MS = 350;
-
-/**
- * Timer de continuar: começa quando a pausa abre e não para durante o check-in.
- * Se o grupo terminar de carregar depois (outra duração), o fim é recalculado.
- */
-function useTimer(duracaoMs: number) {
-  const [inicio] = useState(() => Date.now());
-  const [progresso] = useState(() => new Animated.Value(0));
-  const [agora, setAgora] = useState(inicio);
-  const fim = inicio + duracaoMs;
-  // O botão cheio fica um instante na tela antes de virar "Continuar".
-  const pronto = agora >= fim + SEGURAR_CHEIO_MS;
-
-  useEffect(() => {
-    const passado = Date.now() - inicio;
-    progresso.setValue(Math.min(1, passado / duracaoMs));
-    // driver nativo: o preenchimento anda com o relógio mesmo com o JS ocupado
-    const a = Animated.timing(progresso, {
-      toValue: 1,
-      duration: Math.max(0, duracaoMs - passado),
-      easing: Easing.linear,
-      useNativeDriver: nativo,
-    });
-    a.start();
-    return () => a.stop();
-  }, [inicio, duracaoMs, progresso]);
-
-  useEffect(() => {
-    if (pronto) return;
-    const t = setInterval(() => setAgora(Date.now()), 200);
-    return () => clearInterval(t);
-  }, [pronto]);
-
-  return { progresso, pronto, segundos: Math.max(0, Math.ceil((fim - agora) / 1000)) };
 }
 
 /** Duração do appear-in dos botões (o padrão do Aparecer). */

@@ -1,6 +1,6 @@
-import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { LayoutAnimation, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { BackHandler, LayoutAnimation, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Botao, CabecalhoAba, Filtro, Folha, Icone, ItemFolha, Texto, useAviso, useEspacoBarra } from '@/components';
@@ -48,7 +48,19 @@ export default function Hobbies() {
   const [aba, setAba] = useState<HobbyId | null>(null);
 
   // Vindo da pausa ("Quero explorar esse hobby"), abre no hobby escolhido na roda.
-  const { hobby: doParametro } = useLocalSearchParams<{ hobby?: HobbyId }>();
+  const { hobby: doParametro, de } = useLocalSearchParams<{ hobby?: HobbyId; de?: string }>();
+  // Aberta por cima da pausa (issue #33): o voltar do sistema volta para a pausa, não para a Home.
+  useFocusEffect(
+    useCallback(() => {
+      if (de !== 'pausa') return;
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (!router.canGoBack()) return false;
+        router.back();
+        return true;
+      });
+      return () => sub.remove();
+    }, [de]),
+  );
   const [ultimoParametro, setUltimoParametro] = useState<HobbyId | undefined>(undefined);
   if (doParametro !== ultimoParametro) {
     setUltimoParametro(doParametro);
