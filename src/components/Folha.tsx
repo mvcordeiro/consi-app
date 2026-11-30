@@ -81,7 +81,8 @@ export function Folha({ visivel, onFechar, titulo, descricao, children }: Props)
               backgroundColor: cores.bg.raised,
               // Com o teclado aberto, a folha sobe acima dele e cabe no que sobra da tela.
               paddingBottom: (teclado > 0 ? teclado : bottom) + inset.lg,
-              maxHeight: height - top - space[16],
+              // A altura máxima desconta o teclado para o topo da folha não sair da tela.
+              maxHeight: height - top - space[16] - teclado,
               transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [480, 0] }) }],
             },
           ]}
