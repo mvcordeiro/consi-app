@@ -40,6 +40,8 @@ class VigiaService : Service() {
   private var naFrente: String? = null
   private var desdeNaFrente = 0L
   private var proximoLembrete = 0L
+  /** O "liberado até" que já virou o ciclo do "Cuidar tempo" (para uma escolha nova sempre valer). */
+  private var liberacaoAplicada = 0L
   private var ultimaPausa: Pair<String, Long>? = null
   private var inicios: Set<String> = emptySet()
   /** A pessoa arrastou o timer para o X neste uso do app: só a notificação conta. */
@@ -181,7 +183,14 @@ class VigiaService : Service() {
     val longe = agora - prefs.vistoEm(app)
     // Um ciclo que venceu enquanto a pessoa estava longe (ex.: no bloqueio) não abre a pausa
     // assim que ela volta: começa um novo.
-    val ciclo = if (guardado > agora && longe <= intervalo) guardado else agora + intervalo
+    // Um tempo escolhido na pausa que ainda vale manda no ciclo: o ciclo guardado pode ser de
+    // uma pausa anterior (ex.: 5 min) e não pode passar por cima da escolha nova (ex.: 30 min).
+    val liberadoAte = prefs.liberadoAte(app)
+    val ciclo = when {
+      liberadoAte > agora -> liberadoAte.also { liberacaoAplicada = it }
+      guardado > agora && longe <= intervalo -> guardado
+      else -> agora + intervalo
+    }
     prefs.guardarCiclo(app, ciclo, agora)
     return ciclo
   }
@@ -203,8 +212,10 @@ class VigiaService : Service() {
     if (proximoLembrete == 0L) proximoLembrete = agora + intervalo
     // O tempo escolhido na pausa ("Quanto tempo você precisa?") adia o próximo lembrete para o
     // fim dele, e é ele que o timer mostra (antes seguia o intervalo do grupo).
+    // Uma escolha nova sempre substitui a contagem anterior, mesmo quando é mais curta.
     val liberadoAte = prefs.liberadoAte(app)
-    if (liberadoAte > proximoLembrete) {
+    if (liberadoAte > agora && liberadoAte != liberacaoAplicada) {
+      liberacaoAplicada = liberadoAte
       proximoLembrete = liberadoAte
       prefs.guardarCiclo(app, proximoLembrete, agora)
     }
