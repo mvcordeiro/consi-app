@@ -15,7 +15,7 @@ import type { NomeIcone } from '@/components/icones';
 
 import { appPorId } from './apps';
 import { gravarEstado, lerEstado, listarResistencias, type PausaGravada, type ResistenciaGravada } from './banco';
-import { emocaoPorId, inicioDoDia } from './emocoes';
+import { AGRADAVEIS, DIFICEIS, emocaoPorId, inicioDoDia } from './emocoes';
 import { chaveDia, diasAtras, DIAS_SEMANA, hora, MESES, MARCADOR_PAUSA, useMomentos, type Momento } from './momentos';
 import { DIAS_DESFECHOS, useDesfechos } from './pausa';
 
@@ -66,8 +66,7 @@ export type DadosReflexoes = {
 
 // ─── Apoio ──────────────────────────────────────────────────────────────────
 const DIA_MS = 24 * 60 * 60 * 1000;
-export const AGRADAVEIS = new Set(['satisfeito', 'alegria', 'orgulho', 'admiracao', 'fascinacao', 'esperanca']);
-export const DIFICEIS = new Set(['tristeza', 'vergonha', 'medo', 'repulsa', 'raiva', 'desprezo']);
+export { AGRADAVEIS, DIFICEIS };
 
 export function periodoDe(em: number): Periodo {
   const h = new Date(em).getHours();

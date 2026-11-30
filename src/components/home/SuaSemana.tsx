@@ -3,7 +3,9 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { Animated, LayoutAnimation, Pressable, StyleSheet, View } from 'react-native';
 
 import {
+  AGRADAVEIS,
   apagarCheckin,
+  DIFICEIS,
   DIAS_GUARDADOS,
   editarCheckin,
   emocoes,
@@ -53,11 +55,9 @@ function ultimosDias(): Dia[] {
 
 /**
  * Tom de cada emoção na linha do tempo: as agradáveis em success, as difíceis em warning e as
- * ambíguas (tédio, desejo) no neutro. Só uma pista visual para ler o dia de relance, sem
+ * ambíguas (tédio, desinteresse) no neutro. Só uma pista visual para ler o dia de relance, sem
  * julgar a emoção: o nome está sempre escrito ao lado.
  */
-const AGRADAVEIS = new Set(['satisfeito', 'alegria', 'orgulho', 'admiracao', 'fascinacao', 'esperanca']);
-const DIFICEIS = new Set(['tristeza', 'vergonha', 'medo', 'repulsa', 'raiva', 'desprezo']);
 type Tom = 'agradavel' | 'dificil' | 'neutro' | 'naoAbriu' | 'saiu';
 
 function fundoDoTom(c: Cores, t: Tom) {

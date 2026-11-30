@@ -9,6 +9,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { gravarEstado, lerEstado, lerMomentos, sincronizarMomentos } from './banco';
+import { idEmocaoAtual } from './nomesEmocoes';
 import { registrar } from './piloto';
 
 export type Anexo =
@@ -95,14 +96,21 @@ export function carregarMomentos(): Promise<Momento[]> {
           // tenta de novo na próxima abertura
         }
       }
-      lista = ordenar(salvos);
+      // Ids de emoção anteriores ao #34 (medo, satisfeito…) são lidos com o id novo. O banco não
+      // é regravado só por isso: o momento ganha o id novo quando for editado.
+      lista = ordenar(salvos.map(comIdAtual));
       carregou = true;
-      if (limpar) await gravar(lidos, lista);
+      if (limpar) await gravar(lidos.map(comIdAtual), lista);
       avisar();
       return lista;
     })();
   }
   return carregando;
+}
+
+function comIdAtual(m: Momento): Momento {
+  const id = idEmocaoAtual(m.id);
+  return id === m.id ? m : { ...m, id };
 }
 
 async function mudar(f: (l: Momento[]) => Momento[]) {
@@ -353,20 +361,20 @@ export const PERGUNTAS_DO_DIA = [
 
 /** O texto de apoio do campo, por emoção ("O que trouxe essa alegria?"). */
 export const PERGUNTA_DA_EMOCAO: Record<string, string> = {
-  satisfeito: 'O que te deixou satisfeito?',
-  alegria: 'O que trouxe essa alegria?',
   tristeza: 'O que está pesando agora?',
   vergonha: 'O que aconteceu? Pode escrever sem pressa.',
-  orgulho: 'Do que você se orgulhou?',
-  admiracao: 'O que ou quem você admirou?',
-  medo: 'Do que você está com medo?',
+  ansioso: 'O que está te deixando ansioso?',
+  preocupacao: 'Com o que você está preocupado?',
   repulsa: 'O que te causou repulsa?',
+  nojo: 'O que te deu nojo?',
+  arrependido: 'Do que você se arrependeu?',
+  culpa: 'O que está pesando na consciência?',
   tedio: 'Onde você estava quando bateu o tédio?',
-  fascinacao: 'O que te fascinou?',
-  raiva: 'O que te deixou com raiva?',
-  desprezo: 'O que despertou esse desprezo?',
-  esperanca: 'O que te dá esperança agora?',
-  desejo: 'O que você está desejando?',
+  desinteresse: 'O que deixou de fazer sentido agora?',
+  deboa: 'O que deixou o dia assim, de boa?',
+  tranquilidade: 'O que te trouxe essa calma?',
+  alegria: 'O que trouxe essa alegria?',
+  empolgacao: 'O que te deixou empolgado?',
 };
 
 // ─── Exemplos antigos (só para removê-los) ──────────────────────────────────

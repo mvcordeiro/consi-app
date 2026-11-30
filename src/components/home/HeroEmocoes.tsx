@@ -18,7 +18,7 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import {
   BalaoVazio,
   emocaoPorId,
-  emocoes,
+  principais,
   useNomesEmocoes,
   emocoesDeHoje,
   quandoFoi,
@@ -35,7 +35,7 @@ import { Aparecer, TextoAnimado, fimDoTexto } from '../animacao';
 import { Etiqueta } from '../Etiqueta';
 import { useModoImersivo } from '../ModoImersivo';
 import { Texto } from '../Texto';
-import { BalaoArrastavel, sortearLugares, type Lugar } from './BalaoArrastavel';
+import { arcoLugares, EscolhaEmocoes, type LugarArco } from './BalaoArrastavel';
 import { BalaoEmocao } from './BalaoEmocao';
 
 const nativo = Platform.OS !== 'web';
@@ -98,7 +98,7 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
   const [agora, setAgora] = useState(() => Date.now());
   const [frase, setFrase] = useState<Saudacao | null>(null);
   const [topoPessoa, setTopoPessoa] = useState(altura - PESSOA.altura);
-  const [lugares, setLugares] = useState<Lugar[]>([]);
+  const [lugares, setLugares] = useState<LugarArco[]>([]);
   const [saudacao] = useState(() => new Animated.Value(1));
   const [nuvem] = useState(() => new Animated.Value(0));
   // Quanto o balão arrastado já se aproximou da cabeça (0 a 1): apaga a instrução.
@@ -175,7 +175,7 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
     // Área livre: do alto da tela (o topo sai) até a instrução acima do boneco.
     const topoArea = -alturaTopo + top + space[16];
     const fundoArea = topoPessoaImersiva - ALTURA_INSTRUCAO;
-    setLugares(sortearLugares(emocoes.length, width, topoArea, fundoArea));
+    setLugares(arcoLugares(principais.length, width, topoArea, fundoArea));
     aproximacao.setValue(0);
     setSelecionada(null);
     setEtapa('escolhendo');
@@ -385,25 +385,18 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
             <Texto estilo="Títulos/Pequeno">Leve a emoção até aqui</Texto>
             <Texto estilo="Títulos/Pequeno">↓</Texto>
           </Animated.View>
-          {emocoes.map((e, i) =>
-            lugares[i] ? (
-              <BalaoArrastavel
-                key={e.id}
-                emocao={e}
-                indice={i}
-                lugar={lugares[i]}
-                cabeca={cabeca}
-                aparecer={nuvem}
-                aproximacao={aproximacao}
-                selecionada={selecionada === e.id}
-                opacidade={OPACIDADE_EMOCAO}
-                travado={etapa === 'soltou'}
-                onSelecionar={() => setSelecionada(e.id)}
-                onArrastando={onArrastando}
-                onSoltarNaCabeca={() => soltar(e)}
-              />
-            ) : null,
-          )}
+          <EscolhaEmocoes
+            lugares={lugares}
+            cabeca={cabeca}
+            aparecer={nuvem}
+            aproximacao={aproximacao}
+            selecionada={selecionada}
+            opacidade={OPACIDADE_EMOCAO}
+            travado={etapa === 'soltou'}
+            onSelecionar={setSelecionada}
+            onArrastando={onArrastando}
+            onSoltar={soltar}
+          />
         </>
       ) : null}
     </View>

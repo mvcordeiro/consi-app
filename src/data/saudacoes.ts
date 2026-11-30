@@ -27,20 +27,20 @@ type Contexto =
 
 /** Emoção com artigo, para caber no meio da frase. */
 const EMOCAO_NA_FRASE: Record<string, string> = {
-  satisfeito: 'a satisfação',
-  alegria: 'a alegria',
   tristeza: 'a tristeza',
   vergonha: 'a vergonha',
-  orgulho: 'o orgulho',
-  admiracao: 'a admiração',
-  medo: 'o medo',
+  ansioso: 'a ansiedade',
+  preocupacao: 'a preocupação',
   repulsa: 'a repulsa',
+  nojo: 'o nojo',
+  arrependido: 'o arrependimento',
+  culpa: 'a culpa',
   tedio: 'o tédio',
-  fascinacao: 'a fascinação',
-  raiva: 'a raiva',
-  desprezo: 'o desprezo',
-  esperanca: 'a esperança',
-  desejo: 'o desejo',
+  desinteresse: 'o desinteresse',
+  deboa: 'a calmaria',
+  tranquilidade: 'a tranquilidade',
+  alegria: 'a alegria',
+  empolgacao: 'a empolgação',
 };
 
 const FRASES: Record<Contexto, string[]> = {

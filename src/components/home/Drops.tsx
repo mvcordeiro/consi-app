@@ -158,7 +158,7 @@ export function Drops({ margem, onArrastando, onAceito }: Props) {
  */
 function Conclusao({ aceitos, podeRever, onRever }: { aceitos: number; podeRever: boolean; onRever: () => void }) {
   const { cores } = useTema();
-  const emocao = emocaoPorId(aceitos > 0 ? 'satisfeito' : 'esperanca');
+  const emocao = emocaoPorId(aceitos > 0 ? 'deboa' : 'alegria');
   const legenda =
     aceitos > 0 ? `${aceitos} ${aceitos === 1 ? 'DROP ACEITO' : 'DROPS ACEITOS'}` : 'TODOS OS DROPS REVELADOS';
   const titulo = aceitos > 0 ? 'Bons convites a caminho!' : 'Você viu todos os drops';

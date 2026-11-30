@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, PanResponder, Platform, StyleSheet } from 'react-native';
 
-import { useNomesEmocoes, type Emocao } from '@/data/emocoes';
+import { emocaoPorId, principais, useNomesEmocoes, type Emocao } from '@/data/emocoes';
 import { duration, easing, spaceFixo as space, useCoresSvg } from '@/theme';
 
 import { Texto } from '../Texto';
@@ -9,7 +9,8 @@ import { BalaoEmocao, LADO_BALAO, LADO_SVG_BALAO } from './BalaoEmocao';
 
 /**
  * Peças da escolha de emoção ("Leve a emoção até aqui"), usadas na hero da Home e no
- * check-in da tela de pausa: os balões arrastáveis e o sorteio de onde cada um fica.
+ * check-in da tela de pausa: o arco das 7 emoções principais (#34), com o nome sempre à
+ * vista, e a variação de cada uma, que aparece ao segurar a principal.
  */
 
 const nativo = Platform.OS !== 'web';
@@ -20,7 +21,63 @@ const ESCALA_NA_CABECA = 1.5;
 /** Até onde (em px) do centro da cabeça o balão é aceito ao soltar. */
 const RAIO_SOLTAR = 80;
 
+/** Quanto tempo segurando (sem arrastar) mostra a variação. */
+const SEGURAR_MS = 400;
+/** Até quantos px o dedo pode andar e ainda contar como "segurar". */
+const TOLERANCIA_SEGURAR = 8;
+/** Altura reservada para o nome embaixo do balão. */
+const ALTURA_ROTULO = 22;
+/** A variação é um pouco menor que a principal. */
+const ESCALA_VARIACAO = 0.78;
+
 export type Lugar = { x: number; y: number; tamanho: number };
+
+/** Lugar de cada emoção principal no arco e o da variação dela (para dentro do arco). */
+export type LugarArco = Lugar & { variacao: Lugar };
+
+/**
+ * As principais num arco (meia elipse aberta para baixo): a primeira na ponta esquerda, a última
+ * na direita, as do meio no alto. Os balões diminuem se a tela for estreita ou baixa.
+ */
+export function arcoLugares(n: number, largura: number, topo: number, fundo: number): LugarArco[] {
+  const margem = space[8];
+  const angulo = (i: number) => (Math.PI * i) / Math.max(1, n - 1);
+  // menor distância entre vizinhos numa elipse de raios (1, 1,1): define o tamanho dos balões
+  const passo = 2 * Math.sin(Math.PI / Math.max(1, n - 1) / 2);
+  const ladoDe = (t: number) => (LADO_SVG_BALAO * t) / LADO_BALAO;
+  let tamanho = LADO_BALAO;
+  let rx = 0;
+  let ry = 0;
+  let base = 0;
+  for (let k = 0; k < 6; k++) {
+    const lado = ladoDe(tamanho);
+    rx = Math.max(1, (largura - margem * 2 - lado) / 2);
+    base = fundo - lado - ALTURA_ROTULO;
+    ry = Math.max(1, Math.min(rx * 1.1, base - topo));
+    tamanho = Math.min(LADO_BALAO, (Math.min(rx, ry) * passo - ALTURA_ROTULO) * (LADO_BALAO / LADO_SVG_BALAO));
+  }
+  tamanho = Math.max(40, tamanho);
+  const lado = ladoDe(tamanho);
+  const cx = largura / 2;
+  const tamVar = tamanho * ESCALA_VARIACAO;
+  const ladoVar = ladoDe(tamVar);
+  return Array.from({ length: n }, (_, i) => {
+    const a = angulo(i);
+    const centro = { x: cx - rx * Math.cos(a), y: base + lado / 2 - ry * Math.sin(a) };
+    // a variação vai para dentro do arco, na direção do centro da elipse
+    const dx = cx - centro.x;
+    const dy = base + lado / 2 - centro.y + ry * 0.25;
+    const d = Math.max(1, Math.hypot(dx, dy));
+    const dist = lado / 2 + ladoVar / 2 + ALTURA_ROTULO;
+    const cv = { x: centro.x + (dx / d) * dist, y: centro.y + (dy / d) * dist };
+    return {
+      x: centro.x - lado / 2,
+      y: centro.y - lado / 2,
+      tamanho,
+      variacao: { x: cv.x - ladoVar / 2, y: cv.y - ladoVar / 2, tamanho: tamVar },
+    };
+  });
+}
 
 /**
  * Espalha as emoções numa grade com folga e sorteia quase tudo: o número de colunas (entre
@@ -80,6 +137,10 @@ type Props = {
   onSelecionar: () => void;
   onArrastando: (a: boolean) => void;
   onSoltarNaCabeca: () => void;
+  /** Segurar sem arrastar (ou tocar): mostra a variação. */
+  onSegurar?: () => void;
+  /** Nome da variação, para o leitor de tela. */
+  nomeVariacao?: string;
 };
 
 export function BalaoArrastavel({
@@ -95,6 +156,8 @@ export function BalaoArrastavel({
   onSelecionar,
   onArrastando,
   onSoltarNaCabeca,
+  onSegurar,
+  nomeVariacao,
 }: Props) {
   useNomesEmocoes();
   const svg = useCoresSvg();
@@ -109,10 +172,16 @@ export function BalaoArrastavel({
   const escalaFinal = (ESCALA_NA_CABECA * LADO_BALAO) / lugar.tamanho;
   // As funções da tela mudam a cada render (na pausa, o timer re-renderiza várias vezes por segundo).
   // Guardadas aqui, o PanResponder não é recriado no meio do arraste, o que cancelava o gesto.
-  const acoes = useRef({ onSelecionar, onArrastando, onSoltarNaCabeca });
+  const acoes = useRef({ onSelecionar, onArrastando, onSoltarNaCabeca, onSegurar });
   useEffect(() => {
-    acoes.current = { onSelecionar, onArrastando, onSoltarNaCabeca };
+    acoes.current = { onSelecionar, onArrastando, onSoltarNaCabeca, onSegurar };
   });
+  const segurar = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const soltarTimer = useCallback(() => {
+    if (segurar.current) clearTimeout(segurar.current);
+    segurar.current = null;
+  }, []);
+  useEffect(() => soltarTimer, [soltarTimer]);
 
   useEffect(() => {
     Animated.timing(realce, {
@@ -148,14 +217,26 @@ export function BalaoArrastavel({
       onPanResponderGrant: () => {
         acoes.current.onSelecionar();
         acoes.current.onArrastando(true);
+        soltarTimer();
+        if (acoes.current.onSegurar) {
+          segurar.current = setTimeout(() => {
+            segurar.current = null;
+            acoes.current.onSegurar?.();
+          }, SEGURAR_MS);
+        }
       },
       onPanResponderMove: (_, g) => {
+        if (Math.hypot(g.dx, g.dy) > TOLERANCIA_SEGURAR) soltarTimer();
         pan.setValue({ x: g.dx, y: g.dy });
         const p = proximidade(g.dx, g.dy);
         perto.setValue(p);
         aproximacao.setValue(p);
       },
       onPanResponderRelease: (_, g) => {
+        // um toque rápido, sem arrastar, também mostra a variação
+        const tocou = !!segurar.current && Math.hypot(g.dx, g.dy) <= TOLERANCIA_SEGURAR;
+        soltarTimer();
+        if (tocou) acoes.current.onSegurar?.();
         const dx = centro.x + g.dx - cabeca.x;
         const dy = centro.y + g.dy - cabeca.y;
         if (Math.hypot(dx, dy) <= RAIO_SOLTAR) {
@@ -173,9 +254,12 @@ export function BalaoArrastavel({
           voltar();
         }
       },
-      onPanResponderTerminate: voltar,
+      onPanResponderTerminate: () => {
+        soltarTimer();
+        voltar();
+      },
     });
-  }, [pan, perto, aproximacao, travado, centro.x, centro.y, cabeca.x, cabeca.y]);
+  }, [pan, perto, aproximacao, travado, centro.x, centro.y, cabeca.x, cabeca.y, soltarTimer]);
 
   // Os balões surgem em sequência (fade + leve zoom), um pouco depois do anterior.
   const atraso = indice * 0.03;
@@ -195,8 +279,13 @@ export function BalaoArrastavel({
       accessibilityRole="button"
       accessibilityLabel={emocao.nome}
       accessibilityHint="Arraste até a cabeça do boneco para registrar"
-      accessibilityActions={[{ name: 'activate', label: `Registrar ${emocao.nome}` }]}
-      onAccessibilityAction={onSoltarNaCabeca}
+      accessibilityActions={[
+        { name: 'activate', label: `Registrar ${emocao.nome}` },
+        ...(onSegurar && nomeVariacao ? [{ name: 'longpress', label: `Mostrar ${nomeVariacao}` }] : []),
+      ]}
+      onAccessibilityAction={(ev) => (ev.nativeEvent.actionName === 'longpress' ? onSegurar?.() : onSoltarNaCabeca())}
+      // na web, passar o cursor também mostra a variação
+      onPointerEnter={Platform.OS === 'web' && onSegurar ? () => onSegurar() : undefined}
       style={[
         styles.balao,
         {
@@ -214,30 +303,29 @@ export function BalaoArrastavel({
         },
       ]}
     >
-      {selecionada && !travado ? (
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.nome,
-            { bottom: lado - (lado - lugar.tamanho) / 2 + space[16] },
-            // o nome sobe junto com a borda de cima do balão, que cresce a partir do centro
-            {
-              transform: [
-                {
-                  translateY: perto.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [0, (-(escalaFinal - 1) * lugar.tamanho) / 2],
-                  }),
-                },
-              ],
-            },
-          ]}
+      {/* O nome fica sempre à vista, embaixo do balão (#34); some quando o balão chega na cabeça. */}
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.nome,
+          {
+            top: lado - (lado - lugar.tamanho) / 2 + space[4],
+            opacity: Animated.multiply(
+              opacidadeAtual,
+              perto.interpolate({ inputRange: [0, 0.5], outputRange: [1, 0], extrapolate: 'clamp' }),
+            ),
+          },
+        ]}
+      >
+        <Texto
+          estilo={selecionada ? 'Texto/Botões e rótulos' : 'Texto/Pequeno'}
+          cor={svg.corTraco}
+          style={styles.centro}
+          numberOfLines={1}
         >
-          <Texto estilo="Títulos/Pequeno" cor={svg.corTraco} style={styles.centro}>
-            {emocao.nome}
-          </Texto>
-        </Animated.View>
-      ) : null}
+          {emocao.nome}
+        </Texto>
+      </Animated.View>
       <Animated.View style={{ opacity: opacidadeAtual, transform: [{ scale: crescer }] }}>
         <BalaoEmocao
           Svg={emocao.Svg}
@@ -256,3 +344,69 @@ const styles = StyleSheet.create({
   nome: { position: 'absolute', left: -40, right: -40 },
   centro: { textAlign: 'center' },
 });
+
+type PropsEscolha = {
+  lugares: LugarArco[];
+  cabeca: { x: number; y: number };
+  aparecer: Animated.Value;
+  aproximacao: Animated.Value;
+  selecionada: string | null;
+  travado: boolean;
+  /** Opacidade de cada balão quando não está selecionado. */
+  opacidade: number;
+  onSelecionar: (id: string) => void;
+  onArrastando: (a: boolean) => void;
+  onSoltar: (e: Emocao) => void;
+};
+
+/**
+ * As 7 emoções principais no arco e, ao segurar (ou tocar) uma delas, a variação dela, menor,
+ * logo ao lado (para dentro do arco). Só uma variação fica aberta por vez.
+ */
+export function EscolhaEmocoes({ lugares, opacidade, onSelecionar, onSoltar, selecionada, ...comum }: PropsEscolha) {
+  const [aberta, setAberta] = useState<string | null>(null);
+  const [mostrar] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    mostrar.setValue(0);
+    if (aberta) Animated.timing(mostrar, { toValue: 1, duration: duration.base, easing: curva, useNativeDriver: nativo }).start();
+  }, [aberta, mostrar]);
+
+  return (
+    <>
+      {principais.map((e, i) => {
+        const lugar = lugares[i];
+        if (!lugar) return null;
+        const v = e.variacao ? emocaoPorId(e.variacao) : undefined;
+        return [
+          <BalaoArrastavel
+            key={e.id}
+            emocao={e}
+            indice={i}
+            lugar={lugar}
+            selecionada={selecionada === e.id}
+            opacidade={aberta && aberta !== e.id ? opacidade * 0.6 : opacidade}
+            onSelecionar={() => onSelecionar(e.id)}
+            onSoltarNaCabeca={() => onSoltar(e)}
+            onSegurar={v ? () => setAberta(e.id) : undefined}
+            nomeVariacao={v?.nome}
+            {...comum}
+          />,
+          aberta === e.id && v ? (
+            <BalaoArrastavel
+              key={v.id}
+              emocao={v}
+              indice={0}
+              lugar={lugar.variacao}
+              selecionada={selecionada === v.id}
+              opacidade={opacidade}
+              onSelecionar={() => onSelecionar(v.id)}
+              onSoltarNaCabeca={() => onSoltar(v)}
+              {...comum}
+              aparecer={mostrar}
+            />
+          ) : null,
+        ];
+      })}
+    </>
+  );
+}

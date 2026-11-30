@@ -1,6 +1,17 @@
 /**
- * Emoções da Home (Figma: seção "// HOME INTERAÇÃO PRINCIPAL", nó 667:9661).
- * A posição de cada balão é a do frame 665:7519 (436 px de largura).
+ * Emoções do Consi (#34): 7 principais num arco, da mais difícil à mais leve, e uma variação
+ * de cada, que aparece ao segurar a principal.
+ *
+ * Nomenclatura escolhida: a proposta "Direta" do #34 (Triste → Vergonha, Repulsa → Nojo,
+ * Arrependido → Culpa, Tédio → Desinteresse, De boa → Tranquilidade, Alegria → Empolgação,
+ * Ansioso → Preocupação). É a que soa mais natural em PT-BR, cabe nos balões e é ampla o
+ * bastante para várias situações; a "Descritiva" é formal demais e a "Cotidiana" é vaga
+ * ("Bem", "Peso"). Os outros jeitos de falar ficam nos estilos de Ajustes (nomesEmocoes.ts).
+ *
+ * Ordem: o #34 põe Ansioso na ponta positiva, mas ansiedade não é uma emoção agradável;
+ * Ansioso fica logo depois de Triste, entre as difíceis.
+ *
+ * Ids antigos (medo, raiva, satisfeito…) são lidos como os novos: ver ID_EMOCAO_ANTIGO.
  * A emoção escolhida fica salva no aparelho e vale só para o dia.
  */
 
@@ -44,14 +55,16 @@ import {
   type Momento,
   type OrigemMomento,
 } from './momentos';
-import { resolverNome } from './nomesEmocoes';
+import { idEmocaoAtual, resolverNome } from './nomesEmocoes';
 import { preferenciasAtuais, usePreferencias } from './preferencias';
+
+export { ID_EMOCAO_ANTIGO, idEmocaoAtual } from './nomesEmocoes';
 
 export type Emocao = {
   id: string;
   /** O nome que aparece no app: o escolhido em Ajustes → Nomes das emoções, ou o original. */
   readonly nome: string;
-  /** Nome como está na camada do Figma. */
+  /** Nome original (o do #34). */
   nomeOriginal: string;
   /** Contorno e rosto (por cima). */
   Svg: IconeSvg;
@@ -59,35 +72,83 @@ export type Emocao = {
   Textura: IconeSvg;
   /** Círculo da máscara "Fundo" do Figma, no SVG de 90 px. */
   circulo: { cx: number; cy: number };
-  /** Canto do componente "Premo" (87,6 × 84,5) no frame de 436 px. */
-  x: number;
-  y: number;
+  /** Nas principais: o id da variação que aparece ao segurar. */
+  variacao?: string;
+  /** Nas variações: o id da emoção principal. */
+  principal?: string;
 };
 
-const BASE: (Omit<Emocao, 'nome' | 'nomeOriginal'> & { nome: string })[] = [
-  { id: 'satisfeito', nome: 'Satisfeito', Svg: Satisfeito, Textura: SatisfeitoTextura, circulo: { cx: 43.4922, cy: 44.8477 }, x: 204, y: 89 },
-  { id: 'alegria', nome: 'Alegria', Svg: Alegria, Textura: AlegriaTextura, circulo: { cx: 44, cy: 44.8477 }, x: 308, y: 146 },
-  { id: 'tristeza', nome: 'Tristeza', Svg: Tristeza, Textura: TristezaTextura, circulo: { cx: 43.4922, cy: 44.8477 }, x: 116, y: 159 },
-  { id: 'vergonha', nome: 'Vergonha', Svg: Vergonha, Textura: VergonhaTextura, circulo: { cx: 43.4922, cy: 44.8477 }, x: 19, y: 204 },
-  { id: 'orgulho', nome: 'Orgulho', Svg: Orgulho, Textura: OrgulhoTextura, circulo: { cx: 43.4922, cy: 44.8481 }, x: 212, y: 208 },
-  { id: 'admiracao', nome: 'Admiração', Svg: Admiracao, Textura: AdmiracaoTextura, circulo: { cx: 43.4922, cy: 44.8477 }, x: 320, y: 266 },
-  { id: 'medo', nome: 'Medo', Svg: Medo, Textura: MedoTextura, circulo: { cx: 43.4922, cy: 44.8481 }, x: 126, y: 279 },
-  { id: 'repulsa', nome: 'Repulsa', Svg: Repulsa, Textura: RepulsaTextura, circulo: { cx: 43.4922, cy: 44.8477 }, x: 18, y: 316 },
-  { id: 'tedio', nome: 'Tédio', Svg: Tedio, Textura: TedioTextura, circulo: { cx: 43.4922, cy: 44.8481 }, x: 218, y: 368 },
-  { id: 'fascinacao', nome: 'Fascinação', Svg: Fascinacao, Textura: FascinacaoTextura, circulo: { cx: 43.4922, cy: 44.8477 }, x: 330, y: 375 },
-  { id: 'raiva', nome: 'Raiva', Svg: Raiva, Textura: RaivaTextura, circulo: { cx: 43.4922, cy: 44.8477 }, x: 95, y: 399 },
-  { id: 'desprezo', nome: 'Desprezo', Svg: Desprezo, Textura: DesprezoTextura, circulo: { cx: 43.8896, cy: 44.8481 }, x: 36, y: 482 },
-  { id: 'esperanca', nome: 'Esperança', Svg: Esperanca, Textura: EsperancaTextura, circulo: { cx: 43.4922, cy: 44.8481 }, x: 324, y: 483 },
-  { id: 'desejo', nome: 'Desejo', Svg: Desejo, Textura: DesejoTextura, circulo: { cx: 43.4932, cy: 44.8477 }, x: 197, y: 501 },
+type Base = Omit<Emocao, 'nome' | 'nomeOriginal'> & { nome: string };
+const C = { cx: 43.4922, cy: 44.8477 };
+const C2 = { cx: 43.4922, cy: 44.8481 };
+
+/** As 7 principais, na ordem do arco (da esquerda para a direita). */
+const PRINCIPAIS: Base[] = [
+  { id: 'tristeza', nome: 'Triste', Svg: Tristeza, Textura: TristezaTextura, circulo: C, variacao: 'vergonha' },
+  // PROVISÓRIO: usa a arte de Medo; falta o SVG e a textura de Ansioso
+  { id: 'ansioso', nome: 'Ansioso', Svg: Medo, Textura: MedoTextura, circulo: C2, variacao: 'preocupacao' },
+  { id: 'repulsa', nome: 'Repulsa', Svg: Repulsa, Textura: RepulsaTextura, circulo: C, variacao: 'nojo' },
+  // PROVISÓRIO: usa a arte de Raiva; falta o SVG e a textura de Arrependido
+  { id: 'arrependido', nome: 'Arrependido', Svg: Raiva, Textura: RaivaTextura, circulo: C, variacao: 'culpa' },
+  { id: 'tedio', nome: 'Tédio', Svg: Tedio, Textura: TedioTextura, circulo: C2, variacao: 'desinteresse' },
+  // PROVISÓRIO: usa a arte de Satisfeito; falta o SVG e a textura de De boa
+  { id: 'deboa', nome: 'De boa', Svg: Satisfeito, Textura: SatisfeitoTextura, circulo: C, variacao: 'tranquilidade' },
+  { id: 'alegria', nome: 'Alegria', Svg: Alegria, Textura: AlegriaTextura, circulo: { cx: 44, cy: 44.8477 }, variacao: 'empolgacao' },
 ];
 
-export const emocoes: Emocao[] = BASE.map(({ nome, ...e }) => ({
+/** As 7 variações, na mesma ordem das principais. */
+const VARIACOES: Base[] = [
+  { id: 'vergonha', nome: 'Vergonha', Svg: Vergonha, Textura: VergonhaTextura, circulo: C, principal: 'tristeza' },
+  // PROVISÓRIO: usa a arte de Admiração; falta o SVG e a textura de Preocupação
+  { id: 'preocupacao', nome: 'Preocupação', Svg: Admiracao, Textura: AdmiracaoTextura, circulo: C, principal: 'ansioso' },
+  // PROVISÓRIO: usa a arte de Desprezo; falta o SVG e a textura de Nojo
+  { id: 'nojo', nome: 'Nojo', Svg: Desprezo, Textura: DesprezoTextura, circulo: { cx: 43.8896, cy: 44.8481 }, principal: 'repulsa' },
+  // PROVISÓRIO: usa a arte de Desejo; falta o SVG e a textura de Culpa
+  { id: 'culpa', nome: 'Culpa', Svg: Desejo, Textura: DesejoTextura, circulo: { cx: 43.4932, cy: 44.8477 }, principal: 'arrependido' },
+  // PROVISÓRIO: usa a arte de Orgulho; falta o SVG e a textura de Desinteresse
+  { id: 'desinteresse', nome: 'Desinteresse', Svg: Orgulho, Textura: OrgulhoTextura, circulo: C2, principal: 'tedio' },
+  // PROVISÓRIO: usa a arte de Esperança; falta o SVG e a textura de Tranquilidade
+  { id: 'tranquilidade', nome: 'Tranquilidade', Svg: Esperanca, Textura: EsperancaTextura, circulo: C2, principal: 'deboa' },
+  // PROVISÓRIO: usa a arte de Fascinação; falta o SVG e a textura de Empolgação
+  { id: 'empolgacao', nome: 'Empolgação', Svg: Fascinacao, Textura: FascinacaoTextura, circulo: C, principal: 'alegria' },
+];
+
+const comNome = ({ nome, ...e }: Base): Emocao => ({
   ...e,
   nomeOriginal: nome,
   get nome() {
     return resolverNome(preferenciasAtuais().nomesEmocoes, e.id, nome);
   },
-}));
+});
+
+/** As 7 emoções principais, na ordem do arco. */
+export const principais: Emocao[] = PRINCIPAIS.map(comNome);
+/** As 7 variações, na ordem das principais. */
+export const variacoes: Emocao[] = VARIACOES.map(comNome);
+/** Todas as 14: as principais e depois as variações (listas, filtros e personalização). */
+export const emocoes: Emocao[] = [...principais, ...variacoes];
+
+/** Agradáveis e difíceis (Sua semana e Reflexões); Tédio e Desinteresse ficam no meio. */
+export const AGRADAVEIS = new Set(['deboa', 'tranquilidade', 'alegria', 'empolgacao']);
+export const DIFICEIS = new Set(['tristeza', 'vergonha', 'ansioso', 'preocupacao', 'repulsa', 'nojo', 'arrependido', 'culpa']);
+
+/**
+ * PROVISÓRIO: o widget e o ícone do app (módulo nativo consi-widgets) só têm a arte das emoções
+ * antigas. As novas vão para o nativo com o id da arte que usam aqui; falta a arte nativa delas.
+ */
+const ARTE_NATIVA: Record<string, string> = {
+  ansioso: 'medo',
+  arrependido: 'raiva',
+  deboa: 'satisfeito',
+  preocupacao: 'admiracao',
+  nojo: 'desprezo',
+  culpa: 'desejo',
+  desinteresse: 'orgulho',
+  tranquilidade: 'esperanca',
+  empolgacao: 'fascinacao',
+};
+/** O id que o módulo nativo conhece para a emoção. */
+export const idNativo = (id: string) => ARTE_NATIVA[id] ?? id;
 
 /**
  * Assina os nomes das emoções: quem mostra `emocao.nome` chama este hook para se redesenhar
@@ -101,7 +162,9 @@ export function useNomesEmocoes() {
 export const BalaoVazio = Vazio;
 
 export function emocaoPorId(id?: string | null) {
-  return emocoes.find((e) => e.id === id);
+  if (!id) return undefined;
+  const atual = idEmocaoAtual(id);
+  return emocoes.find((e) => e.id === atual);
 }
 
 // ─── Registro (check-ins) ───────────────────────────────────────────────────

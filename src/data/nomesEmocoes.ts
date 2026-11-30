@@ -20,54 +20,76 @@ export const LIMITE_NOME_EMOCAO = 18;
 /** Nomes de cada estilo, por id da emoção. O "Padrão" é o nome da própria emoção (data/emocoes.ts). */
 export const NOMES_POR_ESTILO: Record<Exclude<EstiloNomes, 'padrao'>, Record<string, string>> = {
   leve: {
-    satisfeito: 'Tranquilo',
-    alegria: 'Contente',
     tristeza: 'Pra baixo',
     vergonha: 'Sem jeito',
-    orgulho: 'Me achando',
-    admiracao: 'Inspirado',
-    medo: 'Receio',
+    ansioso: 'Agitado',
+    preocupacao: 'Encucado',
     repulsa: 'Eca',
+    nojo: 'Enjoado',
+    arrependido: 'Vacilei',
+    culpa: 'Consciência pesada',
     tedio: 'Sem graça',
-    fascinacao: 'Vidrado',
-    raiva: 'Bravo',
-    desprezo: 'Nem aí',
-    esperanca: 'Confiante',
-    desejo: 'Vontade',
+    desinteresse: 'Tanto faz',
+    deboa: 'Tranquilo',
+    tranquilidade: 'Calminho',
+    alegria: 'Contente',
+    empolgacao: 'Animado',
   },
   direto: {
-    satisfeito: 'Satisfeito',
-    alegria: 'Feliz',
     tristeza: 'Triste',
     vergonha: 'Envergonhado',
-    orgulho: 'Orgulhoso',
-    admiracao: 'Admirado',
-    medo: 'Com medo',
-    repulsa: 'Enojado',
+    ansioso: 'Ansioso',
+    preocupacao: 'Preocupado',
+    repulsa: 'Com repulsa',
+    nojo: 'Enojado',
+    arrependido: 'Arrependido',
+    culpa: 'Culpado',
     tedio: 'Entediado',
-    fascinacao: 'Fascinado',
-    raiva: 'Com raiva',
-    desprezo: 'Desdenhoso',
-    esperanca: 'Esperançoso',
-    desejo: 'Com vontade',
+    desinteresse: 'Desinteressado',
+    deboa: 'Satisfeito',
+    tranquilidade: 'Tranquilo',
+    alegria: 'Feliz',
+    empolgacao: 'Empolgado',
   },
   poetico: {
-    satisfeito: 'Calmaria',
-    alegria: 'Sol',
     tristeza: 'Chuva',
     vergonha: 'Rubor',
-    orgulho: 'Peito estufado',
-    admiracao: 'Brilho nos olhos',
-    medo: 'Frio na barriga',
+    ansioso: 'Frio na barriga',
+    preocupacao: 'Nuvem carregada',
     repulsa: 'Estômago virado',
+    nojo: 'Nariz torcido',
+    arrependido: 'Volta no tempo',
+    culpa: 'Pedra no sapato',
     tedio: 'Marasmo',
-    fascinacao: 'Encanto',
-    raiva: 'Fogo',
-    desprezo: 'Nariz torcido',
-    esperanca: 'Horizonte',
-    desejo: 'Sede',
+    desinteresse: 'Névoa',
+    deboa: 'Calmaria',
+    tranquilidade: 'Água parada',
+    alegria: 'Sol',
+    empolgacao: 'Fogos',
   },
 };
+
+/**
+ * Até a 1.3 eram 14 emoções soltas; desde a 1.4 (#34) são 7 principais e 7 variações.
+ * Check-ins e nomes gravados com os ids antigos são lidos com o id novo: nada se perde.
+ */
+export const ID_EMOCAO_ANTIGO: Record<string, string> = {
+  medo: 'ansioso',
+  raiva: 'repulsa',
+  desprezo: 'nojo',
+  satisfeito: 'deboa',
+  orgulho: 'alegria',
+  admiracao: 'alegria',
+  esperanca: 'alegria',
+  fascinacao: 'empolgacao',
+  desejo: 'empolgacao',
+};
+
+/** Emoções antigas que só trocaram de id: o nome que a pessoa deu continua valendo. */
+const NOME_PASSA_PARA: Record<string, string> = { medo: 'ansioso', desprezo: 'nojo', satisfeito: 'deboa' };
+
+/** O id atual de uma emoção gravada com um id antigo (os atuais passam direto). */
+export const idEmocaoAtual = (id: string) => ID_EMOCAO_ANTIGO[id] ?? id;
 
 export type NomesEmocoes = {
   estilo: EstiloNomes;
@@ -88,7 +110,11 @@ export function normalizarNomes(dado: unknown): NomesEmocoes {
   if (d.proprios && typeof d.proprios === 'object') {
     for (const [id, nome] of Object.entries(d.proprios)) {
       const limpo = typeof nome === 'string' ? limparNome(nome) : '';
-      if (limpo) proprios[id] = limpo;
+      if (!limpo) continue;
+      // o nome dado a uma emoção antiga passa para a nova quando ela é a mesma, só renomeada
+      // (medo → ansioso…); nas que se juntaram a outra (orgulho → alegria), fica de fora
+      const atual = NOME_PASSA_PARA[id] ?? id;
+      if (atual === id || !(atual in d.proprios)) proprios[atual] = limpo;
     }
   }
   return { estilo, proprios };

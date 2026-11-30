@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Botao, Icone, Texto } from '@/components';
 import { Aparecer, TextoAnimado, fimDoTexto } from '@/components/animacao';
-import { BalaoArrastavel, sortearLugares, type Lugar } from '@/components/home/BalaoArrastavel';
+import { arcoLugares, EscolhaEmocoes, type LugarArco } from '@/components/home/BalaoArrastavel';
 import { BalaoEmocao } from '@/components/home/BalaoEmocao';
 import { BotaoContagem } from '@/components/home/BotaoContagem';
 import { BotaoTimer } from '@/components/pausa/BotaoTimer';
@@ -25,7 +25,7 @@ import { PausaBloqueada } from '@/components/pausa/PausaBloqueada';
 import { RodaHobbies } from '@/components/pausa/RodaHobbies';
 import { TempoNoApp } from '@/components/pausa/TempoNoApp';
 import { hobbyInfo, type HobbyId } from '@/data/catalogo';
-import { BalaoVazio, emocoes, salvarEmocao, type Emocao } from '@/data/emocoes';
+import { BalaoVazio, principais, salvarEmocao, type Emocao } from '@/data/emocoes';
 import { sortearFrase } from '@/data/frases';
 import { useGrupos } from '@/data/gruposHome';
 import { useHobbies } from '@/data/hobbiesEstado';
@@ -146,7 +146,7 @@ export default function Pausa() {
   }, [etapa]);
   const [origem, setOrigem] = useState<Origem>('pausa');
   const [jaFezCheckin, setJaFezCheckin] = useState(false);
-  const [lugares, setLugares] = useState<Lugar[]>([]);
+  const [lugares, setLugares] = useState<LugarArco[]>([]);
   const [selecionada, setSelecionada] = useState<string | null>(null);
   const [arrastando, setArrastando] = useState(false);
   const [soltou, setSoltou] = useState(false);
@@ -254,7 +254,7 @@ export default function Pausa() {
   const abrirCheckin = (de: Origem) => {
     const topoArea = top + space[16];
     const fundoArea = de === 'pausa' ? topoRodape - space[16] : topoPessoa - ALTURA_INSTRUCAO;
-    setLugares(sortearLugares(emocoes.length, width, topoArea, fundoArea));
+    setLugares(arcoLugares(principais.length, width, topoArea, fundoArea));
     setOrigem(de);
     setSelecionada(null);
     setArrastando(false);
@@ -492,24 +492,19 @@ export default function Pausa() {
 
           {/* Emoções */}
           {etapa === 'checkin'
-            ? emocoes.map((e, i) =>
-                lugares[i] ? (
-                  <BalaoArrastavel
-                    key={e.id}
-                    emocao={e}
-                    indice={i}
-                    lugar={lugares[i]}
-                    cabeca={cabeca}
-                    aparecer={nuvem}
-                    aproximacao={aproximacao}
-                    selecionada={selecionada === e.id}
-                    travado={soltou}
-                    opacidade={selecionada && (arrastando || soltou) ? OPACIDADE_FUNDO : 1}
-                    onSelecionar={() => setSelecionada(e.id)}
-                    onArrastando={setArrastando}
-                    onSoltarNaCabeca={() => soltar(e)}
-                  />
-                ) : null,
+            ? (
+                <EscolhaEmocoes
+                  lugares={lugares}
+                  cabeca={cabeca}
+                  aparecer={nuvem}
+                  aproximacao={aproximacao}
+                  selecionada={selecionada}
+                  travado={soltou}
+                  opacidade={selecionada && (arrastando || soltou) ? OPACIDADE_FUNDO : 1}
+                  onSelecionar={setSelecionada}
+                  onArrastando={setArrastando}
+                  onSoltar={soltar}
+                />
               )
             : null}
         </>

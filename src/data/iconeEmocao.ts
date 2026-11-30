@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 
 import { ConsiWidgets } from '../../modules/consi-widgets';
+import { idNativo } from './emocoes';
 import { carregarMomentos, useMomentos } from './momentos';
 import { preferenciasCarregadas, usePreferencias } from './preferencias';
 
@@ -35,7 +36,7 @@ export function useIconeEmocao() {
     };
   }, []);
 
-  const ultima = momentos[0]?.id ?? null;
+  const ultima = momentos[0] ? idNativo(momentos[0].id) : null;
   const escolhido = ligado ? ultima : null;
   useEffect(() => {
     if (temIconePorEmocao && pronto) aplicar(escolhido);
