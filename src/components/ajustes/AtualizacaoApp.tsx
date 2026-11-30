@@ -47,7 +47,7 @@ export function AtualizacaoApp() {
   };
 
   return (
-    <Ajuste titulo="Atualização do app" descricao={`${rodando}${emergencia}${status ? `\n${status}` : ''}`}>
+    <Ajuste titulo="Atualização do app" icone="baixar" descricao={`${rodando}${emergencia}${status ? `\n${status}` : ''}`}>
       <Botao rotulo="Procurar atualização" estilo="secundario" onPress={() => void procurar()} disabled={ocupado} />
     </Ajuste>
   );

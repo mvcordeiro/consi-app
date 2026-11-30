@@ -30,6 +30,7 @@ export function AjustesTravaDiario() {
   return (
     <Ajuste
       titulo="Trancar o Diário"
+      icone="caderno"
       descricao="Pede o PIN sempre que você abre o Diário. Escrever um momento novo continua livre. Se esquecer o PIN, o bloqueio do celular abre."
       acessorio={
         <Alternancia

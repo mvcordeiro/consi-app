@@ -12,6 +12,7 @@ import {
 } from '@/data/vigia';
 import { space, useTema } from '@/theme';
 
+import { IconeAjuste } from './ajustes/Cartao';
 import { Alternancia } from './Alternancia';
 import { Botao } from './Botao';
 import { EscalaPassos } from './EscalaPassos';
@@ -42,6 +43,7 @@ export function AjustesLembretesTela() {
   return (
     <View style={styles.secao}>
       <View style={styles.linha}>
+        <IconeAjuste nome="cronometro" />
         <Texto estilo="Títulos/Pequeno" style={styles.flex} accessibilityRole="header">
           Lembretes de pausa
         </Texto>

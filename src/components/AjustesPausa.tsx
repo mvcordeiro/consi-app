@@ -11,6 +11,7 @@ import {
 } from '@/data/vigia';
 import { borderWidth, space, useTema } from '@/theme';
 
+import { IconeAjuste } from './ajustes/Cartao';
 import { Botao } from './Botao';
 import { Texto } from './Texto';
 
@@ -30,9 +31,12 @@ export function AjustesPausa() {
 
   return (
     <View style={styles.secao}>
-      <Texto estilo="Títulos/Pequeno" accessibilityRole="header">
-        Pausa nos apps
-      </Texto>
+      <View style={styles.linha}>
+        <IconeAjuste nome="engrenagem" />
+        <Texto estilo="Títulos/Pequeno" style={styles.flex} accessibilityRole="header">
+          Pausa nos apps
+        </Texto>
+      </View>
       <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
         O Consi abre uma pausa antes dos apps dos seus grupos. Para isso, o Android pede algumas permissões.
       </Texto>

@@ -8,7 +8,7 @@ import { refazerOnboarding } from '@/data/onboarding';
 export default function PaginaTestes() {
   return (
     <TelaAjustes titulo="Para testes">
-      <Ajuste titulo="Atalhos" descricao="Só aparecem em desenvolvimento ou com sessão de admin.">
+      <Ajuste titulo="Atalhos" icone="martelo" descricao="Só aparecem em desenvolvimento ou com sessão de admin.">
         <Botao
           rotulo="Refazer onboarding"
           onPress={async () => {

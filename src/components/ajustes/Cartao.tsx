@@ -15,11 +15,14 @@ import { Texto } from '../Texto';
 /** Um ajuste: título, explicação opcional, controle à direita (`acessorio`) ou abaixo (`children`). */
 export function Ajuste({
   titulo,
+  icone,
   descricao,
   acessorio,
   children,
 }: {
   titulo: string;
+  /** Ícone decorativo à esquerda do título (oculto da acessibilidade). */
+  icone?: NomeIcone;
   descricao?: string;
   acessorio?: ReactNode;
   children?: ReactNode;
@@ -28,6 +31,7 @@ export function Ajuste({
   return (
     <View style={styles.ajuste}>
       <View style={styles.linha}>
+        {icone ? <IconeAjuste nome={icone} /> : null}
         <Texto estilo="Títulos/Pequeno" style={styles.flex} accessibilityRole="header">
           {titulo}
         </Texto>
@@ -39,6 +43,16 @@ export function Ajuste({
         </Texto>
       ) : null}
       {children ? <View style={styles.controle}>{children}</View> : null}
+    </View>
+  );
+}
+
+/** Ícone decorativo das linhas de Ajustes: icon-md, icon/secondary, oculto da acessibilidade. */
+export function IconeAjuste({ nome }: { nome: NomeIcone }) {
+  const { cores } = useTema();
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Icone nome={nome} tamanho={size['icon-md']} cor={cores.icon.secondary} />
     </View>
   );
 }
@@ -75,11 +89,7 @@ export function LinhaLink({
       accessibilityHint={descricao}
       style={({ pressed }) => [styles.link, pressed && { opacity: 0.7 }]}
     >
-      {icone ? (
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Icone nome={icone} tamanho={size['icon-md']} cor={cores.icon.secondary} />
-        </View>
-      ) : null}
+      {icone ? <IconeAjuste nome={icone} /> : null}
       <View style={styles.flex}>
         <View style={styles.linha}>
           <Texto estilo="Títulos/Pequeno">{titulo}</Texto>

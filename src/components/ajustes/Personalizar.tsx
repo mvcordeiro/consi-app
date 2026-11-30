@@ -252,7 +252,7 @@ export function Personalizar() {
   ];
   return (
     <View>
-      <Ajuste titulo="Aparência">
+      <Ajuste titulo="Aparência" icone="pincel">
         <View style={styles.lado} accessibilityRole="radiogroup">
           {aparencias.map(([v, rotulo, icone]) => (
             <CartaoEscolha key={v} rotulo={rotulo} ativo={prefs.aparencia === v} onPress={() => definirPreferencias({ aparencia: v })}>
@@ -264,13 +264,13 @@ export function Personalizar() {
 
       <Divisoria />
 
-      <Ajuste titulo="Tamanho do texto">
+      <Ajuste titulo="Tamanho do texto" icone="tamanho-fonte">
         <TamanhoDoTexto />
       </Ajuste>
 
       <Divisoria />
 
-      <Ajuste titulo="Reduzir movimento" descricao="Balões parados e transições mais curtas.">
+      <Ajuste titulo="Reduzir movimento" icone="pedestre" descricao="Balões parados e transições mais curtas.">
         <Opcoes<Movimento>
           lista={[
             ['sistema', 'Do celular'],
@@ -286,6 +286,7 @@ export function Personalizar() {
 
       <Ajuste
         titulo="Vibração"
+        icone="mao-doacao"
         descricao="Toques leves ao arrastar, revelar drops e confirmar."
         acessorio={
           <Alternancia rotulo="Vibração" ligado={prefs.vibracao} onMudar={(vibracao) => definirPreferencias({ vibracao })} />
@@ -296,6 +297,7 @@ export function Personalizar() {
 
       <LinhaLink
         titulo="Nomes das emoções"
+        icone="rosto-positivo"
         descricao="Troque o nome que aparece em cada emoção."
         onPress={() => router.push('/ajustes/emocoes' as Href)}
       />
@@ -331,7 +333,7 @@ export function Personalizar() {
         </>
       ) : null}
 
-      <Ajuste titulo="Abrir o app em">
+      <Ajuste titulo="Abrir o app em" icone="menu-horizontal">
         <AbrirEm />
       </Ajuste>
     </View>
@@ -349,6 +351,7 @@ export function SecoesInicio({ onArrastando }: { onArrastando: (a: boolean) => v
     <View>
       <Ajuste
         titulo="Seções do Início"
+        icone="reordenar"
         descricao={`Escolha o que aparece abaixo das emoções. Arraste para mudar a ordem. ${visiveis} de ${secoesHome.length} visíveis.`}
       />
       <ListaArrastavel

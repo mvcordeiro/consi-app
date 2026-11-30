@@ -4,6 +4,7 @@ import { BLOQUEIO_MAX, BLOQUEIO_MIN, gravarBloqueio, useBloqueio } from '@/data/
 import { temPausaDeVerdade } from '@/data/vigia';
 import { radius, space, useTema } from '@/theme';
 
+import { IconeAjuste } from './ajustes/Cartao';
 import { Alternancia } from './Alternancia';
 import { Filtro } from './Filtro';
 import { Icone } from './Icone';
@@ -27,6 +28,7 @@ export function AjustesBloqueio() {
   return (
     <View style={styles.secao}>
       <View style={styles.linha}>
+        <IconeAjuste nome="relogio" />
         <Texto estilo="Títulos/Pequeno" style={styles.flex} accessibilityRole="header">
           Manter fechado depois de não abrir
         </Texto>

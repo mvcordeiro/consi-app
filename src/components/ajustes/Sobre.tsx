@@ -57,34 +57,38 @@ export function Sobre({ onAdmin }: { onAdmin?: () => void }) {
       <Divisoria />
       <Ajuste
         titulo="Seus registros ficam com você"
+        icone="caderno"
         descricao="Diário, emoções, hobbies e grupos ficam só neste celular. Não existe conta nem login, e nada disso vai para servidores."
       />
 
       <Divisoria />
       <Ajuste
         titulo="Protegido no aparelho"
+        icone="cadeado"
         descricao="Os dados ficam num banco criptografado. A chave que abre esse banco fica no cofre de segurança do Android, que outros apps não conseguem ler."
       />
 
       <Divisoria />
       <Ajuste
         titulo="O que sai do celular"
+        icone="rede-mundial"
         descricao="O que você escreve em Sugestões e os seus votos, sem seu nome nem e-mail. No piloto, também quais telas e recursos você usa (nunca o que você escreve), ligado a um código aleatório. Dá para desligar em Privacidade e dados."
       />
 
       <Divisoria />
       <Ajuste
         titulo="Por que não está na Play Store?"
+        icone="bagagem"
         descricao="O Consi está em teste com poucas pessoas. O instalador é gerado a partir deste mesmo código pelo EAS, o serviço de compilação da Expo, e as atualizações chegam pelo próprio app."
       />
 
       <Divisoria />
-      <Ajuste titulo="Feito com" descricao="Expo e React Native no app, SQLite criptografado para os seus dados e Supabase só para Sugestões, Novidades e Feedback." />
+      <Ajuste titulo="Feito com" icone="programacao" descricao="Expo e React Native no app, SQLite criptografado para os seus dados e Supabase só para Sugestões, Novidades e Feedback." />
 
       {nuvemConfigurada() ? (
         <>
           <Divisoria />
-          <Ajuste titulo="Achou um problema?" descricao="Conte direto para a equipe. Só a gente lê.">
+          <Ajuste titulo="Achou um problema?" icone="aviao-papel" descricao="Conte direto para a equipe. Só a gente lê.">
             <Botao rotulo="Mandar feedback" estilo="secundario" onPress={() => router.push('/ajustes/feedback' as Href)} />
           </Ajuste>
         </>
@@ -94,6 +98,7 @@ export function Sobre({ onAdmin }: { onAdmin?: () => void }) {
       <Divisoria />
       <Ajuste
         titulo="Código aberto"
+        icone="selo"
         descricao={`O Consi é código aberto, sob a licença ${licenca}. Qualquer pessoa pode ler o código e conferir o que o app faz com os seus dados.`}
       >
         {info.repositorio ? (

@@ -65,6 +65,7 @@ export function SeusDados() {
     <View>
       <Ajuste
         titulo="Guardados neste celular"
+        icone="area-transferencia"
         descricao="Tudo o que você registra no Consi fica só aqui, criptografado. Se desinstalar o app, os dados somem: exporte antes para guardar uma cópia."
       >
         <Botao rotulo="Exportar meus dados" onPress={exportar} estado={estado} disabled={ocupado} />

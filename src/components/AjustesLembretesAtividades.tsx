@@ -8,6 +8,7 @@ import {
 import { pedirNotificacoes } from '@/data/vigia';
 import { space, useTema } from '@/theme';
 
+import { IconeAjuste } from './ajustes/Cartao';
 import { Alternancia } from './Alternancia';
 import { Texto } from './Texto';
 
@@ -23,6 +24,7 @@ export function AjustesLembretesAtividades() {
   return (
     <View style={styles.secao}>
       <View style={styles.linha}>
+        <IconeAjuste nome="calendario" />
         <Texto estilo="Títulos/Pequeno" style={styles.flex} accessibilityRole="header">
           Lembretes de atividades
         </Texto>
