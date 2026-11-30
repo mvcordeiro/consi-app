@@ -333,7 +333,7 @@ export function Personalizar() {
         </>
       ) : null}
 
-      <Ajuste titulo="Abrir o app em" icone="menu-horizontal">
+      <Ajuste titulo="Abrir o app em">
         <AbrirEm />
       </Ajuste>
     </View>
