@@ -53,7 +53,7 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
   private var telaW = 0
   private var telaH = 0
   private val handler = android.os.Handler(android.os.Looper.getMainLooper())
-  /** Cores dos tokens timer/*, no modo atual do celular (relidas a cada criação da bolha). */
+  /** Cores dos tokens timer.*, no modo atual do celular (relidas a cada criação da bolha). */
   private var cores = CoresBolha.doModo(context)
 
   /**
