@@ -67,7 +67,9 @@ function useFundo(contexto: ContextoFundo, focado: boolean) {
   }, [appAtivo, focado]);
 
   const ultima = momentos[0];
-  const emocao = ultima && mesmoDia(new Date(ultima.em), agora) ? ultima.id : undefined;
+  // o onboarding tem paleta própria; os outros fluxos seguem a emoção do dia
+  const segueEmocao = contexto !== 'splash' && contexto !== 'onboarding';
+  const emocao = segueEmocao && ultima && mesmoDia(new Date(ultima.em), agora) ? ultima.id : undefined;
   return { receita: receitaDeFundo(contexto, emocao), mover: focado && appAtivo && !reduzido && !economia };
 }
 

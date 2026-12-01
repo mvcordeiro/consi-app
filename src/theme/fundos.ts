@@ -139,7 +139,26 @@ export const fundos = {
   },
 } satisfies Record<string, ReceitaFundo>;
 
-export const graoFundo = { tamanho: 0.6, intensidade: { light: 0.12, dark: 0.18 } } as const;
+/** Grão: mais fino (frequência maior) e mais presente que a primeira versão, nos dois modos. */
+export const graoFundo = { tamanho: 0.85, intensidade: { light: 0.2, dark: 0.28 } } as const;
+
+/** As manchas crescem em volta do próprio centro: a cor se espalha pela tela em vez de se concentrar. */
+const ESPALHAR = 1.5;
+
+function espalhada(r: ReceitaFundo): ReceitaFundo {
+  return {
+    ...r,
+    manchas: r.manchas.map((m) => ({
+      ...m,
+      x: m.x - (m.largura * (ESPALHAR - 1)) / 2,
+      y: m.y - (m.altura * (ESPALHAR - 1)) / 2,
+      largura: m.largura * ESPALHAR,
+      altura: m.altura * ESPALHAR,
+      desfoque: m.desfoque * ESPALHAR,
+    })),
+  };
+}
+const cacheEspalhadas = new Map<ReceitaFundo, ReceitaFundo>();
 
 export type ContextoFundo = Exclude<keyof typeof fundos, `emocao/${string}`>;
 type FundoEmocao = 'emocao/fria' | 'emocao/quente';
@@ -162,7 +181,13 @@ const fundosPorEmocao = new Map<string, FundoEmocao>([
 /** Sem check-in ou com Entediado, mantém a receita do fluxo. */
 export function receitaDeFundo(contexto: ContextoFundo, emocaoDeHoje?: string): ReceitaFundo {
   const chave = emocaoDeHoje ? fundosPorEmocao.get(idEmocaoAtual(emocaoDeHoje)) : undefined;
-  return fundos[chave ?? contexto];
+  const base: ReceitaFundo = fundos[chave ?? contexto];
+  let r = cacheEspalhadas.get(base);
+  if (!r) {
+    r = espalhada(base);
+    cacheEspalhadas.set(base, r);
+  }
+  return r;
 }
 
 /**

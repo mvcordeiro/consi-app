@@ -84,25 +84,39 @@ const { neutral, orange, blue, sage, red, green, overlay } = primitivas;
 // ─── 01 Color (modos Dark e Light) ──────────────────────────────────────────
 export type Modo = 'dark' | 'light';
 
+const vidroDark = vidroPorModo.dark;
+const vidroLight = vidroPorModo.light;
+
+/*
+ * Redesign 2.0.0: superfícies (raised, selected, disabled) e ações (action/*) são vidro,
+ * por cima dos fundos granulados. A tinta sólida dos acentos fica em `tinta`, para
+ * emoções, ilustrações e traços (ícones, cursores, bordas de seleção).
+ */
 const dark = {
-  vidro: vidroPorModo.dark,
+  vidro: vidroDark,
+  /** Acentos sólidos: Premos, ilustrações e traços. Nunca como fundo de componente. */
+  tinta: {
+    primary: { default: blue[500], hover: blue[600], pressed: blue[700] },
+    secondary: { default: orange[500], hover: orange[400], pressed: orange[600] },
+  },
   bg: {
     base: neutral[950],
-    raised: neutral[900],
+    raised: vidroDark.base,
     sunken: neutral[950],
     brand: neutral[950],
-    'brand-raised': neutral[900],
+    'brand-raised': vidroDark.base,
     /** Fundo de item selecionado (Filtro ativo, etiquetas de emoção, reação escolhida). */
-    selected: blue[700],
+    selected: vidroDark['primario-ativo'],
     inverse: neutral[0],
     scrim: overlay['black-60'],
     /** Véu acima do grão e abaixo do conteúdo sobre gradientes. */
     'gradient-scrim': overlay['black-42'],
-    disabled: neutral[700],
-    'success-subtle': green[900],
-    'warning-subtle': orange[900],
-    'error-subtle': red[900],
-    'info-subtle': blue[900],
+    disabled: vidroDark.suave,
+    // 2.0.0: tons suaves são vidro tingido (o fundo granulado aparece por trás)
+    'success-subtle': `${green[500]}4D`,
+    'warning-subtle': `${orange[500]}4D`,
+    'error-subtle': `${red[500]}4D`,
+    'info-subtle': `${blue[500]}4D`,
   },
   text: {
     primary: neutral[0],
@@ -112,7 +126,7 @@ const dark = {
     accent: blue[200],
     link: blue[200],
     'on-primary': neutral[0],
-    'on-secondary': neutral[950],
+    'on-secondary': neutral[0],
     'on-accent': neutral[0],
     'on-neutral': neutral[950],
     'on-inverse': neutral[950],
@@ -124,10 +138,10 @@ const dark = {
     secondary: neutral[300],
   },
   action: {
-    primary: { default: blue[500], hover: blue[600], pressed: blue[700] },
-    secondary: { default: orange[500], hover: orange[400], pressed: orange[600] },
+    primary: { default: vidroDark.primario, hover: vidroDark['primario-ativo'], pressed: vidroDark['primario-ativo'] },
+    secondary: { default: vidroDark.secundario, hover: vidroDark['secundario-ativo'], pressed: vidroDark['secundario-ativo'] },
     neutral: { default: neutral[100], hover: neutral[200], pressed: neutral[300] },
-    disabled: neutral[700],
+    disabled: vidroDark.suave,
   },
   border: {
     subtle: neutral[600],
@@ -157,33 +171,38 @@ type Amplo<T> = { [K in keyof T]: T[K] extends string ? string : Amplo<T[K]> };
 export type Cores = Amplo<typeof dark>;
 
 const light: Cores = {
-  vidro: vidroPorModo.light,
+  vidro: vidroLight,
+  tinta: {
+    primary: { default: orange[500], hover: orange[400], pressed: orange[600] },
+    secondary: { default: blue[500], hover: blue[600], pressed: blue[700] },
+  },
   bg: {
     base: neutral[50],
-    raised: neutral[0],
+    raised: vidroLight.base,
     sunken: neutral[100],
     brand: neutral[50],
-    'brand-raised': neutral[0],
-    selected: orange[200],
+    'brand-raised': vidroLight.base,
+    selected: vidroLight['primario-ativo'],
     inverse: neutral[900],
     scrim: overlay['black-40'],
     /** Véu acima do grão e abaixo do conteúdo sobre gradientes. */
     'gradient-scrim': overlay['white-16'],
-    disabled: neutral[100],
-    'success-subtle': green[300],
-    'warning-subtle': orange[200],
-    'error-subtle': red[300],
-    'info-subtle': blue[200],
+    disabled: vidroLight.suave,
+    'success-subtle': `${green[300]}80`,
+    'warning-subtle': `${orange[300]}80`,
+    'error-subtle': `${red[300]}80`,
+    'info-subtle': `${blue[200]}80`,
   },
   text: {
     primary: neutral[900],
     secondary: neutral[800],
     tertiary: neutral[700],
     disabled: neutral[400],
-    accent: orange[900],
-    link: orange[900],
+    // 2.0.0: no Light, texto nunca em laranja escuro; link e destaque usam a tinta neutra
+    accent: neutral[800],
+    link: neutral[800],
     'on-primary': neutral[950],
-    'on-secondary': neutral[0],
+    'on-secondary': neutral[950],
     'on-accent': neutral[950],
     'on-neutral': neutral[0],
     'on-inverse': neutral[0],
@@ -194,15 +213,17 @@ const light: Cores = {
     secondary: neutral[600],
   },
   action: {
-    primary: { default: orange[500], hover: orange[400], pressed: orange[600] },
-    secondary: { default: blue[500], hover: blue[600], pressed: blue[700] },
+    primary: { default: vidroLight.primario, hover: vidroLight['primario-ativo'], pressed: vidroLight['primario-ativo'] },
+    secondary: { default: vidroLight.secundario, hover: vidroLight['secundario-ativo'], pressed: vidroLight['secundario-ativo'] },
     neutral: { default: neutral[900], hover: neutral[800], pressed: neutral[700] },
-    disabled: neutral[200],
+    disabled: vidroLight.suave,
   },
   border: {
-    subtle: neutral[200],
+    // translúcida: aparece sobre qualquer ponto do gradiente, claro ou escuro
+    subtle: `${neutral[900]}40`,
     default: neutral[500],
-    focus: orange[800],
+    // 2.0.0: contorno de foco e de seleção em tinta neutra, nunca laranja escuro
+    focus: neutral[600],
     disabled: neutral[200],
   },
   feedback: {
@@ -215,10 +236,11 @@ const light: Cores = {
     sage: sage[700],
     accent: orange[500],
   },
+  /** Timer flutuante no modo Light (o Bolha.kt nativo precisa acompanhar, ver #57). */
   timer: {
-    bg: blue[900],
-    border: blue[400],
-    text: neutral[0],
+    bg: neutral[0],
+    border: neutral[300],
+    text: neutral[900],
   },
 };
 
