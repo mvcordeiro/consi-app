@@ -8,6 +8,7 @@ import { Aparecer, TextoAnimado, fimDoTexto } from '@/components/animacao';
 import { Premo } from '@/components/diario/Premo';
 import { RostoPositivo } from '@/components/home/assets';
 import { IconeHobby } from '@/components/hobbies';
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { AnelProgresso } from '@/components/onboarding';
 import { hobbyInfo } from '@/data/catalogo';
 import { emocoes } from '@/data/emocoes';
@@ -69,7 +70,8 @@ export default function Finalizar() {
   }
 
   return (
-    <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'bottom', 'left', 'right']}>
+    <SafeAreaView style={styles.tela} edges={['top', 'bottom', 'left', 'right']}>
+      <FundoGranulado contexto="hobbies" />
       <KeyboardAvoidingView style={styles.tela} behavior="padding">
         <View style={styles.margemTopo}>
           <CabecalhoVoltar rotulo="Finalizar atividade" />
@@ -151,25 +153,30 @@ function Concluida({ mensagem }: { mensagem: string }) {
   }, [progresso, duracao]);
 
   return (
-    <SafeAreaView style={[styles.tela, styles.centro, { backgroundColor: cores.bg.base }]}>
+    <SafeAreaView style={[styles.tela, styles.centro]}>
+      <FundoGranulado contexto="hobbies" />
       <Aparecer escalaInicial={0.85} deslocamento={0} duracao={600}>
-        <View style={[styles.selo, { backgroundColor: cores.bg['success-subtle'] }]}>
-          <RostoPositivo width={46.5} height={48} corTraco={cores.icon.primary} />
+        <View style={styles.seloComAnel} accessible accessibilityLabel="Voltando para os hobbies">
+          <View style={styles.anel}>
+            <AnelProgresso progresso={progresso} tamanho={LADO_ANEL} espessura={3} corTrilho="transparent" />
+          </View>
+          <View style={[styles.selo, { backgroundColor: cores.bg['success-subtle'] }]}>
+            <RostoPositivo width={46.5} height={48} corTraco={cores.icon.primary} />
+          </View>
         </View>
       </Aparecer>
       <TextoAnimado texto="Atividade concluída" estilo="Títulos/Grande" atraso={200} />
       <TextoAnimado texto={mensagem} estilo="Texto/Médio" cor={cores.text.secondary} atraso={ATRASO_MENSAGEM} />
-      <Aparecer atraso={600} style={styles.anel}>
-        <View accessible accessibilityLabel="Voltando para os hobbies">
-          <AnelProgresso progresso={progresso} />
-        </View>
-      </Aparecer>
     </SafeAreaView>
   );
 }
 
+/** Lado do anel que enche em volta do selo de 96. */
+const LADO_ANEL = 112;
+
 const styles = StyleSheet.create({
-  anel: { marginTop: space[24] },
+  seloComAnel: { width: LADO_ANEL, height: LADO_ANEL, alignItems: 'center', justifyContent: 'center' },
+  anel: { position: 'absolute', inset: 0 },
   tela: { flex: 1 },
   centro: { alignItems: 'center', justifyContent: 'center', gap: space[16], padding: inset.lg },
   flex: { flex: 1, minWidth: 0 },
