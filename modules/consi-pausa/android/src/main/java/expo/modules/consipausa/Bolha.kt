@@ -474,7 +474,7 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
 
 private val COR_URGENTE = Color.parseColor("#C62F2F")
 
-/** Tokens timer/* do 2.0.0 (src/theme/tokens.ts), em Dark e Light, seguindo o tema do celular. */
+/** Tokens timer.* do 2.0.0 (src/theme/tokens.ts), em Dark e Light, seguindo o tema do celular. */
 internal data class CoresBolha(val fundo: Int, val borda: Int, val texto: Int, val alvo: Int) {
   companion object {
     private val DARK = CoresBolha(
