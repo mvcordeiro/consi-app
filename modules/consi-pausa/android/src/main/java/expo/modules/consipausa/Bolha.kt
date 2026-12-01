@@ -53,7 +53,7 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
   private var telaW = 0
   private var telaH = 0
   private val handler = android.os.Handler(android.os.Looper.getMainLooper())
-  /** Cores dos tokens timer/*, no modo atual do celular (relidas a cada criação da bolha). */
+  /** Cores dos tokens timer.*, no modo atual do celular (relidas a cada criação da bolha). */
   private var cores = CoresBolha.doModo(context)
 
   /**
@@ -474,7 +474,7 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
 
 private val COR_URGENTE = Color.parseColor("#C62F2F")
 
-/** Tokens timer/* do 2.0.0 (src/theme/tokens.ts), em Dark e Light, seguindo o tema do celular. */
+/** Tokens timer.* do 2.0.0 (src/theme/tokens.ts), em Dark e Light, seguindo o tema do celular. */
 internal data class CoresBolha(val fundo: Int, val borda: Int, val texto: Int, val alvo: Int) {
   companion object {
     private val DARK = CoresBolha(
