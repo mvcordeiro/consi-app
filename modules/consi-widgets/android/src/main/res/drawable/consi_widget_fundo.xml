@@ -1,5 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-  <solid android:color="@color/consi_widget_fundo" />
-  <corners android:radius="24dp" />
-</shape>
+<!-- Fundo 2.0.0: gradiente da receita home (fundos.ts) com uma mancha suave por cima. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item>
+    <shape android:shape="rectangle">
+      <gradient
+        android:angle="270"
+        android:startColor="@color/consi_widget_grad_inicio"
+        android:centerColor="@color/consi_widget_grad_meio"
+        android:endColor="@color/consi_widget_grad_fim"
+        android:type="linear" />
+      <corners android:radius="24dp" />
+    </shape>
+  </item>
+  <item>
+    <shape android:shape="rectangle">
+      <gradient
+        android:centerX="0.35"
+        android:centerY="0.3"
+        android:gradientRadius="180dp"
+        android:startColor="@color/consi_widget_mancha"
+        android:endColor="@android:color/transparent"
+        android:type="radial" />
+      <corners android:radius="24dp" />
+    </shape>
+  </item>
+</layer-list>
