@@ -7,25 +7,18 @@ import { Platform, ScrollView, StyleSheet, View, type HostInstance } from 'react
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { captureRef } from 'react-native-view-shot';
 
-import { Avatar, Botao, CabecalhoVoltar, Etiqueta, Icone, IconeDuracao, Texto, useAviso } from '@/components';
+import { Avatar, Botao, CabecalhoVoltar, Icone, Texto, useAviso } from '@/components';
 import { Aparecer } from '@/components/animacao';
 import { IconeHobby } from '@/components/hobbies';
 import { vibrar } from '@/components/hobbies/Arraste';
-import { LogoConsi } from '@/components/hobbies/assets';
-import { rotuloDuracao } from '@/data/duracao';
-import { hobbyInfo, type Bloco } from '@/data/catalogo';
+import { Marca } from '@/components/marca/Marca';
 import { useHobbies } from '@/data/hobbiesEstado';
 import { useAutorExibido } from '@/data/perfil';
 import { borderWidth, inset, radius, space, useTema } from '@/theme';
 
-/** Até três itens do conteúdo para o cartão (listas, tarefas ou passos). */
-function destaques(blocos: Bloco[]) {
-  return blocos.filter((b) => ['lista', 'numerada', 'tarefa'].includes(b.tipo) && b.texto).slice(0, 3);
-}
-
 /**
  * Compartilhar atividade (menu "•••" → Compartilhar). Página avulsa com um cartão que explica a
- * atividade — hobby, título, resumo, tempo e alguns passos — com a marca do Consi embaixo.
+ * atividade (autor, ícone do hobby, título e resumo) com a marca do Consi embaixo.
  * O cartão vira imagem (react-native-view-shot) para copiar ou baixar.
  */
 export default function Compartilhar() {
@@ -40,9 +33,7 @@ export default function Compartilhar() {
   const item = h.item(id);
   if (!item) return null;
   const { a } = item;
-  const hobby = hobbyInfo(a.hobby);
   const autor = a.permissoes.mostrarAutor ? exibir(a.autor) : null;
-  const itens = destaques(a.conteudo);
 
   const capturar = (result: 'base64' | 'tmpfile' | 'data-uri') =>
     captureRef(cartao, { format: 'png', quality: 1, result });
@@ -109,45 +100,28 @@ export default function Compartilhar() {
           {/* O que fica dentro deste View vira a imagem */}
           <View ref={cartao} collapsable={false} style={[styles.cartao, { backgroundColor: cores.bg.base }]}>
             <View style={[styles.corpo, { backgroundColor: cores.bg.raised }]}>
+              {/* Prévia: autor e ícone do hobby no topo, título e descrição */}
               <View style={styles.topo}>
-                <View style={[styles.selo, { backgroundColor: cores.bg.base }]}>
-                  <IconeHobby hobby={a.hobby} icone={a.icone} caixa={32} />
-                </View>
-                <View style={styles.etiquetas}>
-                  <Etiqueta rotulo={hobby.nome} />
-                  <Etiqueta rotulo={rotuloDuracao(a.minutos)} tom="info" iconeNode={<IconeDuracao minutos={a.minutos} />} />
-                </View>
+                {autor ? (
+                  <View style={styles.autor}>
+                    <Avatar tamanho={24} foto={autor.foto} iniciais={autor.iniciais} consi={autor.usuario === 'Consi'} />
+                    <Texto estilo="Texto/Pequeno" numberOfLines={1} style={styles.flex}>
+                      {autor.usuario}
+                    </Texto>
+                  </View>
+                ) : (
+                  <View style={styles.flex} />
+                )}
+                <IconeHobby hobby={a.hobby} icone={a.icone} caixa={24} />
               </View>
-              <Texto estilo="Títulos/Grande">{a.titulo}</Texto>
+              <Texto estilo="Títulos/Médio">{a.titulo}</Texto>
               <Texto estilo="Texto/Médio" cor={cores.text.secondary}>
                 {a.resumo}
               </Texto>
-              {itens.length ? (
-                <View style={styles.itens}>
-                  {itens.map((b, i) => (
-                    <View key={b.id} style={styles.item}>
-                      <View style={[styles.numero, { borderColor: cores.border.focus }]}>
-                        <Texto estilo="Legenda/Pequena">{i + 1}</Texto>
-                      </View>
-                      <Texto estilo="Texto/Pequeno" style={styles.flex}>
-                        {b.texto}
-                      </Texto>
-                    </View>
-                  ))}
-                </View>
-              ) : null}
-              {autor ? (
-                <View style={styles.autor}>
-                  <Avatar tamanho={24} foto={autor.foto} iniciais={autor.iniciais} />
-                  <Texto estilo="Legenda/Pequena" cor={cores.text.secondary}>
-                    {`Ideia de ${autor.usuario}`}
-                  </Texto>
-                </View>
-              ) : null}
             </View>
             {/* Marca do Consi embaixo */}
             <View style={styles.marca}>
-              <LogoConsi width={68} height={25} corTraco={cores.icon.primary} />
+              <Marca />
               <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.direita}>
                 Você consigo,{'\n'}no seu ritmo.
               </Texto>
@@ -198,7 +172,7 @@ const styles = StyleSheet.create({
   conteudo: { padding: inset.lg },
   cartao: { borderRadius: radius.sheet, padding: space[12], gap: space[16] },
   corpo: { borderRadius: radius.card, padding: inset.lg, gap: space[16] },
-  topo: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
+  topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[12] },
   selo: { width: 56, height: 56, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
   etiquetas: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
   itens: { gap: space[8] },
@@ -211,7 +185,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  autor: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
+  autor: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[8], minWidth: 0 },
   marca: {
     flexDirection: 'row',
     alignItems: 'center',
