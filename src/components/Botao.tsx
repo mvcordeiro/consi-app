@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 
 import { borderWidth, duration, easing, gap, inset, radius, useTema, type Cores } from '@/theme';
+import { desfoqueVidro, vidroPorModo } from '@/theme/vidro';
 
 import { Texto } from './Texto';
 
@@ -32,7 +33,7 @@ type Props = Omit<PressableProps, 'children' | 'style'> & {
   /** Mantém a aparência "Ativo" mesmo sem o dedo. */
   ativo?: boolean;
   /**
-   * Escolhido (ex.: resposta marcada): o fundo action/primary entra com fade e o rótulo
+   * Escolhido (ex.: resposta marcada): o vidro ativo entra com fade e o rótulo
    * passa para text/primary. Usado nas respostas dos padrões da Home.
    */
   selecionado?: boolean;
@@ -57,7 +58,8 @@ export function Botao({
   onPressOut,
   ...rest
 }: Props) {
-  const { cores } = useTema();
+  const { cores, modo } = useTema();
+  const vidro = vidroPorModo[modo];
   const desabilitado = disabled || estado === 'desabilitado';
   // `disabled` também mostra o estado Desabilitado do componente (não só bloqueia o toque).
   const estadoVisual: EstadoBotao = desabilitado || apagado ? 'desabilitado' : estado;
@@ -92,7 +94,10 @@ export function Botao({
         }}
         style={({ pressed }) => [
           styles.base,
-          aparencia(cores, estilo, (pressed || ativo) && !selecionado && !desabilitado ? 'ativo' : estadoVisual),
+          {
+            ...desfoqueVidro,
+            ...aparencia(cores, vidro, estilo, (pressed || ativo) && !selecionado && !desabilitado ? 'ativo' : estadoVisual),
+          },
           selecionado && { borderColor: 'transparent' },
         ]}
         {...rest}
@@ -111,7 +116,7 @@ export function Botao({
                   StyleSheet.absoluteFill,
                   styles.cheio,
                   {
-                    backgroundColor: cores.action.primary.default,
+                    backgroundColor: vidro.ativo,
                     opacity: cheio,
                     transform: [{ scale: cheio.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) }],
                   },
@@ -134,12 +139,12 @@ export function Botao({
 
 type EstadoVisual = EstadoBotao | 'ativo';
 
-function aparencia(c: Cores, estilo: EstiloBotao, estado: EstadoVisual) {
+function aparencia(c: Cores, vidro: (typeof vidroPorModo)['light'], estilo: EstiloBotao, estado: EstadoVisual) {
   const contorno = (cor: string) => ({ borderWidth: borderWidth.thin, borderColor: cor });
   if (estilo === 'primario') {
     switch (estado) {
       case 'ativo':
-        return { backgroundColor: c.action.primary.pressed };
+        return { backgroundColor: vidro.ativo, borderColor: vidro.borda };
       case 'aviso':
         return { backgroundColor: c.bg['warning-subtle'] };
       case 'sucesso':
@@ -149,12 +154,12 @@ function aparencia(c: Cores, estilo: EstiloBotao, estado: EstadoVisual) {
       case 'desabilitado':
         return { backgroundColor: c.bg.disabled };
       default:
-        return { backgroundColor: c.action.primary.default };
+        return { backgroundColor: vidro.base, borderColor: vidro.borda };
     }
   }
   switch (estado) {
     case 'ativo':
-      return contorno(c.action.neutral.pressed);
+      return { ...contorno(vidro.borda), backgroundColor: vidro.ativo };
     case 'aviso':
       return contorno(c.feedback.warning);
     case 'sucesso':
@@ -164,7 +169,7 @@ function aparencia(c: Cores, estilo: EstiloBotao, estado: EstadoVisual) {
     case 'desabilitado':
       return { ...contorno('transparent') };
     default:
-      return contorno(c.border.focus);
+      return { ...contorno(vidro.borda), backgroundColor: vidro.suave };
   }
 }
 
@@ -177,9 +182,7 @@ function corDoRotulo(c: Cores, estilo: EstiloBotao, estado: EstadoVisual, corRot
   // fundo escuro (só a borda muda); mantemos text/primary para continuar legível.
   if (estilo === 'secundario') return c.text.primary;
   if (estado === 'sucesso' || estado === 'erro') return c.text['on-secondary'];
-  // Primário: sempre text/on-primary. O text/on-neutral do componente ficava quase preto sobre
-  // o azul (Dark) e branco sobre o laranja (Light), sem contraste (ex.: "Guardar momento").
-  return c.text['on-primary'];
+  return c.text.primary;
 }
 
 const styles = StyleSheet.create({

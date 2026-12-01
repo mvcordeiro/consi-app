@@ -3,7 +3,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { duration, easing, inset, radius, size, spaceFixo as space, useTema } from '@/theme';
+import { borderWidth, duration, easing, inset, radius, size, spaceFixo as space, useTema } from '@/theme';
+import { desfoqueVidro, vidroPorModo } from '@/theme/vidro';
 
 import IconeAjustes from '../../assets/home/icone-ajustes.svg';
 import IconeDiario from '../../assets/home/icone-diario.svg';
@@ -37,11 +38,11 @@ export function useEspacoBarra() {
 
 /**
  * Barra de navegação flutuante — componente "Top bar" do Figma, fixa no rodapé.
- * Cinco itens mutuamente exclusivos; o ativo ganha o círculo action/primary/pressed
- * e o ícone em action/primary.
+ * Cinco itens mutuamente exclusivos; o ativo ganha um círculo de vidro mais evidente.
  */
 export function BarraNavegacao({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
-  const { cores } = useTema();
+  const { cores, modo } = useTema();
+  const vidro = vidroPorModo[modo];
   const { bottom } = useSafeAreaInsets();
   const { imersivo: imersivoHome, saida: saidaHome } = useModoImersivo();
   // o modo imersivo é da Início: em qualquer outra aba a barra fica sempre no lugar
@@ -73,7 +74,7 @@ export function BarraNavegacao({ state, descriptors, emitter, navigateToTab }: B
         },
       ]}
     >
-      <View style={[styles.barra, { backgroundColor: cores.bg.raised }]}>
+      <View style={[styles.barra, { ...desfoqueVidro, backgroundColor: vidro.base, borderColor: vidro.borda }]}>
         {rotas.map(({ rota, i }) => {
           const ativo = state.index === i;
           const { options } = descriptors[rota.key];
@@ -88,7 +89,7 @@ export function BarraNavegacao({ state, descriptors, emitter, navigateToTab }: B
               ativo={ativo}
               rotulo={options.title ?? rota.name}
               onPress={aoTocar}
-              icone={Icone ? <Icone width={24} height={24} corTraco={ativo ? cores.action.primary.default : cores.action.neutral.default} /> : null}
+              icone={Icone ? <Icone width={24} height={24} corTraco={ativo ? cores.icon.primary : cores.icon.secondary} /> : null}
             />
           );
         })}
@@ -108,7 +109,7 @@ function Item({
   icone: ReactNode;
   onPress: () => void;
 }) {
-  const { cores } = useTema();
+  const { modo } = useTema();
   const [v] = useState(() => new Animated.Value(ativo ? 1 : 0));
 
   useEffect(() => {
@@ -133,7 +134,7 @@ function Item({
           StyleSheet.absoluteFill,
           styles.fundoAtivo,
           {
-            backgroundColor: cores.action.primary.pressed,
+            backgroundColor: vidroPorModo[modo].ativo,
             opacity: v,
             transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }],
           },
@@ -155,6 +156,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: inset.screen,
     paddingVertical: space[8],
     borderRadius: radius.xl,
+    borderWidth: borderWidth.thin,
   },
   item: {
     width: size['touch-target'],

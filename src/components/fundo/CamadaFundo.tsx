@@ -1,11 +1,9 @@
 import { useId } from 'react';
-import { StyleSheet } from 'react-native';
-import Svg, { Defs, Ellipse, FeGaussianBlur, FeTurbulence, Filter, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { graoFundo, type ReceitaFundo } from '@/theme/fundos';
 import type { Modo } from '@/theme/tokens';
 
-export type PropsCamada = {
+type Props = {
   receita: ReceitaFundo;
   modo: Modo;
   largura: number;
@@ -14,41 +12,57 @@ export type PropsCamada = {
   grao: boolean;
 };
 
-export function CamadaFundo({ receita, modo, grao }: PropsCamada) {
-  const id = useId();
+const CICLOS = [24, 30, 40, 20];
+const MOVIMENTO = `
+  @keyframes consi-deriva {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(22px, 12px); }
+    50% { transform: translate(0, 24px); }
+    75% { transform: translate(-22px, 12px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .consi-mancha { animation: none !important; }
+  }
+`;
+
+export function CamadaFundo({ receita, modo, mover, grao }: Props) {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '-');
   return (
-    <>
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 390 844" preserveAspectRatio="none">
-        <Defs>
-          <LinearGradient id={`${id}-fundo`} x1="0%" x2="0%" y1="0%" y2="100%">
-            {receita.gradiente.map(({ parada, cor }) => (
-              <Stop key={parada} offset={parada} stopColor={cor[modo]} />
-            ))}
-          </LinearGradient>
-          {receita.manchas.map(({ desfoque }, i) => (
-            <Filter key={i} id={`${id}-mancha-${i}`} x="-100%" y="-100%" width="300%" height="300%">
-              <FeGaussianBlur stdDeviation={desfoque / 2} />
-            </Filter>
+    <svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 390 844"
+      preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, isolation: 'isolate' }}>
+      <style>{MOVIMENTO}</style>
+      <defs>
+        <linearGradient id={`${id}-base`} x2="0%" y2="100%">
+          {receita.gradiente.map(({ parada, cor }) => (
+            <stop key={parada} offset={parada} stopColor={cor[modo]} />
           ))}
-        </Defs>
-        <Rect width="390" height="844" fill={`url(#${id}-fundo)`} />
-        {receita.manchas.map((m, i) => (
-          <Ellipse key={i} cx={m.x + m.largura / 2} cy={m.y + m.altura / 2}
-            rx={m.largura / 2} ry={m.altura / 2} filter={`url(#${id}-mancha-${i})`}
-            fill={m.cor[modo]} opacity={m.opacidade} />
+        </linearGradient>
+        {receita.manchas.map(({ cor }, i) => (
+          <radialGradient key={i} id={`${id}-mancha-${i}`}>
+            <stop offset="0%" stopColor={cor[modo]} />
+            <stop offset="45%" stopColor={cor[modo]} stopOpacity={0.75} />
+            <stop offset="100%" stopColor={cor[modo]} stopOpacity={0} />
+          </radialGradient>
         ))}
-      </Svg>
+        <filter id={`${id}-grao`}>
+          <feTurbulence type="fractalNoise" baseFrequency={graoFundo.tamanho} numOctaves={2} seed={42} />
+        </filter>
+      </defs>
+      <rect width="390" height="844" fill={`url(#${id}-base)`} />
+      {receita.manchas.map((m, i) => (
+        <ellipse key={i} className="consi-mancha" cx={m.x + m.largura / 2} cy={m.y + m.altura / 2}
+          rx={(m.largura + m.desfoque) / 2} ry={(m.altura + m.desfoque) / 2}
+          fill={`url(#${id}-mancha-${i})`} opacity={m.opacidade}
+          style={{
+            animation: `consi-deriva ${CICLOS[i % CICLOS.length]}s ease-in-out infinite`,
+            animationPlayState: mover ? 'running' : 'paused',
+            animationDirection: i % 2 === 0 ? 'normal' : 'reverse',
+          }} />
+      ))}
       {grao ? (
-        <Svg style={[StyleSheet.absoluteFill, { mixBlendMode: 'overlay', opacity: graoFundo.intensidade[modo] }]}
-          width="100%" height="100%">
-          <Defs>
-            <Filter id={`${id}-grao`}>
-              <FeTurbulence type="fractalNoise" baseFrequency={graoFundo.tamanho} numOctaves={2} seed={42} />
-            </Filter>
-          </Defs>
-          <Rect width="100%" height="100%" filter={`url(#${id}-grao)`} />
-        </Svg>
+        <rect width="390" height="844" filter={`url(#${id}-grao)`}
+          opacity={graoFundo.intensidade[modo]} style={{ mixBlendMode: 'overlay' }} />
       ) : null}
-    </>
+    </svg>
   );
 }

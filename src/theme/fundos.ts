@@ -154,7 +154,7 @@ export const fundos = {
 export const graoFundo = { tamanho: 0.6, intensidade: { light: 0.12, dark: 0.18 } } as const;
 
 export type ContextoFundo = Exclude<keyof typeof fundos, `emocao/${string}`>;
-type FundoEmocao = Exclude<keyof typeof fundos, ContextoFundo>;
+type FundoEmocao = 'emocao/fria' | 'emocao/quente';
 
 const fundosPorEmocao = new Map<string, FundoEmocao>([
   ['tristeza', 'emocao/fria'],
@@ -169,10 +169,9 @@ const fundosPorEmocao = new Map<string, FundoEmocao>([
   ['orgulho', 'emocao/quente'],
   ['empolgacao', 'emocao/quente'],
   ['desejo', 'emocao/quente'],
-  ['tedio', 'emocao/neutra'],
 ]);
 
-/** Recebe o ID do check-in mais recente de hoje. Sem check-in, usa a receita do fluxo. */
+/** Sem check-in ou com Entediado, mantém a receita do fluxo. */
 export function receitaDeFundo(contexto: ContextoFundo, emocaoDeHoje?: string): ReceitaFundo {
   const chave = emocaoDeHoje ? fundosPorEmocao.get(idEmocaoAtual(emocaoDeHoje)) : undefined;
   return fundos[chave ?? contexto];
