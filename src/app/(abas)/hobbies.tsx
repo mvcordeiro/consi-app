@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Botao, CabecalhoAba, Filtro, Folha, Icone, ItemFolha, Texto, useAviso, useEspacoBarra } from '@/components';
 import { Aparecer } from '@/components/animacao';
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import {
   AbasHobbies,
   ALTURA_CARD_SUGESTAO,
@@ -131,6 +132,7 @@ export default function Hobbies() {
 
   return (
     <View style={styles.flex}>
+      <FundoGranulado contexto="hobbies" />
       <ScrollView
         scrollEnabled={!arrastando}
         showsVerticalScrollIndicator={false}

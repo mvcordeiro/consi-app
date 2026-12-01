@@ -4,7 +4,7 @@ import type { Modo } from './tokens';
 
 type CorPorModo = Record<Modo, string>;
 
-type ReceitaFundo = {
+export type ReceitaFundo = {
   gradiente: readonly { parada: number; cor: CorPorModo }[];
   manchas: readonly {
     x: number;

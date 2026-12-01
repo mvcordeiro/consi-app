@@ -1,8 +1,12 @@
+import { usePathname } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { inset, gap, useTema } from '@/theme';
+import type { ContextoFundo } from '@/theme/fundos';
+
+import { FundoGranulado } from './fundo/FundoGranulado';
 
 type Props = {
   children: ReactNode;
@@ -14,11 +18,20 @@ type Props = {
   travarRolagem?: boolean;
 };
 
-/** Base das telas do app: fundo bg/base, margem inset/screen e área segura. */
+function contextoDaRota(rota: string): ContextoFundo {
+  const segmento = rota.split('/')[1];
+  if (segmento === 'hobby') return 'hobbies';
+  if (segmento === 'hobbies' || segmento === 'diario' || segmento === 'ajustes' || segmento === 'pausa') return segmento;
+  return 'home';
+}
+
+/** Base das telas do app, com margem inset/screen e área segura. */
 export function Tela({ children, rolavel = true, bordas = ['top', 'left', 'right'], travarRolagem = false }: Props) {
   const { cores } = useTema();
+  const contexto = contextoDaRota(usePathname());
   return (
     <SafeAreaView style={[styles.fundo, { backgroundColor: cores.bg.base }]} edges={bordas}>
+      <FundoGranulado contexto={contexto} />
       {rolavel ? (
         <ScrollView contentContainerStyle={styles.conteudo} scrollEnabled={!travarRolagem}>
           {children}

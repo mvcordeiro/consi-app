@@ -14,6 +14,7 @@ import { Constelacao } from '@/components/diario/Constelacao';
 import { BuscaDiario, ComeceAEscrever, GrupoIndice, ItemIndice } from '@/components/diario/Indice';
 import { AjustesLembreteDiario } from '@/components/diario/LembreteDiario';
 import { Premo } from '@/components/diario/Premo';
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { perguntaDeHoje, proximaPergunta, usePreferenciasDiario } from '@/data/diarioPreferencias';
 import {
   apagarMomento,
@@ -94,6 +95,7 @@ function Diario() {
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'left', 'right']}>
+      <FundoGranulado contexto="diario" />
       {linhaDoTempo ? (
         <View style={styles.tela}>
           <View style={[styles.margem, styles.topo]}>

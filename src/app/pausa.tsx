@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Botao, Icone, Texto } from '@/components';
 import { Aparecer, TextoAnimado, fimDoTexto } from '@/components/animacao';
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { espalharLugares, EscolhaEmocoes, type LugarArco } from '@/components/home/BalaoArrastavel';
 import { BalaoEmocao } from '@/components/home/BalaoEmocao';
 import { BotaoContagem } from '@/components/home/BotaoContagem';
@@ -369,6 +370,7 @@ export default function Pausa() {
 
   return (
     <View style={[styles.tela, { backgroundColor: cores.bg.base }]} onLayout={medir}>
+      <FundoGranulado contexto="pausa" />
       {etapa === 'pausa' || etapa === 'checkin' ? (
         <>
           {/* Toque fora das emoções: volta para onde estava */}
