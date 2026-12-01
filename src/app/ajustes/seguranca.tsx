@@ -143,7 +143,7 @@ export default function Seguranca() {
           <View style={styles.perguntas}>
             {PERGUNTAS.map((p, i) => (
               <View key={p.chave} style={styles.pergunta}>
-                <View style={[styles.numero, { backgroundColor: cores.bg.base }]}>
+                <View style={[styles.numero, { backgroundColor: cores.vidro.base }]}>
                   <Texto estilo="Legenda/Pequena">{String(i + 1)}</Texto>
                 </View>
                 <Texto estilo="Texto/Médio" style={styles.flex}>
@@ -189,7 +189,7 @@ function CartaoResumo({ icone, titulo, texto }: { icone: NomeIcone; titulo: stri
   const { cores } = useTema();
   return (
     <View style={[styles.cartaoResumo, { backgroundColor: cores.bg.raised }]}>
-      <View style={[styles.iconeSecao, { backgroundColor: cores.bg.base }]}>
+      <View style={[styles.iconeSecao, { backgroundColor: cores.vidro.base }]}>
         <Icone nome={icone} tamanho={18} cor={cores.text.primary} />
       </View>
       <View style={styles.flex}>

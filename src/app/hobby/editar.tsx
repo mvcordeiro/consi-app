@@ -88,7 +88,7 @@ export default function EditarHobbies() {
                   accessibilityState={{ disabled: unico }}
                   style={({ pressed }) => [
                     styles.lixeira,
-                    { backgroundColor: pressed ? cores.bg.base : 'transparent', opacity: unico ? 0.4 : 1 },
+                    { backgroundColor: pressed ? cores.vidro.base : 'transparent', opacity: unico ? 0.4 : 1 },
                   ]}
                 >
                   <Icone nome="lixeira" tamanho={20} cor={unico ? cores.text.disabled : cores.feedback.error} />

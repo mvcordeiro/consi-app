@@ -48,7 +48,7 @@ function Opcoes<T extends string>({ lista, atual, onEscolher }: { lista: [T, str
 function Radio({ ativo }: { ativo: boolean }) {
   const { cores } = useTema();
   return (
-    <View style={[styles.radio, { borderColor: ativo ? cores.action.primary.default : cores.border.focus }]}>
+    <View style={[styles.radio, { borderColor: ativo ? cores.tinta.primary.default : cores.border.focus }]}>
       {ativo ? <View style={[styles.radioMiolo, { backgroundColor: cores.action.primary.default }]} /> : null}
     </View>
   );
@@ -79,13 +79,13 @@ function CartaoEscolha({
       style={({ pressed }) => [
         styles.cartao,
         {
-          borderColor: ativo ? cores.action.primary.default : cores.border.subtle,
-          backgroundColor: cores.bg.raised,
+          borderColor: ativo ? cores.tinta.primary.default : cores.border.subtle,
+          backgroundColor: cores.vidro.base,
           opacity: pressed ? 0.85 : 1,
         },
       ]}
     >
-      <View style={[styles.quadro, { backgroundColor: cores.bg.sunken }]}>{children}</View>
+      <View style={[styles.quadro, { backgroundColor: cores.vidro.suave }]}>{children}</View>
       <Texto estilo="Texto/Botões e rótulos" numberOfLines={1}>
         {rotulo}
       </Texto>
@@ -149,7 +149,7 @@ function TamanhoDoTexto() {
 
   return (
     <View style={styles.tamanho}>
-      <View style={[styles.exemplo, { backgroundColor: cores.bg.raised, borderColor: cores.border.subtle }]}>
+      <View style={[styles.exemplo, { backgroundColor: cores.vidro.base, borderColor: cores.border.subtle }]}>
         <Texto estilo="Títulos/Pequeno">Um dia de cada vez</Texto>
         <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
           É assim que os textos do Consi vão aparecer.
@@ -200,7 +200,7 @@ function AbrirEm() {
   };
   return (
     <View style={styles.abrirEm}>
-      <View style={[styles.barra, { backgroundColor: cores.bg.raised }]} accessibilityRole="radiogroup">
+      <View style={[styles.barra, { backgroundColor: cores.vidro.base }]} accessibilityRole="radiogroup">
         {ordemDasAbas(abaInicial).map((aba) => {
           const Icone = iconesDasAbas[aba];
           const escolhivel = ESCOLHIVEIS.includes(aba as AbaInicial);
@@ -222,7 +222,7 @@ function AbrirEm() {
                   <Icone
                     width={22}
                     height={22}
-                    corTraco={ativo ? cores.action.primary.default : cores.action.neutral.default}
+                    corTraco={ativo ? cores.icon.primary : cores.icon.secondary}
                   />
                 ) : null}
               </View>
@@ -318,9 +318,11 @@ export function Personalizar() {
 
       <Divisoria />
 
-      {temIconePorEmocao ? (
-        <>
-          <Ajuste titulo="Ícone do app">
+      <>
+          <Ajuste
+            titulo="Ícone do app"
+            descricao={temIconePorEmocao ? undefined : 'A troca do ícone vale no app instalado no Android.'}
+          >
             <View style={styles.lado} accessibilityRole="radiogroup">
               <CartaoEscolha
                 rotulo="Consi"
@@ -334,7 +336,7 @@ export function Personalizar() {
                 ativo={prefs.iconePorEmocao}
                 onPress={() => definirPreferencias({ iconePorEmocao: true })}
               >
-                <View style={[styles.iconeApp, styles.iconeEmocao, { backgroundColor: cores.bg.base }]}>
+                <View style={[styles.iconeApp, styles.iconeEmocao, { backgroundColor: cores.vidro.suave }]}>
                   {alegria ? (
                     <BalaoEmocao Svg={alegria.Svg} Textura={alegria.Textura} circulo={alegria.circulo} tamanho={30} flutuar={false} />
                   ) : null}
@@ -344,8 +346,7 @@ export function Personalizar() {
           </Ajuste>
 
           <Divisoria />
-        </>
-      ) : null}
+      </>
 
       <Ajuste titulo="Abrir o app em">
         <AbrirEm />

@@ -13,14 +13,14 @@ export function RespostaConsi({ texto, titulo = 'Consi respondeu' }: { texto: st
   const { cores } = useTema();
   return (
     <View style={styles.linha} accessible accessibilityLabel={`${titulo}: ${texto}`}>
-      <View style={[styles.avatar, { backgroundColor: cores.action.primary.default }]}>
-        <LogoHome width={17} height={20} corTraco={cores.text['on-pressed']} />
+      <View style={[styles.avatar, { backgroundColor: cores.vidro.ativo }]}>
+        <LogoHome width={17} height={20} corTraco={cores.text.primary} />
       </View>
       <View style={styles.coluna}>
         <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
           {titulo}
         </Texto>
-        <View style={[styles.balao, { backgroundColor: cores.bg.raised, borderColor: cores.border.subtle }]}>
+        <View style={[styles.balao, { backgroundColor: cores.vidro.base, borderColor: cores.vidro.borda }]}>
           <Texto>{texto}</Texto>
         </View>
       </View>

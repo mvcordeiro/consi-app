@@ -8,7 +8,7 @@ import { Texto } from './Texto';
 
 /**
  * Filtro / Etiqueta — pílula com rótulo e ícone opcional à esquerda.
- * O tom define o fundo: neutro (bg/sunken) ou um dos fundos de feedback (bg/*-subtle).
+ * O tom define o fundo: neutro (vidro) ou um dos fundos de feedback (bg/*-subtle).
  */
 export type TomEtiqueta = 'neutro' | 'sucesso' | 'info' | 'aviso' | 'erro';
 
@@ -38,14 +38,14 @@ export function fundoDoTom(c: Cores, tom: TomEtiqueta) {
     case 'erro':
       return c.bg['error-subtle'];
     default:
-      return c.bg.sunken;
+      return c.vidro.base;
   }
 }
 
 export function Etiqueta({ rotulo, tom = 'neutro', icone: Icone, iconeNode, fundo, corTexto, linhaUnica, style }: Props) {
   const { cores } = useTema();
   return (
-    <View style={[styles.base, linhaUnica && styles.compacta, { backgroundColor: fundo ?? fundoDoTom(cores, tom) }, style]}>
+    <View style={[styles.base, linhaUnica && styles.compacta, { backgroundColor: fundo ?? fundoDoTom(cores, tom), borderColor: cores.vidro.borda, borderWidth: StyleSheet.hairlineWidth }, style]}>
       {iconeNode ?? (Icone ? <Icone width={16} height={16} corTraco={cores.text.primary} /> : null)}
       <Texto
         estilo={linhaUnica ? 'Legenda/Pequena' : 'Texto/Botões e rótulos'}

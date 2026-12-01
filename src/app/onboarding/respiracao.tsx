@@ -52,7 +52,7 @@ export default function C3Respiracao() {
   return (
     <TelaOnboarding transicao={transicao}>
       <View style={styles.cabecalho}>
-        <TextoAnimado texto={TITULO} estilo="Títulos/Grande" atraso={150} />
+        <TextoAnimado texto={TITULO} estilo="Títulos/Médio" atraso={150} />
         <TextoAnimado texto={SUB} estilo="Texto/Pequeno" cor={cores.text.secondary} atraso={T_SUB} />
       </View>
       <View

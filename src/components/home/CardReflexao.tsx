@@ -35,7 +35,7 @@ export function CardReflexao({
 }) {
   const { cores } = useTema();
   return (
-    <View style={[styles.card, { width: largura, backgroundColor: cores.bg.raised }]}>
+    <View style={[styles.card, { width: largura, backgroundColor: cores.vidro.base }]}>
       <View style={styles.textos}>
         <Texto estilo="Títulos/Médio">{r.titulo}</Texto>
         <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
@@ -58,7 +58,7 @@ export function CardReflexao({
 
 function Painel({ r, onResponder }: { r: Reflexao; onResponder: (opcao: string) => void }) {
   const { cores } = useTema();
-  const painel = [styles.painel, { backgroundColor: cores.bg.sunken }];
+  const painel = [styles.painel, { backgroundColor: cores.vidro.suave }];
   switch (r.tipo) {
     case 'numero':
       return (

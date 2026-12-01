@@ -18,7 +18,7 @@ type Props = {
  */
 export function DiaCalendario({ semana, dia, selecionado, onPress }: Props) {
   const { cores } = useTema();
-  const cor = selecionado ? cores.text['on-pressed'] : cores.text.accent;
+  const cor = selecionado ? cores.text.primary : cores.text.secondary;
 
   return (
     <Pressable
@@ -30,11 +30,11 @@ export function DiaCalendario({ semana, dia, selecionado, onPress }: Props) {
         styles.base,
         selecionado
           ? {
-              backgroundColor: cores.action.primary.pressed,
-              borderColor: cores.border.focus,
+              backgroundColor: cores.vidro.ativo,
+              borderColor: cores.vidro.borda,
               borderWidth: borderWidth.thin,
             }
-          : { backgroundColor: cores.bg.raised },
+          : { backgroundColor: cores.vidro.base },
       ]}
     >
       <Texto estilo="Legenda/Pequena" cor={cor}>

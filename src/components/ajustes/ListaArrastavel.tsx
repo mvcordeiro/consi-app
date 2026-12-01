@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, PanResponder, StyleSheet, View } from 'react-native';
 
 import { ImpactoVibracao, vibrarImpacto, vibrarSelecao } from '@/data/haptica';
-import { borderWidth, radius, space, useTema } from '@/theme';
+import { radius, space, useTema } from '@/theme';
 
 
 type Props<T> = {
@@ -45,12 +45,12 @@ export function ListaArrastavel<T>({ itens, chave, altura, renderizar, rotuloAlc
             key={chave(item)}
             style={[
               styles.linha,
-              { height: altura, backgroundColor: cores.bg.base },
-              i > 0 && !arrastando && { borderTopWidth: borderWidth.thin, borderTopColor: cores.border.subtle },
+              // sem linhas divisórias (combinado em Ajustes): só o espaço entre as linhas
+              { height: altura },
               arrastando
                 ? {
                     zIndex: 2,
-                    backgroundColor: cores.bg.selected,
+                    backgroundColor: cores.vidro.ativo,
                     borderRadius: radius.card,
                     // Sai do alinhamento só enquanto flutua, para o fundo ter respiro dos lados.
                     marginHorizontal: -space[12],

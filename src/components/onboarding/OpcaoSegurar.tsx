@@ -70,7 +70,7 @@ export function OpcaoSegurar({ Icone, texto, duracaoMs, esmaecida, onInicio, onC
         style={[
           styles.card,
           {
-            borderColor: cores.border.focus,
+            borderColor: cores.vidro.borda,
             opacity: esmaecida ? 0.4 : 1,
             transform: [{ scale: pressao.interpolate({ inputRange: [0, 1], outputRange: [1, 338 / 349] }) }],
           },
@@ -80,7 +80,7 @@ export function OpcaoSegurar({ Icone, texto, duracaoMs, esmaecida, onInicio, onC
           style={[
             styles.preenchimento,
             {
-              backgroundColor: cores.bg.raised,
+              backgroundColor: cores.action.primary.default,
               width: progresso.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
             },
           ]}

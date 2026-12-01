@@ -49,12 +49,12 @@ function Segmento({ ativo }: { ativo: boolean }) {
   }, [ativo, v]);
 
   return (
-    <View style={[styles.segmento, { backgroundColor: cores.bg.disabled }]}>
+    <View style={[styles.segmento, { backgroundColor: cores.vidro.base }]}>
       <Animated.View
         style={[
           styles.preenchimento,
           {
-            backgroundColor: cores.action.primary.default,
+            backgroundColor: cores.vidro.indicador,
             width: v.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
           },
         ]}

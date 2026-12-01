@@ -60,7 +60,7 @@ export function BotaoSegurar({ duracaoMs, onCompleto }: { duracaoMs: number; onC
           style={[styles.botao, { backgroundColor: cores.action.primary.default, transform: [{ scale: escala }] }]}
         >
           <View style={styles.icone}>
-            <IconeGesto80 corTraco={cores.text['on-primary']} />
+            <IconeGesto80 corTraco={cores.text.primary} />
           </View>
         </Animated.View>
       </Pressable>

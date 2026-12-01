@@ -17,7 +17,7 @@
         <ImageView android:id="@+id/b0" android:layout_width="42dp" android:layout_height="42dp" android:scaleType="fitCenter" android:src="@drawable/consi_emocao_vazio" android:layout_gravity="center"/>
       </FrameLayout>
       <ImageView android:id="@+id/vazio" android:layout_width="50dp" android:layout_height="50dp" android:scaleType="fitCenter" android:src="@drawable/consi_emocao_vazio" android:visibility="gone"/>
-      <TextView android:id="@+id/resumo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/consi_widget_sans_book" android:textSize="14sp" android:textColor="@color/consi_widget_texto" android:includeFontPadding="false" android:ellipsize="end" android:layout_marginStart="8dp" android:maxLines="2" android:gravity="start" android:text="Como você está?"/>
+      <TextView android:id="@+id/resumo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/consi_widget_sans_light" android:textSize="14sp" android:textColor="@color/consi_widget_texto" android:includeFontPadding="false" android:ellipsize="end" android:layout_marginStart="8dp" android:maxLines="2" android:gravity="start" android:text="Como você está?"/>
     </LinearLayout>
     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:orientation="horizontal">
       <FrameLayout android:id="@+id/acao_registrar" android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/consi_widget_botao_primario" android:contentDescription="Registrar emoção" >

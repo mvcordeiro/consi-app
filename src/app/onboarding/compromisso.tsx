@@ -11,8 +11,8 @@ import { gap, spaceFixo as space, tempo, useTema } from '@/theme';
  * Combinado: 3 segundos (o Figma dizia 5); os textos acompanham.
  */
 const SEGURAR_MS = tempo.compromisso;
-const TITULO = 'Assuma um compromisso com você.';
-const SUB = 'Aperta aqui por 3 segundos para confirmar que quer viver com mais intenção a partir de hoje.';
+const TITULO = 'Assume esse compromisso?';
+const SUB = 'Segura aqui por 3 segundos para fazermos esse combinado de viver com mais intenção a partir de hoje.';
 const T_SUB = fimDoTexto(TITULO, 250);
 const T_BOTAO = fimDoTexto(SUB, T_SUB);
 

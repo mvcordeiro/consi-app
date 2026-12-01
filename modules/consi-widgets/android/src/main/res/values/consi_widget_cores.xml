@@ -1,21 +1,24 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Modo Light do Consi (src/theme/tokens.ts). O modo Dark está em values-night. -->
+<!-- Modo Light do Consi 2.0.0 (src/theme/tokens.ts, vidro.ts e fundos.ts › home). O Dark está em values-night.
+     Vidro convertido de #RRGGBBAA (tokens) para #AARRGGBB (Android). -->
 <resources>
-  <!-- bg/base -->
-  <color name="consi_widget_fundo">#FFF7E8</color>
-  <!-- bg/raised (linhas das atividades) -->
-  <color name="consi_widget_elevado">#FEECC6</color>
-  <!-- bg/selected (fundo das etiquetas de emoção, como na Home) -->
-  <color name="consi_widget_selecionado">#FDDB94</color>
-  <!-- border/focus (contorno do botão secundário) -->
-  <color name="consi_widget_borda">#AB6A0A</color>
+  <!-- Fundo: gradiente da receita home + mancha clara -->
+  <color name="consi_widget_grad_inicio">#DBDBE3</color>
+  <color name="consi_widget_grad_meio">#D8E0DE</color>
+  <color name="consi_widget_grad_fim">#C3C5C9</color>
+  <color name="consi_widget_mancha">#8ADDE6E4</color>
+  <!-- bg/raised = glass/base (linhas das atividades) -->
+  <color name="consi_widget_elevado">#66FFFFFF</color>
+  <!-- bg/selected = glass/primario-ativo (etiquetas de emoção) -->
+  <color name="consi_widget_selecionado">#B3FAAA27</color>
+  <!-- glass/borda (contorno do botão secundário e dos cartões) -->
+  <color name="consi_widget_borda">#66222222</color>
   <!-- text/primary e text/secondary -->
   <color name="consi_widget_texto">#222222</color>
-  <color name="consi_widget_texto_2">#4D4D4B</color>
-  <!-- action/primary/default e text/on-primary -->
-  <color name="consi_widget_botao">#FAAA27</color>
+  <color name="consi_widget_texto_2">#2F2F2F</color>
+  <!-- action/primary/default (glass/primario) e text/on-primary -->
+  <color name="consi_widget_botao">#80FAAA27</color>
   <color name="consi_widget_botao_texto">#161616</color>
-  <!-- Balões (useCoresSvg: corBalao = action/primary/default, corTraco = icon/primary) -->
+  <!-- Balões: tinta sólida (cores.tinta.primary) e icon/primary -->
   <color name="consi_balao">#FAAA27</color>
   <color name="consi_traco">#222222</color>
 </resources>

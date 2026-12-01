@@ -4,6 +4,7 @@ import { Animated, ScrollView, StyleSheet, View, useWindowDimensions } from 'rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ALTURA_CABECALHO_ABA, CabecalhoAba, useAviso, useEspacoBarra, useModoImersivo } from '@/components';
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import {
   Drops,
   Grupos,
@@ -60,6 +61,7 @@ export default function Inicio() {
 
   return (
     <View style={styles.flex}>
+      <FundoGranulado contexto="home" />
     <ScrollView
       ref={(r: unknown) => {
         rolagem.current = r as typeof rolagem.current;

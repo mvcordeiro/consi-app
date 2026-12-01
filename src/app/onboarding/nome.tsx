@@ -37,7 +37,7 @@ export default function B1Nome() {
       rodape={<BotaoContinuar disabled={!valido} onPress={seguir} />}
     >
       <View style={styles.bloco}>
-        <TextoAnimado texto={TITULO} estilo="Títulos/Destaque" atraso={T_TITULO} />
+        <TextoAnimado texto={TITULO} estilo="Títulos/Médio" atraso={T_TITULO} />
         <Aparecer atraso={T_CAMPO} style={[styles.campo, { borderBottomColor: cores.icon.primary }]}>
           <TextInput
             value={nome}

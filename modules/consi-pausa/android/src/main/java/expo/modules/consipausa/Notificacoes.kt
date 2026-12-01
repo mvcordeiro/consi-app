@@ -73,6 +73,7 @@ internal object Notificacoes {
       ID_CONVITE,
       NotificationCompat.Builder(context, CANAL_CONVITE)
         .setSmallIcon(R.drawable.consi_notificacao)
+        .setColor(COR_MARCA)
         .setContentTitle(titulo)
         .setContentText(texto)
         .setStyle(NotificationCompat.BigTextStyle().bigText(texto))
@@ -130,6 +131,7 @@ internal object Notificacoes {
   fun fixa(context: Context, contagem: Contagem? = null): Notification {
     val b = NotificationCompat.Builder(context, CANAL_VIGIA)
       .setSmallIcon(R.drawable.consi_notificacao)
+      .setColor(COR_MARCA)
       .setOngoing(true)
       .setOnlyAlertOnce(true)
       .setSilent(true)
@@ -178,6 +180,7 @@ internal object Notificacoes {
       ID_LEMBRETE,
       NotificationCompat.Builder(context, CANAL_LEMBRETES)
         .setSmallIcon(R.drawable.consi_notificacao)
+        .setColor(COR_MARCA)
         .setContentTitle("Você está há $minutos min no ${regra.nome}")
         .setContentText("Que tal uma pausa para ver como você está?")
         .setAutoCancel(true)
@@ -199,6 +202,7 @@ internal object Notificacoes {
       ID_CUIDADO_TELA,
       NotificationCompat.Builder(context, CANAL_CUIDADO_TELA)
         .setSmallIcon(R.drawable.consi_notificacao)
+        .setColor(COR_MARCA)
         .setContentTitle("$minutos min de celular sem parar")
         .setContentText(sugestao)
         .setStyle(NotificationCompat.BigTextStyle().bigText(sugestao))
@@ -225,6 +229,7 @@ internal object Notificacoes {
       ID_PAUSA,
       NotificationCompat.Builder(context, CANAL_LEMBRETES)
         .setSmallIcon(R.drawable.consi_notificacao)
+        .setColor(COR_MARCA)
         .setContentTitle("Uma pausa antes do ${regra.nome}")
         .setContentText("Toque para fazer sua pausa.")
         .setAutoCancel(true)
@@ -247,6 +252,7 @@ internal object Notificacoes {
       ID_DIARIO,
       NotificationCompat.Builder(context, CANAL_DIARIO)
         .setSmallIcon(R.drawable.consi_notificacao)
+        .setColor(COR_MARCA)
         .setContentTitle("Um minuto para o seu diário?")
         .setContentText(pergunta)
         .setStyle(NotificationCompat.BigTextStyle().bigText(pergunta))
@@ -271,6 +277,7 @@ internal object Notificacoes {
       n,
       NotificationCompat.Builder(context, CANAL_ATIVIDADES)
         .setSmallIcon(R.drawable.consi_notificacao)
+        .setColor(COR_MARCA)
         .setContentTitle(titulo)
         .setContentText("Um tempinho para a sua atividade? Sem pressa, se hoje não der.")
         .setAutoCancel(true)
@@ -292,3 +299,6 @@ internal object Notificacoes {
     }
   }
 }
+
+/** Acento da marca 2.0.0 (blue/500) no ícone pequeno e nas ações das notificações. */
+private val COR_MARCA = android.graphics.Color.parseColor("#4362E5")

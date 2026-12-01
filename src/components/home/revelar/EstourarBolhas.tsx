@@ -71,7 +71,7 @@ export function EstourarBolhas({ onRevelar, hobbyPrevia, movimentoReduzido }: Pr
                 y={b.y * tam.h - b.t / 2}
                 tamanho={b.t}
                 atraso={i * 380}
-                cor={cores.action.primary.default}
+                cor={cores.tinta.primary.default}
                 brilho={cores.text.primary}
                 estourada={estouradas.includes(i)}
                 parada={movimentoReduzido}

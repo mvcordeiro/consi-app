@@ -68,7 +68,7 @@ export function CardAtividade({
   const giro = arraste.pan.interpolate({ inputRange: [-96, 0, 96], outputRange: ['-2deg', '0deg', '2deg'] });
 
   const card = (
-    <View style={[styles.card, { backgroundColor: cores.bg.raised }]}>
+    <View style={[styles.card, { backgroundColor: cores.vidro.base }]}>
       <View style={styles.corpo}>
         <View style={styles.topo}>
           <IconeHobby hobby={atividade.hobby} icone={atividade.icone} caixa={24} />
@@ -144,7 +144,7 @@ export function CardAtividade({
           <BotaoCard
             esticar={false}
             style={styles.conversa}
-            fundo={cores.bg.base}
+            fundo={cores.vidro.base}
             icone={<Icone nome="texto-quadrado" />}
             acessibilidade={`Suas atualizações de ${atividade.titulo}`}
             onPress={onAtualizacoes}

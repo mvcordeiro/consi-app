@@ -80,10 +80,10 @@ export function useCoresSvg() {
   return {
     corTraco: cores.icon.primary,
     corLinha: cores.border.focus,
-    corPreenchimento: cores.action.secondary.default,
-    corDecor: cores.action.primary.hover,
+    corPreenchimento: cores.tinta.secondary.default,
+    corDecor: cores.tinta.primary.hover,
     corAlerta: cores.feedback.error,
     corSuave: cores.border.subtle,
-    corBalao: cores.action.primary.default,
+    corBalao: cores.tinta.primary.default,
   };
 }

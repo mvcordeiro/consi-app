@@ -32,7 +32,7 @@ export function Grupos({ onAbrir, onCriar, onAjustes }: Props) {
       <View style={styles.cabecalho}>
         <View style={styles.tituloLinha}>
           <Texto estilo="Títulos/Médio" style={styles.flex}>
-            Aplicativos e hobbies
+            Seus aplicativos
           </Texto>
           <Pressable
             onPress={onAjustes}
@@ -109,7 +109,7 @@ function Apps({ grupo }: { grupo: GrupoHome }) {
     // Sem apps ainda: um espaço tracejado no lugar dos ícones.
     return (
       <View style={styles.apps}>
-        <View style={[styles.app, styles.appVazio, { borderColor: cores.border.subtle }]}>
+        <View style={[styles.app, styles.appVazio, { borderColor: cores.vidro.borda }]}>
           <Icone nome="adicionar" tamanho={14} cor={cores.text.tertiary} />
         </View>
       </View>
@@ -133,7 +133,7 @@ function useEstiloCard() {
   const { cores } = useTema();
   return ({ pressed }: { pressed: boolean }) => [
     styles.card,
-    { backgroundColor: cores.bg.raised, borderColor: cores.border.focus, opacity: pressed ? 0.85 : 1 },
+    { backgroundColor: cores.vidro.base, borderColor: cores.vidro.borda, opacity: pressed ? 0.85 : 1 },
   ];
 }
 
@@ -194,7 +194,7 @@ function CardCriarGrupo({ onPress }: { onPress: () => void }) {
       accessibilityLabel="Criar grupo"
       style={({ pressed }) => [
         styles.criar,
-        { backgroundColor: cores.bg.sunken, borderColor: cores.border.focus, opacity: pressed ? 0.85 : 1 },
+        { backgroundColor: cores.vidro.suave, borderColor: cores.vidro.borda, opacity: pressed ? 0.85 : 1 },
       ]}
     >
       <Icone nome="adicionar" tamanho={20} />

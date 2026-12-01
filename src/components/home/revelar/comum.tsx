@@ -44,7 +44,7 @@ export function useUmaVez(fn: () => void) {
 export function Casca({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const { cores } = useTema();
   return (
-    <View style={[styles.card, { backgroundColor: cores.bg.raised, borderColor: cores.border.focus }, style]}>
+    <View style={[styles.card, { backgroundColor: cores.vidro.base, borderColor: cores.vidro.borda }, style]}>
       {children}
     </View>
   );

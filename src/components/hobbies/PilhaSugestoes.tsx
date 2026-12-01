@@ -4,6 +4,7 @@ import { Animated, Easing, PanResponder, Platform, StyleSheet, View } from 'reac
 import type { Atividade as Sugestao } from '@/data/catalogo';
 import { borderWidth, easing, radius, spaceFixo as space, useTema } from '@/theme';
 
+import { Vidro } from '../Vidro';
 import { vibrar } from './Arraste';
 import { naCaixa, RostoMalHumorado44, RostoPositivo44, tamanhos } from './assets';
 import { ALTURA_CARD_SUGESTAO, CardSugestao } from './CardSugestao';
@@ -207,7 +208,7 @@ export function PilhaSugestoes({
           },
         ]}
       >
-        <RostoMalHumorado44 {...naCaixa(tamanhos.rostoMalHumorado44, 44)} corErroSuave={cores.bg['error-subtle']} />
+        <RostoMalHumorado44 {...naCaixa(tamanhos.rostoMalHumorado44, 44)} corErroSuave={cores.bg.base} />
       </Animated.View>
       <Animated.View
         pointerEvents="none"
@@ -221,7 +222,7 @@ export function PilhaSugestoes({
           },
         ]}
       >
-        <RostoPositivo44 {...naCaixa(tamanhos.rostoPositivo44, 44)} corSucessoSuave={cores.bg['success-subtle']} />
+        <RostoPositivo44 {...naCaixa(tamanhos.rostoPositivo44, 44)} corSucessoSuave={cores.bg.base} />
       </Animated.View>
     </View>
   );
@@ -248,7 +249,6 @@ function Camada({
   bordas: ReactNode;
   children: ReactNode;
 }) {
-  const { cores } = useTema();
   // Uma carta nova entra pelo fundo (posição 3, invisível) e sobe até o alvo.
   const [pos] = useState(() => new Animated.Value(alvo >= 2 ? 3 : alvo));
 
@@ -286,12 +286,13 @@ function Camada({
           left: margem,
           right: margem,
           zIndex,
-          backgroundColor: cores.bg.raised,
           opacity,
           transform: [{ translateX: pan ?? 0 }, { translateY }, { rotate: giro }, { scale }],
         },
       ]}
     >
+      {/* vidro com desfoque: as cartas de trás não aparecem através da da frente */}
+      <Vidro nivel="card" style={[StyleSheet.absoluteFill, styles.vidro]} />
       <Animated.View style={{ opacity: conteudo }} pointerEvents={alvo === 0 ? 'auto' : 'none'}>
         {children}
       </Animated.View>
@@ -301,6 +302,7 @@ function Camada({
 }
 
 const styles = StyleSheet.create({
+  vidro: { borderRadius: radius.card },
   // a altura reserva também os 32 px da última carta de trás
   pilha: { height: H + 32 },
   camada: { position: 'absolute', top: 0, height: H, borderRadius: radius.card },

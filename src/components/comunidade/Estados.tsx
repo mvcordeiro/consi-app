@@ -11,7 +11,7 @@ export function Carregando({ rotulo = 'Carregando' }: { rotulo?: string }) {
   const { cores } = useTema();
   return (
     <View style={styles.centro} accessible accessibilityLabel={rotulo} accessibilityLiveRegion="polite">
-      <ActivityIndicator color={cores.action.primary.default} />
+      <ActivityIndicator color={cores.tinta.primary.default} />
     </View>
   );
 }

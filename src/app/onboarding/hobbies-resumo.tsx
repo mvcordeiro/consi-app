@@ -7,6 +7,7 @@ import { Bolha, BotaoContinuar, TelaOnboarding, useTransicao } from '@/component
 import { hobbies } from '@/data/hobbies';
 import { useOnboarding } from '@/data/onboarding';
 import { borderWidth, gap, spaceFixo as space, useTema } from '@/theme';
+import { useMovimentoReduzido } from '@/data/preferencias';
 
 /**
  * D5 · Resumo dos hobbies — "Leitura, música e escrita. Boas ideias para o tempo que sobrar."
@@ -77,7 +78,7 @@ export default function D5HobbiesResumo() {
       rodape={<BotaoContinuar onPress={() => transicao.sair(() => router.push('/onboarding/permissoes'))} />}
     >
       <View style={styles.cabecalho}>
-        <TextoAnimado texto={titulo} estilo="Títulos/Grande" atraso={100} />
+        <TextoAnimado texto={titulo} estilo="Títulos/Médio" atraso={100} />
         <TextoAnimado texto={SUB} estilo="Texto/Pequeno" cor={cores.text.secondary} atraso={tSub} />
       </View>
 
@@ -118,8 +119,10 @@ export default function D5HobbiesResumo() {
 /** Anel que cresce e encolhe devagar, como uma respiração. */
 function Anel({ raio, centro, cor, atraso }: { raio: number; centro: number; cor: string; atraso: number }) {
   const v = useRef(new Animated.Value(0)).current;
+  const parado = useMovimentoReduzido();
 
   useEffect(() => {
+    if (parado) return;
     const ida = { duration: 3400, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web' };
     const loop = Animated.loop(
       Animated.sequence([
@@ -132,7 +135,7 @@ function Anel({ raio, centro, cor, atraso }: { raio: number; centro: number; cor
       clearTimeout(t);
       loop.stop();
     };
-  }, [atraso, v]);
+  }, [atraso, v, parado]);
 
   return (
     <Animated.View

@@ -14,6 +14,7 @@ import { Constelacao } from '@/components/diario/Constelacao';
 import { BuscaDiario, ComeceAEscrever, GrupoIndice, ItemIndice } from '@/components/diario/Indice';
 import { AjustesLembreteDiario } from '@/components/diario/LembreteDiario';
 import { Premo } from '@/components/diario/Premo';
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { perguntaDeHoje, proximaPergunta, usePreferenciasDiario } from '@/data/diarioPreferencias';
 import {
   apagarMomento,
@@ -94,6 +95,7 @@ function Diario() {
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'left', 'right']}>
+      <FundoGranulado contexto="diario" />
       {linhaDoTempo ? (
         <View style={styles.tela}>
           <View style={[styles.margem, styles.topo]}>
@@ -195,13 +197,13 @@ function PaginaDeHoje({
   const hoje = new Date();
   return (
     <Aparecer deslocamento={8} duracao={600}>
-      <View style={[styles.pagina, { backgroundColor: cores.bg.raised, borderColor: cores.border.focus }]}>
+      <View style={[styles.pagina, { backgroundColor: cores.bg.raised, borderColor: cores.vidro.borda }]}>
         <View style={styles.paginaTopo}>
           <Texto estilo="Legenda/Pequena" cor={cores.text.accent}>
             Hoje · {DIAS_SEMANA[hoje.getDay()]}, {hoje.getDate()}
           </Texto>
           <Pressable onPress={onTrocarPergunta} hitSlop={10} accessibilityRole="button" accessibilityLabel="Outra pergunta">
-            <Icone nome="sincronizar-setas" cor={cores.action.primary.default} />
+            <Icone nome="sincronizar-setas" cor={cores.icon.primary} />
           </Pressable>
         </View>
         <Pressable onPress={() => onNovo({ pergunta })} accessibilityRole="button">

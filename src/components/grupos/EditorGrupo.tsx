@@ -31,6 +31,7 @@ import {
   type PeriodoFilosofico,
 } from '@/data/frases';
 import { borderWidth, inset, radius, space, useTema } from '@/theme';
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 
 import { Aparecer } from '../animacao';
 import { Botao } from '../Botao';
@@ -77,7 +78,8 @@ export function EditorGrupo({ inicial, novo }: Props) {
   };
 
   return (
-    <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'bottom', 'left', 'right']}>
+    <SafeAreaView style={[styles.tela, { backgroundColor: cores.vidro.suave }]} edges={['top', 'bottom', 'left', 'right']}>
+      <FundoGranulado contexto="home" />
       <View style={styles.margemTopo}>
         <CabecalhoVoltar rotulo={novo ? 'Novo grupo' : 'Grupo'} />
       </View>
@@ -92,7 +94,7 @@ export function EditorGrupo({ inicial, novo }: Props) {
               style={[styles.iconeGrande, { backgroundColor: fundoDoTom(cores, MODOS[g.modo].tom) }]}
             >
               <Icone nome={g.icone} tamanho={32} />
-              <View style={[styles.lapis, { backgroundColor: cores.bg.raised, borderColor: cores.border.focus }]}>
+              <View style={[styles.lapis, { backgroundColor: cores.vidro.base, borderColor: cores.vidro.borda }]}>
                 <Icone nome="lapis" tamanho={12} />
               </View>
             </Pressable>
@@ -200,7 +202,7 @@ export function EditorGrupo({ inicial, novo }: Props) {
                   accessibilityLabel={`Mensagem da pausa: ${g.mensagemFilosofica ? `frases filosóficas, ${nomeDoPeriodo(g.periodoFilosofico)}` : g.mensagem}. Trocar`}
                   style={({ pressed }) => [
                     styles.linhaAcao,
-                    { backgroundColor: cores.bg.raised, opacity: pressed ? 0.85 : 1 },
+                    { backgroundColor: cores.vidro.base, opacity: pressed ? 0.85 : 1 },
                   ]}
                 >
                   <Icone nome="aspas" tamanho={20} />
@@ -250,7 +252,7 @@ export function EditorGrupo({ inicial, novo }: Props) {
                 g.apps.map((id) => {
                   const app = appPorId(id);
                   return (
-                    <View key={id} style={[styles.linhaAcao, { backgroundColor: cores.bg.raised }]}>
+                    <View key={id} style={[styles.linhaAcao, { backgroundColor: cores.vidro.base }]}>
                       <IconeApp id={id} />
                       <Texto estilo="Texto/Médio" style={styles.flex}>
                         {app?.nome ?? id}
@@ -501,8 +503,8 @@ function PreviaPausa({ grupo }: { grupo: Grupo }) {
     <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
       PRÉVIA DA PAUSA
     </Texto>
-    <View style={[styles.previa, { backgroundColor: cores.bg.sunken, borderColor: cores.border.subtle }]}>
-      <View style={[styles.contagem, { borderColor: cores.border.focus }]}>
+    <View style={[styles.previa, { backgroundColor: cores.vidro.suave, borderColor: cores.border.subtle }]}>
+      <View style={[styles.contagem, { borderColor: cores.vidro.borda }]}>
         <Texto estilo="Títulos/Médio">{grupo.pausaSegundos}s</Texto>
       </View>
       <Texto estilo="Títulos/Médio" style={styles.centro}>
@@ -554,7 +556,7 @@ function FolhaPausa({
             disabled={valor <= PAUSA_MINIMA}
             accessibilityRole="button"
             accessibilityLabel={`Menos ${-d} segundos`}
-            style={[styles.passoPausa, { backgroundColor: cores.bg.base, opacity: valor <= PAUSA_MINIMA ? 0.4 : 1 }]}
+            style={[styles.passoPausa, { backgroundColor: cores.vidro.suave, opacity: valor <= PAUSA_MINIMA ? 0.4 : 1 }]}
           >
             <Texto estilo="Texto/Botões e rótulos">{d}</Texto>
           </Pressable>
@@ -569,7 +571,7 @@ function FolhaPausa({
             disabled={valor >= PAUSA_MAXIMA}
             accessibilityRole="button"
             accessibilityLabel={`Mais ${d} segundos`}
-            style={[styles.passoPausa, { backgroundColor: cores.bg.base, opacity: valor >= PAUSA_MAXIMA ? 0.4 : 1 }]}
+            style={[styles.passoPausa, { backgroundColor: cores.vidro.suave, opacity: valor >= PAUSA_MAXIMA ? 0.4 : 1 }]}
           >
             <Texto estilo="Texto/Botões e rótulos">+{d}</Texto>
           </Pressable>
@@ -616,7 +618,7 @@ function FolhaIntervalo({
             disabled={valor <= INTERVALO_MINIMO}
             accessibilityRole="button"
             accessibilityLabel={`Menos ${-d} ${d === -1 ? 'minuto' : 'minutos'}`}
-            style={[styles.passoPausa, { backgroundColor: cores.bg.base, opacity: valor <= INTERVALO_MINIMO ? 0.4 : 1 }]}
+            style={[styles.passoPausa, { backgroundColor: cores.vidro.suave, opacity: valor <= INTERVALO_MINIMO ? 0.4 : 1 }]}
           >
             <Texto estilo="Texto/Botões e rótulos">{d}</Texto>
           </Pressable>
@@ -631,7 +633,7 @@ function FolhaIntervalo({
             disabled={valor >= INTERVALO_MAXIMO}
             accessibilityRole="button"
             accessibilityLabel={`Mais ${d} ${d === 1 ? 'minuto' : 'minutos'}`}
-            style={[styles.passoPausa, { backgroundColor: cores.bg.base, opacity: valor >= INTERVALO_MAXIMO ? 0.4 : 1 }]}
+            style={[styles.passoPausa, { backgroundColor: cores.vidro.suave, opacity: valor >= INTERVALO_MAXIMO ? 0.4 : 1 }]}
           >
             <Texto estilo="Texto/Botões e rótulos">+{d}</Texto>
           </Pressable>
@@ -687,7 +689,7 @@ function FolhaMensagem({
           titulo="Frases filosóficas"
           descricao={descricaoFrases}
           icone={<Icone nome="aspas" tamanho={20} />}
-          fundo={cores.bg.base}
+          fundo={cores.vidro.base}
           onPress={() => onEscolher(null, periodo)}
           acessorio={
             <Pressable
@@ -706,7 +708,7 @@ function FolhaMensagem({
           }
         />
         {periodos ? (
-          <Aparecer style={[styles.menuPeriodos, { backgroundColor: cores.bg.base, borderColor: cores.border.subtle }]}>
+          <Aparecer style={[styles.menuPeriodos, { backgroundColor: cores.vidro.suave, borderColor: cores.border.subtle }]}>
             <Texto estilo="Legenda/Pequena" cor={cores.text.secondary} style={styles.menuTitulo}>
               PERÍODO DAS FRASES
             </Texto>
@@ -728,7 +730,7 @@ function FolhaMensagem({
           </Aparecer>
         ) : null}
         {MENSAGENS_PRONTAS.map((m) => (
-          <Opcao key={m} ativo={!filosofica && m === atual} titulo={m} descricao="" fundo={cores.bg.base} onPress={() => onEscolher(m)} />
+          <Opcao key={m} ativo={!filosofica && m === atual} titulo={m} descricao="" fundo={cores.vidro.base} onPress={() => onEscolher(m)} />
         ))}
         <CampoTexto
           rotulo="Ou escreva a sua"
@@ -844,7 +846,7 @@ function FolhaApps({
                 style={[
                   styles.linhaAcao,
                   {
-                    backgroundColor: cores.bg.base,
+                    backgroundColor: cores.vidro.suave,
                     borderWidth: borderWidth.thin,
                     borderColor: marcado ? cores.border.focus : 'transparent',
                   },
@@ -861,7 +863,7 @@ function FolhaApps({
                   style={[
                     styles.caixa,
                     {
-                      borderColor: marcado ? cores.action.primary.default : cores.border.subtle,
+                      borderColor: marcado ? cores.tinta.primary.default : cores.border.subtle,
                       backgroundColor: marcado ? cores.action.primary.default : 'transparent',
                     },
                   ]}

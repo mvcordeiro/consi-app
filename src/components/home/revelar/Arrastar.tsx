@@ -82,7 +82,7 @@ function Trilho({ onRevelar, onArrastando }: Pick<PropsMecanica, 'onRevelar' | '
   return (
     <View
       onLayout={medir}
-      style={[styles.trilho, { backgroundColor: cores.action.primary.default }]}
+      style={[styles.trilho, { backgroundColor: cores.vidro.base }]}
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel="Arraste para revelar"
@@ -95,7 +95,7 @@ function Trilho({ onRevelar, onArrastando }: Pick<PropsMecanica, 'onRevelar' | '
       <Animated.View
         {...pan.panHandlers}
         hitSlop={12}
-        style={[styles.alca, { backgroundColor: cores.action.primary.pressed, transform: [{ translateX: x }] }]}
+        style={[styles.alca, { backgroundColor: cores.vidro.indicador, transform: [{ translateX: x }] }]}
       >
         <SetaArrastar width={20} height={20} corTraco={cores.text.primary} />
       </Animated.View>

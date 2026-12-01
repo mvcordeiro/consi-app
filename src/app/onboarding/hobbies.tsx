@@ -50,15 +50,7 @@ export default function D4Hobbies() {
       rodape={<BotaoContinuar disabled={escolhidos.length === 0} onPress={seguir} />}
     >
       <View style={styles.cabecalho}>
-        <TextoAnimado texto={TITULO} estilo="Títulos/Grande" atraso={150} />
-        <TextoAnimado texto={SUB} estilo="Texto/Pequeno" cor={cores.text.secondary} atraso={T_SUB} />
-        {/* o contador ficava ao lado do progresso; sem ele, vira uma legenda */}
-        <Aparecer atraso={T_BOLHAS}>
-          <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.centro}>
-            {`${escolhidos.length} de ${MAX_HOBBIES} · arraste e use dois dedos para aproximar`}
-          </Texto>
-        </Aparecer>
-        {/* Busca + "+" para criar um hobby que não está na lista */}
+        {/* Busca + "+" no topo, longe do canvas infinito */}
         <Aparecer atraso={T_BOLHAS}>
           <BuscaHobbies
             consulta={consulta}
@@ -70,6 +62,14 @@ export default function D4Hobbies() {
               )
             }
           />
+        </Aparecer>
+        <TextoAnimado texto={TITULO} estilo="Títulos/Grande" atraso={150} />
+        <TextoAnimado texto={SUB} estilo="Texto/Pequeno" cor={cores.text.secondary} atraso={T_SUB} />
+        {/* o contador ficava ao lado do progresso; sem ele, vira uma legenda */}
+        <Aparecer atraso={T_BOLHAS}>
+          <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.centro}>
+            {`${escolhidos.length} de ${MAX_HOBBIES} · arraste e use dois dedos para aproximar`}
+          </Texto>
         </Aparecer>
       </View>
 

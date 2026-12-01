@@ -142,7 +142,7 @@ export function RodaHobbies({
             pointerEvents="none"
             style={[
               styles.circulo,
-              { left: esquerdaCirculo, top: centroY - CIRCULO / 2, borderColor: cores.border.focus },
+              { left: esquerdaCirculo, top: centroY - CIRCULO / 2, borderColor: cores.vidro.borda },
             ]}
           />
           <View
@@ -216,7 +216,7 @@ export function RodaHobbies({
                       style={[
                         StyleSheet.absoluteFill,
                         styles.anel,
-                        { borderColor: cores.border.focus, opacity: perto(0, 1) },
+                        { borderColor: cores.vidro.borda, opacity: perto(0, 1) },
                       ]}
                     />
                     <Animated.View style={{ opacity: perto(0.25, 1) }}>

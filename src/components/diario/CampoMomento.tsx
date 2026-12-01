@@ -170,8 +170,8 @@ export function CampoMomento({
         autoFocus={autoFocus}
         placeholder={placeholder}
         placeholderTextColor={editavel ? cores.text.tertiary : cores.text.disabled}
-        selectionColor={cores.action.primary.default}
-        cursorColor={cores.action.secondary.default}
+        selectionColor={cores.tinta.primary.default}
+        cursorColor={cores.tinta.secondary.default}
         onFocus={onFocus}
         onBlur={() => {
           setMenu(false);

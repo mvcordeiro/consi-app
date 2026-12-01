@@ -88,8 +88,8 @@ export function PuxarTampa({ onRevelar, onArrastando, hobbyPrevia, movimentoRedu
         style={[
           styles.tampa,
           {
-            backgroundColor: cores.bg.raised,
-            borderColor: cores.border.focus,
+            backgroundColor: cores.vidro.base,
+            borderColor: cores.vidro.borda,
             transform: [{ translateY: Animated.add(y, convite.interpolate({ inputRange: [0, 1], outputRange: [0, -10] })) }],
           },
         ]}

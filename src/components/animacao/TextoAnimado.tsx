@@ -25,9 +25,10 @@ const curva = Easing.bezier(...easing.standard);
 
 /** Largura do espaço (em "em") de cada arquivo de fonte, medida no próprio arquivo. */
 const ESPACO_EM: Record<string, number> = {
-  'ConsiSans-Book': 0.273,
+  'ConsiSerif-Light': 0.275,
+  'ConsiFlare-Book': 0.273,
+  'ConsiSans-Light': 0.275,
   'ConsiSans-Medium': 0.27,
-  'ConsiFlare-SemiBold': 0.265,
 };
 
 /** Momento (ms) em que o último trecho do texto termina de começar a aparecer. */
@@ -72,10 +73,7 @@ export function TextoAnimado({
     <View style={style} accessible accessibilityRole="text" accessibilityLabel={texto}>
       {linhas.map((linha, l) => (
         <View key={l} style={[styles.linha, centralizado && styles.centro]}>
-          {linha
-            .split(' ')
-            .filter(Boolean)
-            .map((palavra, i, todas) => {
+          {semViuva(linha).map((palavra, i, todas) => {
               const ordem = indice++;
               const ultima = i === todas.length - 1;
               return (
@@ -133,6 +131,18 @@ function Palavra({ texto, atraso, estilo }: { texto: string; atraso: number; est
       {texto}
     </Animated.Text>
   );
+}
+
+/**
+ * Quebra "bonita" (como o text-wrap: pretty da web): as duas últimas palavras de cada linha
+ * escrita andam juntas, unidas por espaço que não quebra, para nenhuma linha terminar com
+ * uma palavra sozinha embaixo.
+ */
+function semViuva(linha: string) {
+  const palavras = linha.split(' ').filter(Boolean);
+  if (palavras.length < 3) return palavras;
+  const fim = palavras.splice(-2).join(' ');
+  return [...palavras, fim];
 }
 
 const styles = StyleSheet.create({

@@ -17,6 +17,7 @@ const RAIO_MASCARA = 42;
 type Props = {
   /** Contorno e rosto. */
   Svg: IconeSvg;
+  preenchimento?: string;
   /**
    * Textura do fundo. No Figma ela fica dentro de uma máscara circular; aqui o recorte
    * é feito por um View redondo, porque máscaras SVG com o mesmo id (os 14 balões usam
@@ -42,6 +43,7 @@ type Props = {
 /** Premo — balão de emoção com a textura, o rosto e o contorno do Figma. */
 export function BalaoEmocao({
   Svg,
+  preenchimento,
   Textura,
   circulo,
   tamanho = LADO_BALAO,
@@ -119,7 +121,7 @@ export function BalaoEmocao({
       ) : null}
       {/* Também posicionado: na web, um View absoluto seria pintado por cima de um SVG comum. */}
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Svg width={lado} height={lado} corTraco={cores.corTraco} corBalao={cores.corBalao} />
+        <Svg width={lado} height={lado} corTraco={cores.corTraco} corBalao={preenchimento ?? cores.corBalao} />
       </View>
     </Animated.View>
   );

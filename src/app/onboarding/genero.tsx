@@ -50,7 +50,7 @@ export default function B1bGenero() {
       }
     >
       <View style={styles.bloco}>
-        <TextoAnimado texto={TITULO} estilo="Títulos/Destaque" atraso={T_TITULO} />
+        <TextoAnimado texto={TITULO} estilo="Títulos/Médio" atraso={T_TITULO} />
         <Aparecer atraso={T_OPCOES} style={styles.escolha}>
           <View style={styles.opcoes} accessibilityRole="radiogroup">
             {GENEROS.map((g) => (

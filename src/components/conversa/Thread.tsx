@@ -77,7 +77,7 @@ export function Thread({ no, nivel = 0, acoes }: { no: NoConversa; nivel?: numbe
           <Pressable
             onPress={() => setAberta(true)}
             accessibilityRole="button"
-            style={[styles.recolhida, { borderColor: cores.border.subtle }]}
+            style={[styles.recolhida, { borderColor: cores.vidro.borda }]}
           >
             <Icone nome="adicionar" tamanho={14} cor={cores.text.secondary} />
             <Texto estilo="Legenda/Pequena" cor={cores.text.secondary}>
@@ -165,9 +165,14 @@ function ItemComentario({ comentario, acoes }: { comentario: Comentario; acoes: 
           onLongPress={segurar}
           delayLongPress={320}
           accessibilityHint="Segure para reagir, arraste para a esquerda para responder"
-          style={({ pressed }) => [styles.item, pressed && { backgroundColor: cores.bg.raised }]}
+          accessibilityActions={[
+            { name: 'longpress', label: 'Reagir' },
+            { name: 'responder', label: 'Responder' },
+          ]}
+          onAccessibilityAction={(e) => (e.nativeEvent.actionName === 'responder' ? acoes.onResponder(c) : segurar())}
+          style={({ pressed }) => [styles.item, pressed && { backgroundColor: cores.vidro.base }]}
         >
-          <Avatar tamanho={24} foto={c.autor.foto} iniciais={c.autor.iniciais} />
+          <Avatar tamanho={24} foto={c.autor.foto} iniciais={c.autor.iniciais} consi={c.autor.usuario === 'Consi'} />
           <View style={styles.corpo}>
             <View style={styles.cabecalho}>
               <Texto estilo="Texto/Botões e rótulos">{c.autor.usuario}</Texto>
@@ -178,7 +183,7 @@ function ItemComentario({ comentario, acoes }: { comentario: Comentario; acoes: 
             {c.texto ? <Texto estilo="Texto/Pequeno">{c.texto}</Texto> : null}
             {c.imagem ? (
               <Pressable onPress={() => acoes.onAbrirImagem(c.imagem!)} accessibilityRole="imagebutton" accessibilityLabel="Abrir imagem">
-                <ImagemLocal source={{ uri: c.imagem }} style={[styles.imagem, { backgroundColor: cores.bg.raised }]} />
+                <ImagemLocal source={{ uri: c.imagem }} style={[styles.imagem, { backgroundColor: cores.vidro.base }]} />
               </Pressable>
             ) : null}
             <View style={styles.rodape}>

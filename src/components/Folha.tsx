@@ -3,6 +3,7 @@ import { Animated, Easing, Keyboard, Modal, Platform, Pressable, StyleSheet, Vie
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { duration, easing, inset, radius, space, useTema } from '@/theme';
+import { desfoqueForte } from '@/theme/vidro';
 
 import { Texto } from './Texto';
 
@@ -71,14 +72,15 @@ export function Folha({ visivel, onFechar, titulo, descricao, children }: Props)
   return (
     <Modal transparent visible animationType="none" onRequestClose={onFechar} statusBarTranslucent>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: cores.bg.scrim, opacity: v }]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onFechar} accessibilityLabel="Fechar" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={onFechar} accessibilityRole="button" accessibilityLabel="Fechar" />
       </Animated.View>
       <View style={styles.base} pointerEvents="box-none">
         <Animated.View
           style={[
             styles.folha,
             {
-              backgroundColor: cores.bg.raised,
+              ...desfoqueForte,
+              backgroundColor: cores.vidro.painel,
               // Com o teclado aberto, a folha sobe acima dele e cabe no que sobra da tela.
               paddingBottom: (teclado > 0 ? teclado : bottom) + inset.lg,
               // A altura máxima desconta o teclado para o topo da folha não sair da tela.
@@ -123,7 +125,7 @@ export function ItemFolha({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.item, { backgroundColor: pressed ? cores.bg.base : 'transparent' }]}
+      style={({ pressed }) => [styles.item, { backgroundColor: pressed ? cores.vidro.ativo : 'transparent' }]}
     >
       {icone ? <View style={styles.icone}>{icone(cor)}</View> : null}
       <Texto estilo="Texto/Médio" cor={cor}>

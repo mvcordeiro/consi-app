@@ -34,7 +34,7 @@ function corModeracao(c: Cores, m: Moderacao) {
 export function Chip({ rotulo, cor }: { rotulo: string; cor?: string }) {
   const { cores } = useTema();
   return (
-    <View style={[styles.chip, { borderColor: cores.border.default }]} accessible accessibilityLabel={rotulo}>
+    <View style={[styles.chip, { borderColor: cores.vidro.borda, backgroundColor: cores.vidro.suave }]} accessible accessibilityLabel={rotulo}>
       {cor ? <View style={[styles.ponto, { backgroundColor: cor }]} /> : null}
       <Texto estilo="Legenda/Pequena" numberOfLines={1}>
         {rotulo}

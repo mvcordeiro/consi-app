@@ -39,16 +39,15 @@ export function Alternancia({ ligado, onMudar, rotulo }: Props) {
       style={[
         styles.trilho,
         ligado
-          ? { backgroundColor: cores.action.primary.pressed, borderColor: cores.action.primary.pressed }
-          : { backgroundColor: cores.bg.base, borderColor: cores.border.default },
+          ? { backgroundColor: cores.action.primary.default, borderColor: cores.vidro.borda }
+          : { backgroundColor: cores.vidro.suave, borderColor: cores.border.default },
       ]}
     >
       <Animated.View
         style={[
           styles.indicador,
           {
-            // text/on-pressed é claro nos dois modos (bg/disabled do Figma fica cinza-escuro no Dark).
-            backgroundColor: ligado ? cores.text['on-pressed'] : cores.border.default,
+            backgroundColor: ligado ? cores.icon.primary : cores.icon.secondary,
             transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, 18] }) }],
           },
         ]}

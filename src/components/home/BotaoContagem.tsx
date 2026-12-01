@@ -65,16 +65,18 @@ export function BotaoContagem({
       accessibilityRole="button"
       accessibilityLabel="Quero explorar essa emoção"
       accessibilityHint="Disponível por alguns segundos"
-      style={[styles.botao, { borderColor: cores.border.focus }]}
+      style={[styles.botao, { borderColor: cores.vidro.borda, backgroundColor: cores.vidro.suave }]}
     >
       <Animated.View
         style={[
           styles.preenchimento,
           {
             width: restante.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
+            borderColor: cores.tinta.primary.default,
             backgroundColor: cor.interpolate({
               inputRange: [0, 1],
-              outputRange: [cores.action.primary.default, cores.bg.raised],
+              // a contagem é o vidro com o tom do acento esvaziando sobre o vidro suave
+              outputRange: [cores.action.primary.pressed, cores.vidro.ativo],
             }),
           },
         ]}
@@ -103,5 +105,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   conteudo: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
-  preenchimento: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: radius.full },
+  // a parte que ainda resta tem contorno do acento, para a contagem aparecer em qualquer fundo
+  preenchimento: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: radius.full, borderWidth: borderWidth.medium },
 });

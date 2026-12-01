@@ -53,7 +53,7 @@ export function BuscaHobbies({
           hitSlop={6}
           style={({ pressed }) => [
             styles.mais,
-            { borderColor: cores.border.focus, backgroundColor: pressed ? cores.bg.raised : 'transparent' },
+            { borderColor: cores.vidro.borda, backgroundColor: pressed ? cores.vidro.ativo : cores.vidro.base },
           ]}
         >
           <Icone nome="adicionar" tamanho={22} cor={cores.icon.primary} />
@@ -136,7 +136,7 @@ function FolhaCriarHobby({
               accessibilityRole="button"
               accessibilityState={{ selected: ativo }}
               accessibilityLabel={i.replace(/-/g, ' ')}
-              style={[styles.icone, { backgroundColor: ativo ? cores.action.primary.default : cores.bg.base }]}
+              style={[styles.icone, { backgroundColor: ativo ? cores.action.primary.default : cores.vidro.base }]}
             >
               <Icone nome={i} tamanho={22} cor={ativo ? cores.text['on-primary'] : undefined} />
             </Pressable>

@@ -59,7 +59,7 @@ function EscolhaHorario({ lembrete, onMudar }: { lembrete: LembreteDiario; onMud
               style={({ pressed }) => [
                 styles.dia,
                 {
-                  backgroundColor: ativo ? cores.bg.selected : cores.bg.base,
+                  backgroundColor: ativo ? cores.bg.selected : cores.vidro.base,
                   borderColor: ativo ? 'transparent' : cores.border.focus,
                   opacity: pressed ? 0.8 : 1,
                 },
@@ -85,7 +85,7 @@ function Passo({ icone, rotulo, onPress }: { icone: 'adicionar' | 'subtrair'; ro
       hitSlop={8}
       accessibilityRole="button"
       accessibilityLabel={rotulo}
-      style={({ pressed }) => [styles.passo, { backgroundColor: cores.bg.base, opacity: pressed ? 0.7 : 1 }]}
+      style={({ pressed }) => [styles.passo, { backgroundColor: cores.vidro.suave, opacity: pressed ? 0.7 : 1 }]}
     >
       <Icone nome={icone} tamanho={16} />
     </Pressable>

@@ -61,7 +61,7 @@ export function BotoesVoto({
 }) {
   const { cores } = useTema();
   const [ocupado, setOcupado] = useState(false);
-  const corA = cores.action.primary.default;
+  const corA = cores.tinta.primary.default;
   const corContra = cores.feedback.error;
   const neutro = desligado ? cores.text.disabled : cores.icon.secondary;
   const corNumero = sugestao.meuVoto === 1 ? corA : sugestao.meuVoto === -1 ? corContra : desligado ? cores.text.disabled : cores.text.secondary;

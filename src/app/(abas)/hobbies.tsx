@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Botao, CabecalhoAba, Filtro, Folha, Icone, ItemFolha, Texto, useAviso, useEspacoBarra } from '@/components';
 import { Aparecer } from '@/components/animacao';
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import {
   AbasHobbies,
   ALTURA_CARD_SUGESTAO,
@@ -131,6 +132,7 @@ export default function Hobbies() {
 
   return (
     <View style={styles.flex}>
+      <FundoGranulado contexto="hobbies" />
       <ScrollView
         scrollEnabled={!arrastando}
         showsVerticalScrollIndicator={false}
@@ -309,7 +311,7 @@ function PilhaVazia({
   const { cores } = useTema();
   const nome = hobby ? hobbyInfo(hobby).nome : null;
   return (
-    <View style={[styles.vazio, { backgroundColor: cores.bg.sunken, borderColor: cores.border.focus }]}>
+    <View style={[styles.vazio, { backgroundColor: cores.vidro.suave, borderColor: cores.vidro.borda }]}>
       {hobby ? <IconeHobby hobby={hobby} caixa={32} /> : <Icone nome="blocos" tamanho={32} />}
       <View style={styles.vazioTextos}>
         <Texto estilo="Títulos/Médio" style={styles.centro}>
@@ -337,7 +339,7 @@ function PilhaVazia({
 function AbaVazia({ hobby, onCriar }: { hobby: HobbyId | null; onCriar: () => void }) {
   const { cores } = useTema();
   return (
-    <Pressable onPress={onCriar} accessibilityRole="button" style={[styles.abaVazia, { borderColor: cores.border.subtle }]}>
+    <Pressable onPress={onCriar} accessibilityRole="button" style={[styles.abaVazia, { borderColor: cores.vidro.borda, backgroundColor: cores.vidro.suave }]}>
       <Icone nome="adicionar" />
       <Texto estilo="Títulos/Pequeno" style={styles.centro}>
         {hobby ? `Nenhuma atividade de ${hobbyInfo(hobby).nome} ainda` : 'Nenhuma atividade ainda'}

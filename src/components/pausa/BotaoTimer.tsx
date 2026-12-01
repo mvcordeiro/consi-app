@@ -108,7 +108,7 @@ export function BotaoTimer({ duracaoMs, variante, onContinuar }: Props) {
       accessibilityValue={{ text: `${segundos} segundos` }}
       accessibilityState={{ busy: segurando }}
       onLayout={(e) => setLargura(e.nativeEvent.layout.width)}
-      style={[styles.botao, { borderColor: cores.border.focus }]}
+      style={[styles.botao, { borderColor: cores.vidro.borda }]}
     >
       {largura > 0 ? (
         <Animated.View
@@ -116,8 +116,8 @@ export function BotaoTimer({ duracaoMs, variante, onContinuar }: Props) {
             styles.preenchimento,
             {
               width: largura,
-              backgroundColor: cores.bg.raised,
-              borderColor: cores.border.focus,
+              backgroundColor: cores.vidro.base,
+              borderColor: cores.vidro.borda,
               transform: [
                 {
                   translateX: progresso.interpolate({ inputRange: [0, 1], outputRange: [-largura, 0], extrapolate: 'clamp' }),

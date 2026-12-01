@@ -3,6 +3,7 @@ package expo.modules.consipausa
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
@@ -52,6 +53,8 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
   private var telaW = 0
   private var telaH = 0
   private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+  /** Cores dos tokens timer/*, no modo atual do celular (relidas a cada criação da bolha). */
+  private var cores = CoresBolha.doModo(context)
 
   /**
    * Relógio próprio da bolha: atualiza na virada de cada segundo do marco, para os segundos
@@ -161,7 +164,7 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
         override fun onAnimationEnd(animation: android.animation.Animator) {
           v.scaleX = 1f
           v.scaleY = 1f
-          fundo?.setStroke(dpi(1f), Color.parseColor("#6A82EA"))
+          fundo?.setStroke(dpi(1f), cores.borda)
         }
       })
     }
@@ -200,7 +203,7 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
     val naJanela = !paraCima && ms in 1..JANELA_URGENTE_MS
     if (naJanela != urgente) {
       urgente = naJanela
-      fundo?.setColor(Color.parseColor(if (naJanela) COR_URGENTE else COR_FUNDO))
+      fundo?.setColor(if (naJanela) COR_URGENTE else cores.fundo)
       if (!naJanela) {
         v.animate().cancel()
         v.scaleX = 1f
@@ -270,10 +273,11 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
   @SuppressLint("ClickableViewAccessibility")
   private fun criar(e: String) {
     estilo = e
-    val fonte = runCatching { ResourcesCompat.getFont(context, R.font.consi_sans_book) }.getOrNull() ?: Typeface.DEFAULT
+    cores = CoresBolha.doModo(context)
+    val fonte = runCatching { ResourcesCompat.getFont(context, R.font.consi_sans_medium) }.getOrNull() ?: Typeface.DEFAULT
     val fundo = GradientDrawable().apply {
-      setColor(Color.parseColor(if (urgente) COR_URGENTE else COR_FUNDO))
-      setStroke(dpi(1f), Color.parseColor("#6A82EA"))
+      setColor(if (urgente) COR_URGENTE else cores.fundo)
+      setStroke(dpi(1f), cores.borda)
       cornerRadius = dp(999f)
       if (e == "bolha") shape = GradientDrawable.OVAL
     }
@@ -299,12 +303,12 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
       }
     }
     if (e != "bolha") {
-      val relogio = ImageView(context).apply { setImageResource(R.drawable.consi_relogio) }
+      val relogio = ImageView(context).apply { setImageResource(R.drawable.consi_relogio); setColorFilter(cores.texto) }
       v.addView(relogio, LinearLayout.LayoutParams(dpi(16f), dpi(16f)))
     }
     val t = TextView(context).apply {
       typeface = fonte
-      setTextColor(Color.WHITE)
+      setTextColor(cores.texto)
       setTextSize(TypedValue.COMPLEX_UNIT_SP, if (e == "bolha") 13f else 12f)
       includeFontPadding = false
     }
@@ -349,13 +353,13 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
     val f = FrameLayout(context).apply {
       background = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
-        setColor(Color.parseColor("#CC111D4F"))
-        setStroke(dpi(1f), Color.WHITE)
+        setColor(cores.alvo)
+        setStroke(dpi(1f), cores.texto)
       }
       addView(
         TextView(context).apply {
           text = "✕"
-          setTextColor(Color.WHITE)
+          setTextColor(cores.texto)
           setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
           gravity = Gravity.CENTER
         },
@@ -468,7 +472,29 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
   }
 }
 
-private const val COR_FUNDO = "#111D4F"
-private const val COR_URGENTE = "#C62F2F"
+private val COR_URGENTE = Color.parseColor("#C62F2F")
+
+/** Tokens timer/* do 2.0.0 (src/theme/tokens.ts), em Dark e Light, seguindo o tema do celular. */
+internal data class CoresBolha(val fundo: Int, val borda: Int, val texto: Int, val alvo: Int) {
+  companion object {
+    private val DARK = CoresBolha(
+      fundo = Color.parseColor("#111D4F"), // blue/900
+      borda = Color.parseColor("#6A82EA"), // blue/400
+      texto = Color.parseColor("#FFFFFF"), // neutral/0
+      alvo = Color.parseColor("#CC111D4F"),
+    )
+    private val LIGHT = CoresBolha(
+      fundo = Color.parseColor("#FFFFFF"), // neutral/0
+      borda = Color.parseColor("#B0B0AC"), // neutral/300
+      texto = Color.parseColor("#222222"), // neutral/900
+      alvo = Color.parseColor("#E6FFFFFF"),
+    )
+
+    fun doModo(context: Context): CoresBolha {
+      val noite = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+      return if (noite == Configuration.UI_MODE_NIGHT_YES) DARK else LIGHT
+    }
+  }
+}
 private const val JANELA_URGENTE_MS = 15_000L
 private val FORMATOS = listOf("pilula", "faixa", "bolha")

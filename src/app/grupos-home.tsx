@@ -9,7 +9,7 @@ import { definirOcultos, ID_LIVRE, MODOS, useGrupos } from '@/data/gruposHome';
 import { inset, radius, space, useTema } from '@/theme';
 
 /**
- * Grupos na Home (engrenagem de "Aplicativos e hobbies"; sem design no Figma).
+ * Grupos na Home (engrenagem de "Seus aplicativos"; sem design no Figma).
  * Liga e desliga quais grupos aparecem na Home, com o "Controle / Alternância" do DS.
  * O "Livre" (apps acompanhados sem grupo) só entra na lista quando tem algum app.
  */
@@ -34,7 +34,7 @@ export default function GruposHome() {
         <Aparecer style={styles.textos}>
           <Texto estilo="Títulos/Grande">Grupos na Home</Texto>
           <Texto estilo="Texto/Médio" cor={cores.text.secondary}>
-            Escolha quais grupos aparecem em Aplicativos e hobbies. As regras continuam valendo para os grupos
+            Escolha quais grupos aparecem em Seus aplicativos. As regras continuam valendo para os grupos
             escondidos. O grupo Livre aparece quando houver apps fora dos seus grupos.
           </Texto>
         </Aparecer>

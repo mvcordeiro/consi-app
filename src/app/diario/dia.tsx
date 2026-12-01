@@ -169,14 +169,14 @@ export default function DiaAberto() {
 
         {reflexao ? <OrigemReflexao titulo={reflexao} style={styles.origem} /> : null}
         {busca !== null ? (
-          <View style={[styles.busca, { backgroundColor: cores.bg.base, borderColor: cores.border.focus }]}>
+          <View style={[styles.busca, { backgroundColor: cores.vidro.base, borderColor: cores.vidro.borda }]}>
             <TextInput
               autoFocus
               value={busca}
               onChangeText={setBusca}
               placeholder="Buscar neste dia"
               placeholderTextColor={cores.text.tertiary}
-              selectionColor={cores.action.primary.default}
+              selectionColor={cores.tinta.primary.default}
               style={[tipografia['Texto/Pequeno'], styles.entradaBusca, { color: cores.text.primary }]}
             />
           </View>
@@ -270,7 +270,10 @@ function LinhaMomento({
         </Texto>
       </Animated.View>
       <Animated.View {...handlers} style={{ transform: [{ translateX: x }] }}>
-        <Pressable onPress={onAbrir} accessibilityRole="button" accessibilityHint="Toque para abrir, arraste para a esquerda para apagar" style={[styles.momento, { backgroundColor: cores.bg.raised }]}>
+        <Pressable onPress={onAbrir} accessibilityRole="button" accessibilityHint="Toque para abrir, arraste para a esquerda para apagar"
+          accessibilityActions={[{ name: 'apagar', label: 'Apagar momento' }]}
+          onAccessibilityAction={(e) => e.nativeEvent.actionName === 'apagar' && onApagar()}
+          style={[styles.momento, { backgroundColor: cores.bg.raised }]}>
           <Premo id={momento.id} tamanho={40} />
           <View style={styles.textos}>
             <View style={styles.topoMomento}>
@@ -301,7 +304,7 @@ function LinhaMomento({
             {momento.marcadores?.length ? (
               <View style={styles.marcadores}>
                 {momento.marcadores.map((m) => (
-                  <Etiqueta key={m} rotulo={m} fundo={cores.bg.base} />
+                  <Etiqueta key={m} rotulo={m} fundo={cores.vidro.base} />
                 ))}
               </View>
             ) : null}

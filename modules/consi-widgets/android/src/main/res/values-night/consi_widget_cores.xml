@@ -1,13 +1,15 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Modo Dark do Consi (src/theme/tokens.ts). -->
+<!-- Modo Dark do Consi 2.0.0 (src/theme/tokens.ts, vidro.ts e fundos.ts › home). -->
 <resources>
-  <color name="consi_widget_fundo">#111D4F</color>
-  <color name="consi_widget_elevado">#1A2B77</color>
-  <color name="consi_widget_selecionado">#2339A0</color>
-  <color name="consi_widget_borda">#6A82EA</color>
+  <color name="consi_widget_grad_inicio">#4B5169</color>
+  <color name="consi_widget_grad_meio">#455B5D</color>
+  <color name="consi_widget_grad_fim">#182331</color>
+  <color name="consi_widget_mancha">#8A50686A</color>
+  <color name="consi_widget_elevado">#55101010</color>
+  <color name="consi_widget_selecionado">#994362E5</color>
+  <color name="consi_widget_borda">#6BFFFFFF</color>
   <color name="consi_widget_texto">#FFFFFF</color>
-  <color name="consi_widget_texto_2">#D1D1CE</color>
-  <color name="consi_widget_botao">#4362E5</color>
+  <color name="consi_widget_texto_2">#E8E8E6</color>
+  <color name="consi_widget_botao">#664362E5</color>
   <color name="consi_widget_botao_texto">#FFFFFF</color>
   <color name="consi_balao">#4362E5</color>
   <color name="consi_traco">#FFFFFF</color>

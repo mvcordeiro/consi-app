@@ -2,6 +2,7 @@ import { Image, StyleSheet, View, type ImageSourcePropType } from 'react-native'
 
 import { borderWidth, radius, useTema, type EstiloDeTexto } from '@/theme';
 
+import Simbolo from '../../assets/marca/assinatura-simbolo.svg';
 import { Texto } from './Texto';
 
 /**
@@ -15,6 +16,8 @@ type Props = {
   iniciais?: string;
   /** A foto do componente tem borda border/default; a instância de 24 px nos cards não tem. */
   borda?: boolean;
+  /** Autor oficial (o próprio Consi): mostra o símbolo da marca no lugar das iniciais. */
+  consi?: boolean;
 };
 
 const estiloIniciais: Record<NonNullable<Props['tamanho']>, EstiloDeTexto> = {
@@ -23,9 +26,17 @@ const estiloIniciais: Record<NonNullable<Props['tamanho']>, EstiloDeTexto> = {
   64: 'Títulos/Grande',
 };
 
-export function Avatar({ tamanho = 40, foto, iniciais = '', borda = tamanho !== 24 }: Props) {
+export function Avatar({ tamanho = 40, foto, iniciais = '', borda = tamanho !== 24, consi = false }: Props) {
   const { cores } = useTema();
   const base = { width: tamanho, height: tamanho, borderRadius: radius.full };
+
+  if (consi) {
+    return (
+      <View style={[styles.base, styles.centro, base]} accessibilityLabel="Consi">
+        <Simbolo width={tamanho * 0.9} height={tamanho * 0.9} corTraco={cores.text.primary} />
+      </View>
+    );
+  }
 
   if (foto) {
     return (
@@ -58,7 +69,7 @@ export function Avatar({ tamanho = 40, foto, iniciais = '', borda = tamanho !== 
         styles.base,
         styles.centro,
         base,
-        { backgroundColor: cores.bg.sunken, borderWidth: borderWidth.thin, borderColor: cores.border.subtle },
+        { backgroundColor: cores.vidro.suave, borderWidth: borderWidth.thin, borderColor: cores.vidro.borda },
       ]}
     >
       <Texto estilo={estiloIniciais[tamanho]} style={styles.centroTexto}>

@@ -1,7 +1,7 @@
 import { useState, type Ref } from 'react';
 import { StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 
-import { borderWidth, radius, space, tipografia, useTema } from '@/theme';
+import { borderWidth, gap, inset, radius, tipografia, useTema } from '@/theme';
 
 import { Texto } from './Texto';
 
@@ -33,9 +33,9 @@ export function CampoTexto({ ref, rotulo, acessibilidade, titulo, erro, alturaMi
       ? { borderWidth: borderWidth.thin, borderColor: cores.feedback.error }
       : foco
         ? { borderWidth: borderWidth.thick, borderColor: cores.border.focus }
-        : { borderWidth: borderWidth.thin, borderColor: cores.border.subtle };
+        : { borderWidth: borderWidth.thin, borderColor: cores.vidro.borda };
   // O padding compensa a borda mais grossa do foco, para o texto não pular.
-  const recuo = space[12] - (borda.borderWidth - borderWidth.thin);
+  const recuo = inset.sm - (borda.borderWidth - borderWidth.thin);
 
   return (
     <View style={styles.coluna}>
@@ -51,7 +51,7 @@ export function CampoTexto({ ref, rotulo, acessibilidade, titulo, erro, alturaMi
           borda,
           {
             paddingHorizontal: recuo,
-            backgroundColor: desabilitado ? cores.bg.disabled : cores.bg['brand-raised'],
+            backgroundColor: desabilitado ? cores.vidro.suave : cores.vidro.base,
             minHeight: alturaMinima ?? 40,
           },
         ]}
@@ -88,8 +88,8 @@ export function CampoTexto({ ref, rotulo, acessibilidade, titulo, erro, alturaMi
 }
 
 const styles = StyleSheet.create({
-  coluna: { gap: space[8] },
-  area: { justifyContent: 'center', paddingVertical: space[8], borderRadius: radius.md },
+  coluna: { gap: gap.tight },
+  area: { justifyContent: 'center', paddingVertical: inset.xs, borderRadius: radius.control },
   entrada: { padding: 0, outlineStyle: 'none' } as object,
   multilinha: { textAlignVertical: 'top', flex: 1 },
 });

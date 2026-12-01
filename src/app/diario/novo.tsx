@@ -42,7 +42,7 @@ import {
   type Destaque,
   type Momento,
 } from '@/data/momentos';
-import { borderWidth, duration, easing, radius, space, useTema } from '@/theme';
+import { borderWidth, duration, easing, lineHeight, radius, space, useTema } from '@/theme';
 
 const curva = Easing.bezier(...easing.standard);
 const CHAVE_RASCUNHO = 'consi:diario:rascunho';
@@ -65,7 +65,7 @@ export default function NovoMomento() {
   const { cores } = useTema();
   const { width, height } = useWindowDimensions();
   // Figma: o carrossel começa a ~16% da altura (233 px numa tela de 917)
-  const respiro = Math.max(24, Math.round(height * 0.16));
+  const respiro = Math.max(24, Math.round(height * 0.16) - Math.max(0, 900 - height) / 3);
   const params = useLocalSearchParams<{ em?: string; emocao?: string; data?: string; pergunta?: string; acao?: string }>();
   const [aviso, mostrarAviso] = useAviso({ comBarra: false });
   const gravador = useGravador();
@@ -270,7 +270,8 @@ export default function NovoMomento() {
   const horario = n === 0 ? hora(quando) : `${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)} · ${hora(quando)}`;
   const placeholder =
     params.pergunta ?? (emocao ? (PERGUNTA_DA_EMOCAO[emocao] ?? 'Como foi esse momento?') : 'Escreva o que quiser. A emoção pode vir depois.');
-  const alturaTopo = respiro + ALTURA_CARROSSEL + 100;
+  // título (Títulos/Destaque) + dica, medidos pelos tokens, com respiro antes do campo
+  const alturaTopo = respiro + ALTURA_CARROSSEL + space[20] + lineHeight['title-xl'] + space[16] + lineHeight['body-sm'] + space[24];
 
   const resumo = resumoAnexos(anexos);
 
@@ -320,12 +321,13 @@ export default function NovoMomento() {
         <View style={[styles.areaCampo, escrevendo && styles.areaCampoEscrevendo]}>
           <Pressable
             onPress={() => campo.current?.focus()}
+            accessible={false}
             style={[
               styles.campo,
               (escrevendo || temConteudo || gravador.gravando) && styles.flex,
               {
-                backgroundColor: cores.bg.base,
-                borderColor: escrevendo ? cores.border.focus : 'transparent',
+                backgroundColor: cores.vidro.base,
+                borderColor: escrevendo ? cores.vidro.indicador : cores.vidro.borda,
               },
             ]}
           >
@@ -423,7 +425,7 @@ export default function NovoMomento() {
               <Pressable
                 onPress={() => setFolhaMarcadores(true)}
                 accessibilityRole="button"
-                style={[styles.chip, { backgroundColor: cores.bg.base }]}
+                style={[styles.chip, { backgroundColor: cores.vidro.base, borderColor: cores.vidro.borda, borderWidth: StyleSheet.hairlineWidth }]}
               >
                 <Texto estilo="Texto/Botões e rótulos">+ marcador</Texto>
               </Pressable>
@@ -452,7 +454,7 @@ export default function NovoMomento() {
                 accessibilityState={{ checked: ativo }}
                 style={[
                   styles.chip,
-                  { backgroundColor: ativo ? cores.bg.selected : cores.bg.base, borderColor: ativo ? cores.border.focus : 'transparent' },
+                  { backgroundColor: ativo ? cores.bg.selected : cores.vidro.base, borderColor: ativo ? cores.vidro.borda : 'transparent' },
                 ]}
               >
                 <Texto estilo="Texto/Botões e rótulos">{m}</Texto>
@@ -552,7 +554,7 @@ const styles = StyleSheet.create({
   titulo: { flex: 1, textAlign: 'center' },
   textos: { alignItems: 'center', gap: space[16], paddingHorizontal: space[24], marginTop: space[20] },
   centro: { textAlign: 'center' },
-  areaCampo: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: space[24], paddingTop: space[24] },
+  areaCampo: { flex: 1, justifyContent: 'flex-start', paddingHorizontal: space[24], paddingTop: space[24] },
   areaCampoEscrevendo: { justifyContent: 'flex-start', paddingTop: 40, paddingBottom: space[24] },
   campo: {
     flexShrink: 1,

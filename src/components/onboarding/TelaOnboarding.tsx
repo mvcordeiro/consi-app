@@ -1,12 +1,13 @@
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, usePathname } from 'expo-router';
 import { useCallback, useRef, type ReactNode } from 'react';
-import { Animated, Easing, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Easing, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { spaceFixo as space, useTema } from '@/theme';
+import { space as espaco, spaceFixo as space, useTema } from '@/theme';
 
 import { Aparecer } from '../animacao';
-import { textura } from './assets';
+import { FundoGranulado } from '../fundo/FundoGranulado';
+
 
 /** Distância mínima do topo até o título (sem ícone nem progresso, combinado). */
 const TOPO_MINIMO = 96;
@@ -54,7 +55,7 @@ export function useTransicao(): Transicao {
 
 /**
  * Esqueleto das telas do onboarding:
- *  - fundo bg/brand (azul no Dark, laranja no Light) com a textura por cima
+ *  - fundo granulado da etapa, com bg/brand até a área ser medida
  *  - conteúdo centralizado, margem lateral de 32 (space/32)
  *  - rodapé (botão Continuar) fixo embaixo
  */
@@ -62,7 +63,7 @@ type Props = {
   children: ReactNode;
   /** Rodapé fixo, normalmente o BotaoContinuar. */
   rodape?: ReactNode;
-  /** Mostra a textura de fundo. Padrão: true (a tela de Permissões não tem). */
+  /** Mostra o grão do fundo. Padrão: true (a tela de Permissões não tem). */
   comTextura?: boolean;
   /** Conteúdo rolável (Permissões). Padrão: false */
   rolavel?: boolean;
@@ -84,6 +85,9 @@ export function TelaOnboarding({
   transicao,
 }: Props) {
   const { cores } = useTema();
+  const rota = usePathname();
+  // a entrada (/onboarding) e o splash usam a mesma receita, como nos frames
+  const contexto = rota === '/onboarding' || rota === '/onboarding/splash' ? 'splash' : 'onboarding';
   const insets = useSafeAreaInsets();
   const topo = Math.max(insets.top + space[48], TOPO_MINIMO);
 
@@ -122,35 +126,26 @@ export function TelaOnboarding({
     </Animated.View>
   );
 
+  const frente = evitarTeclado ? (
+    <KeyboardAvoidingView style={styles.flex} behavior="padding">
+      {corpo}
+    </KeyboardAvoidingView>
+  ) : (
+    corpo
+  );
+
+
   return (
     <View style={[styles.flex, { backgroundColor: cores.bg.brand }]}>
-      {comTextura ? (
-        <Image source={textura} resizeMode="cover" style={styles.textura} pointerEvents="none" />
-      ) : null}
-      {evitarTeclado ? (
-        <KeyboardAvoidingView style={styles.flex} behavior="padding">
-          {corpo}
-        </KeyboardAvoidingView>
-      ) : (
-        corpo
-      )}
+      <FundoGranulado contexto={contexto} grao={comTextura} />
+      {frente}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  textura: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    width: '100%',
-    height: '100%',
-    opacity: 0.2,
-    mixBlendMode: 'soft-light',
-  },
-  conteudo: { paddingHorizontal: space[32], paddingBottom: space[24] },
-  rodape: { paddingHorizontal: space[32], paddingTop: space[16] },
+  // margem lateral space/32 do modo Respiro (36), como nos frames 2.0.0
+  conteudo: { paddingHorizontal: espaco[32], paddingBottom: space[24] },
+  rodape: { paddingHorizontal: espaco[32], paddingTop: space[16] },
 });

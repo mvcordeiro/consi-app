@@ -78,7 +78,7 @@ export function Respiracao({ ciclos = 1, inspirarMs = 5000, soltarMs = 5500, atr
           styles.ponto,
           {
             // combinado: cor primária do modo (azul no Dark, laranja no Light)
-            backgroundColor: cores.action.primary.default,
+            backgroundColor: cores.tinta.primary.default,
             transform: [{ scale: tamanho.interpolate({ inputRange: [0, 1], outputRange: [1, MAIOR / MENOR] }) }],
           },
         ]}

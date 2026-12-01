@@ -1,6 +1,8 @@
+import { vidroPorModo } from './vidro';
+
 /**
  * Tokens do Design System do Consi — espelho das coleções de variáveis do Figma
- * (arquivo "Consi - Design System", página "Variáveis e Ícones").
+ * (arquivo "Consi - Design System", página "00 Variáveis").
  *
  *   00 Primitives      → `primitivas`       (valores brutos; não use direto nas telas)
  *   01 Color           → `coresPorModo`     (modos Dark e Light; cada variável é um alias de primitivo)
@@ -9,7 +11,7 @@
  *   04 Typography      → ver tipografia.ts
  *   05 Motion          → `duration`, `easing`
  *
- * Regra do produto: laranja no modo Light, azul no Dark.
+ * Regra do produto: laranja como acento no modo Light e azul no Dark.
  * Os nomes seguem os caminhos do Figma: `action/primary/default` → `cores.action.primary.default`.
  * Nas telas, pegue as cores com `useTema()` (ver tema.tsx), nunca direto daqui.
  */
@@ -69,7 +71,12 @@ export const primitivas = {
   },
   red: { 100: '#FDE8E9', 300: '#F2A0A3', 500: '#E5484D', 700: '#A82A2F', 900: '#4A1518' },
   green: { 100: '#E3F4EA', 300: '#8FD4AE', 500: '#3FA66B', 700: '#2A7449', 900: '#12341F' },
-  overlay: { 'black-60': '#00000099', 'black-40': '#16161666' },
+  overlay: {
+    'black-60': '#00000099',
+    'black-40': '#16161666',
+    'black-42': '#0000006B',
+    'white-16': '#FFFFFF29',
+  },
 } as const;
 
 const { neutral, orange, blue, sage, red, green, overlay } = primitivas;
@@ -77,32 +84,49 @@ const { neutral, orange, blue, sage, red, green, overlay } = primitivas;
 // ─── 01 Color (modos Dark e Light) ──────────────────────────────────────────
 export type Modo = 'dark' | 'light';
 
+const vidroDark = vidroPorModo.dark;
+const vidroLight = vidroPorModo.light;
+
+/*
+ * Redesign 2.0.0: superfícies (raised, selected, disabled) e ações (action/*) são vidro,
+ * por cima dos fundos granulados. A tinta sólida dos acentos fica em `tinta`, para
+ * emoções, ilustrações e traços (ícones, cursores, bordas de seleção).
+ */
 const dark = {
+  vidro: vidroDark,
+  /** Acentos sólidos: Premos, ilustrações e traços. Nunca como fundo de componente. */
+  tinta: {
+    primary: { default: blue[500], hover: blue[600], pressed: blue[700] },
+    secondary: { default: orange[500], hover: orange[400], pressed: orange[600] },
+  },
   bg: {
-    base: blue[900],
-    raised: blue[800],
-    sunken: blue[950],
-    brand: blue[900],
-    'brand-raised': blue[800],
+    base: neutral[950],
+    raised: vidroDark.base,
+    sunken: neutral[950],
+    brand: neutral[950],
+    'brand-raised': vidroDark.base,
     /** Fundo de item selecionado (Filtro ativo, etiquetas de emoção, reação escolhida). */
-    selected: blue[700],
+    selected: vidroDark['primario-ativo'],
     inverse: neutral[0],
     scrim: overlay['black-60'],
-    disabled: neutral[700],
-    'success-subtle': green[900],
-    'warning-subtle': orange[900],
-    'error-subtle': red[900],
-    'info-subtle': blue[900],
+    /** Véu acima do grão e abaixo do conteúdo sobre gradientes. */
+    'gradient-scrim': overlay['black-42'],
+    disabled: vidroDark.suave,
+    // 2.0.0: tons suaves são vidro tingido (o fundo granulado aparece por trás)
+    'success-subtle': `${green[500]}4D`,
+    'warning-subtle': `${orange[500]}4D`,
+    'error-subtle': `${red[500]}4D`,
+    'info-subtle': `${blue[500]}4D`,
   },
   text: {
     primary: neutral[0],
-    secondary: neutral[200],
-    tertiary: neutral[300],
+    secondary: neutral[100],
+    tertiary: neutral[200],
     disabled: neutral[500],
-    accent: blue[300],
-    link: blue[300],
+    accent: blue[200],
+    link: blue[200],
     'on-primary': neutral[0],
-    'on-secondary': neutral[950],
+    'on-secondary': neutral[0],
     'on-accent': neutral[0],
     'on-neutral': neutral[950],
     'on-inverse': neutral[950],
@@ -114,15 +138,15 @@ const dark = {
     secondary: neutral[300],
   },
   action: {
-    primary: { default: blue[500], hover: blue[600], pressed: blue[700] },
-    secondary: { default: orange[500], hover: orange[600], pressed: orange[700] },
+    primary: { default: vidroDark.primario, hover: vidroDark['primario-ativo'], pressed: vidroDark['primario-ativo'] },
+    secondary: { default: vidroDark.secundario, hover: vidroDark['secundario-ativo'], pressed: vidroDark['secundario-ativo'] },
     neutral: { default: neutral[100], hover: neutral[200], pressed: neutral[300] },
-    disabled: neutral[700],
+    disabled: vidroDark.suave,
   },
   border: {
     subtle: neutral[600],
-    default: neutral[500],
-    focus: blue[400],
+    default: neutral[300],
+    focus: blue[200],
     disabled: neutral[600],
   },
   feedback: {
@@ -147,67 +171,76 @@ type Amplo<T> = { [K in keyof T]: T[K] extends string ? string : Amplo<T[K]> };
 export type Cores = Amplo<typeof dark>;
 
 const light: Cores = {
+  vidro: vidroLight,
+  tinta: {
+    primary: { default: orange[500], hover: orange[400], pressed: orange[600] },
+    secondary: { default: blue[500], hover: blue[600], pressed: blue[700] },
+  },
   bg: {
-    base: orange[50],
-    raised: orange[100],
-    sunken: orange[200],
-    brand: orange[50],
-    'brand-raised': orange[100],
-    // laranja suave para o text/primary ter contraste (action/primary/pressed não passa 4,5:1)
-    selected: orange[200],
+    base: neutral[50],
+    raised: vidroLight.base,
+    sunken: neutral[100],
+    brand: neutral[50],
+    'brand-raised': vidroLight.base,
+    selected: vidroLight['primario-ativo'],
     inverse: neutral[900],
     scrim: overlay['black-40'],
-    disabled: neutral[100],
-    // Valores Light lidos nas variáveis do Figma (Home, nó 574:3865).
-    'success-subtle': green[300],
-    'warning-subtle': orange[200],
-    'error-subtle': red[300],
-    'info-subtle': blue[200],
+    /** Véu acima do grão e abaixo do conteúdo sobre gradientes. */
+    'gradient-scrim': overlay['white-16'],
+    disabled: vidroLight.suave,
+    'success-subtle': `${green[300]}80`,
+    'warning-subtle': `${orange[300]}80`,
+    'error-subtle': `${red[300]}80`,
+    'info-subtle': `${blue[200]}80`,
   },
   text: {
     primary: neutral[900],
-    secondary: neutral[600],
-    tertiary: neutral[500],
+    secondary: neutral[800],
+    tertiary: neutral[700],
     disabled: neutral[400],
-    accent: orange[800],
-    link: orange[800],
+    // 2.0.0: no Light, texto nunca em laranja escuro; link e destaque usam a tinta neutra
+    accent: neutral[800],
+    link: neutral[800],
     'on-primary': neutral[950],
-    'on-secondary': neutral[0],
+    'on-secondary': neutral[950],
     'on-accent': neutral[950],
     'on-neutral': neutral[0],
     'on-inverse': neutral[0],
-    'on-pressed': neutral[0],
+    'on-pressed': neutral[950],
   },
   icon: {
     primary: neutral[900],
     secondary: neutral[600],
   },
   action: {
-    primary: { default: orange[500], hover: orange[600], pressed: orange[700] },
-    secondary: { default: blue[500], hover: blue[600], pressed: blue[700] },
+    primary: { default: vidroLight.primario, hover: vidroLight['primario-ativo'], pressed: vidroLight['primario-ativo'] },
+    secondary: { default: vidroLight.secundario, hover: vidroLight['secundario-ativo'], pressed: vidroLight['secundario-ativo'] },
     neutral: { default: neutral[900], hover: neutral[800], pressed: neutral[700] },
-    disabled: neutral[200],
+    disabled: vidroLight.suave,
   },
   border: {
-    subtle: neutral[200],
-    default: neutral[300],
-    focus: orange[700],
+    // translúcida: aparece sobre qualquer ponto do gradiente, claro ou escuro
+    subtle: `${neutral[900]}40`,
+    default: neutral[500],
+    // 2.0.0: contorno de foco e de seleção em tinta neutra, nunca laranja escuro
+    focus: neutral[600],
     disabled: neutral[200],
   },
   feedback: {
-    error: red[500],
-    success: green[500],
-    warning: orange[700],
+    error: red[700],
+    success: green[700],
+    warning: orange[800],
     info: blue[600],
   },
   decor: {
     sage: sage[700],
     accent: orange[500],
   },
+  /** Timer flutuante no modo Light (o Bolha.kt nativo precisa acompanhar, ver #57). */
   timer: {
-    bg: blue[900],
-    border: blue[400],
-    text: neutral[0],
+    bg: neutral[0],
+    border: neutral[300],
+    text: neutral[900],
   },
 };
 

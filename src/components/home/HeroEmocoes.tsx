@@ -26,6 +26,7 @@ import {
   type Emocao,
   type RegistroEmocao,
 } from '@/data/emocoes';
+import { useMovimentoReduzido } from '@/data/preferencias';
 import { saudacaoDaVez, textoDaSaudacao, type Saudacao } from '@/data/saudacoes';
 import { duration, easing, radius, spaceFixo as space, useTema } from '@/theme';
 
@@ -55,6 +56,8 @@ const ETIQUETAS_EXPANDIDAS = 5;
 const OPACIDADE_EMOCAO = 0.5;
 /** Quanto o texto da saudação pode subir quando as etiquetas expandem (do respiro de 88 px acima dele). */
 const RESPIRO_TEXTO = 72;
+/** Altura de uma linha de etiquetas (Texto/Botões 20 + padding 4 + 4 + borda). */
+const LINHA_ETIQUETAS = 30;
 /** Respiro entre o pé do boneco e a borda de baixo (acima da área segura) no modo imersivo. */
 const RESPIRO_PE = space[8];
 
@@ -203,9 +206,10 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
   };
   const medirEtiquetas = (ev: LayoutChangeEvent) => {
     const h = ev.nativeEvent.layout.height;
-    setEtiquetas((e) => ({ base: verTodas ? e.base : h, atual: h }));
+    setEtiquetas({ base: LINHA_ETIQUETAS, atual: h });
   };
-  const extraEtiquetas = Math.max(0, etiquetas.atual - etiquetas.base);
+  // O layout reserva só uma linha de etiquetas: cada linha a mais sobe o texto, e o boneco fica parado.
+  const extraEtiquetas = Math.max(0, etiquetas.atual - LINHA_ETIQUETAS);
   // O texto sobe o quanto as etiquetas cresceram (até onde há respiro acima dele).
   useEffect(() => {
     Animated.timing(subida, {
@@ -234,15 +238,13 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
   const visiveis = comEmocao.slice(0, verTodas ? ETIQUETAS_EXPANDIDAS : ETIQUETAS_VISIVEIS);
   // quantas o "•••" revela (no máximo até completar 5)
   const escondidas = Math.min(comEmocao.length, ETIQUETAS_EXPANDIDAS) - ETIQUETAS_VISIVEIS;
-  const fundoEtiqueta = cores.bg.selected;
-  // A emoção mais recente fica em destaque, preenchida em action/primary com texto on-primary
-  // (branco sobre azul no Dark, 5:1; quase preto sobre laranja no Light).
-  const fundoUltima = cores.action.primary.default;
+  const fundoEtiqueta = cores.vidro.base;
+  const fundoUltima = cores.vidro.ativo;
 
   return (
     // no modo imersivo a hero cresce até 100vh (o bloco extra no fim), sem tirar espaço de cima do boneco
     <View style={[styles.hero, { minHeight: escolhendo ? Math.max(altura, alturaImersiva) : altura }]}>
-      {/* Modo imersivo: fundo liso onde ficava a barra + vinheta bg/sunken nas bordas da tela */}
+      {/* Modo imersivo: vinheta suave nas bordas da tela */}
       <Animated.View
         pointerEvents={escolhendo ? 'auto' : 'none'}
         style={[
@@ -256,12 +258,11 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
           accessibilityRole="button"
           accessibilityLabel="Fechar a escolha de emoção"
         >
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: cores.bg.base }]} />
           <Svg width={width} height={height}>
             <Defs>
               <RadialGradient id="vinheta-hero" cx="50%" cy="50%" rx="75%" ry="60%">
                 <Stop offset="0.45" stopColor={cores.bg.sunken} stopOpacity={0} />
-                <Stop offset="1" stopColor={cores.bg.sunken} stopOpacity={1} />
+                <Stop offset="1" stopColor={cores.bg.sunken} stopOpacity={0.28} />
               </RadialGradient>
             </Defs>
             <Rect width={width} height={height} fill="url(#vinheta-hero)" />
@@ -274,7 +275,7 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
         pointerEvents={escolhendo ? 'none' : 'auto'}
         style={[styles.saudacao, { opacity: saudacao, transform: [{ translateY: subida }] }]}
       >
-        <View style={{ opacity: frase ? 1 : 0 }}>
+        <View style={{ opacity: frase ? 1 : 0, alignSelf: 'stretch' }}>
           <TextoAnimado key={frase?.modelo ?? ''} texto={titulo} estilo="Títulos/Grande" atraso={200} />
         </View>
         <TextoAnimado
@@ -284,6 +285,7 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
           atraso={fimTitulo}
         />
         {comEmocao.length ? (
+          <View style={styles.reservaEtiquetas}>
           <View style={styles.etiquetas} onLayout={medirEtiquetas}>
             {visiveis.map(({ r, e }, i) => (
               // aparecem uma a uma depois do subtítulo; as de "•••" entram logo ao abrir
@@ -296,7 +298,6 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
               <Etiqueta
                 rotulo={`${e.nome} · ${quandoFoi(r.em, agora)}`}
                 fundo={i === 0 ? fundoUltima : fundoEtiqueta}
-                corTexto={i === 0 ? cores.text['on-primary'] : undefined}
                 iconeNode={
                   <BalaoEmocao Svg={e.Svg} Textura={e.Textura} circulo={e.circulo} tamanho={15} flutuar={false} />
                 }
@@ -312,29 +313,30 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
                 accessibilityLabel={verTodas ? 'Mostrar menos emoções' : `Mostrar mais ${escondidas} emoções`}
                 accessibilityState={{ expanded: verTodas }}
               >
-                {/* Fechado: fundo da etiqueta. Aberto: preenchido em action/primary (estado ativo). */}
+                {/* O vidro do controle fica mais evidente quando expandido. */}
                 <Animated.View
                   style={[
                     styles.mais,
                     {
                       backgroundColor: maisAberto.interpolate({
                         inputRange: [0, 1],
-                        outputRange: [fundoEtiqueta, cores.action.primary.default],
+                        outputRange: [fundoEtiqueta, fundoUltima],
                       }),
                       borderColor: maisAberto.interpolate({
                         inputRange: [0, 1],
-                        outputRange: [fundoEtiqueta, cores.border.focus],
+                        outputRange: [cores.vidro.borda, cores.border.default],
                       }),
                     },
                   ]}
                 >
-                  <Texto estilo="Texto/Botões e rótulos" cor={verTodas ? cores.text['on-primary'] : cores.text.primary}>
+                  <Texto estilo="Texto/Botões e rótulos">
                     •••
                   </Texto>
                 </Animated.View>
               </Pressable>
               </Entrada>
             ) : null}
+          </View>
           </View>
         ) : null}
       </Animated.View>
@@ -344,7 +346,7 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
       {/* Balão "?" e bolinha de pensamento */}
       <View style={[styles.pergunta, escolhendo && styles.invisivel]} pointerEvents={escolhendo ? 'none' : 'auto'}>
         <Pressable onPress={abrir} hitSlop={12} accessibilityRole="button" accessibilityLabel="Escolher uma emoção">
-          <BalaoEmocao Svg={BalaoVazio} />
+          <BalaoEmocao Svg={BalaoVazio} preenchimento={cores.vidro.ativo} />
         </Pressable>
         <BolhaFlutuante />
       </View>
@@ -381,7 +383,6 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
             <Texto estilo="Títulos/Pequeno">Leve a emoção até aqui</Texto>
             <Texto estilo="Títulos/Pequeno">↓</Texto>
           </Animated.View>
-          <EscolhaEmocoes
         ) : null}
       </Animated.View>
       {/* Completa os 100vh no modo imersivo (a seção de baixo fica fora da tela); o boneco não muda de lugar no layout */}
@@ -390,6 +391,7 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
       {/* Emoções */}
       {escolhendo ? (
         <>
+          <EscolhaEmocoes
             lugares={lugares}
             cabeca={cabeca}
             aparecer={nuvem}
@@ -424,8 +426,10 @@ function Entrada({ animar, atraso, children }: { animar: boolean; atraso: number
 function BolhaFlutuante() {
   const { cores } = useTema();
   const [v] = useState(() => new Animated.Value(0));
+  const parado = useMovimentoReduzido();
 
   useEffect(() => {
+    if (parado) return;
     const meia = (para: number) =>
       Animated.timing(v, { toValue: para, duration: 1000, easing: Easing.inOut(Easing.ease), useNativeDriver: nativo });
     const loop = Animated.loop(Animated.sequence([meia(1), meia(0)]));
@@ -434,7 +438,7 @@ function BolhaFlutuante() {
       clearTimeout(t);
       loop.stop();
     };
-  }, [v]);
+  }, [v, parado]);
 
   return (
     <Animated.View
@@ -457,11 +461,14 @@ const styles = StyleSheet.create({
   saudacao: {
     alignSelf: 'stretch',
     paddingTop: space[64] + space[24],
-    paddingHorizontal: 22,
+    // mesma margem do cabeçalho: o título vai da borda da marca até a da foto de perfil
+    paddingHorizontal: space[24],
     alignItems: 'center',
     gap: space[12],
   },
-  etiquetas: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space[8] },
+  // reserva uma linha no layout; as outras transbordam e o bloco de texto sobe (subida)
+  reservaEtiquetas: { alignSelf: 'stretch', height: LINHA_ETIQUETAS },
+  etiquetas: { position: 'absolute', left: 0, right: 0, top: 0, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space[8] },
   mais: {
     paddingHorizontal: space[12],
     paddingVertical: space[4],

@@ -145,7 +145,7 @@ export default function ConversaTela() {
         </ScrollView>
 
         {permitido ? (
-          <View style={[styles.rodape, { borderTopColor: cores.border.subtle, backgroundColor: cores.bg.base }]}>
+          <View style={[styles.rodape, { borderTopColor: cores.vidro.borda, backgroundColor: cores.vidro.painel }]}>
             {respondendo ? (
               <View style={[styles.faixa, { backgroundColor: cores.bg.raised }]}>
                 <Icone nome="responder" tamanho={16} cor={cores.text.secondary} />
@@ -232,7 +232,7 @@ export default function ConversaTela() {
       </Folha>
 
       <Modal visible={!!vendo} transparent animationType="fade" onRequestClose={() => setVendo(null)}>
-        <Pressable style={[styles.visor, { backgroundColor: primitivas.overlay['black-60'] }]} onPress={() => setVendo(null)} accessibilityLabel="Fechar imagem">
+        <Pressable style={[styles.visor, { backgroundColor: primitivas.overlay['black-60'] }]} onPress={() => setVendo(null)} accessibilityRole="button" accessibilityLabel="Fechar imagem">
           {vendo ? <ImagemLocal source={{ uri: vendo }} style={styles.visorImagem} resizeMode="contain" /> : null}
         </Pressable>
       </Modal>

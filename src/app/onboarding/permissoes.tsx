@@ -115,7 +115,7 @@ export default function F1Permissoes() {
       }
     >
       <View style={styles.cabecalho}>
-        <TextoAnimado texto={TITULO} estilo="Títulos/Grande" atraso={150} />
+        <TextoAnimado texto={TITULO} estilo="Títulos/Médio" atraso={150} />
         <TextoAnimado texto={SUB} estilo="Texto/Pequeno" cor={cores.text.link} atraso={T_SUB} />
       </View>
 
@@ -235,7 +235,7 @@ function TelaDoSistema({ lista, opcao, nota }: { lista: string; opcao: string; n
           Toque no Consi
         </Texto>
       </View>
-      <View style={[styles.alternar, { borderColor: cores.border.focus }]}>
+      <View style={[styles.alternar, { borderColor: cores.vidro.borda }]}>
         <Texto estilo="Texto/Botões e rótulos" style={styles.flex}>
           {opcao}
         </Texto>
@@ -274,7 +274,7 @@ function Restritas() {
           </View>
         </View>
       </View>
-      <View style={[styles.alternar, { borderColor: cores.border.focus }]}>
+      <View style={[styles.alternar, { borderColor: cores.vidro.borda }]}>
         <Texto estilo="Texto/Botões e rótulos" style={styles.flex}>
           Permitir configurações restritas
         </Texto>
@@ -307,7 +307,7 @@ function AvisoDoSistema() {
   return (
     <>
       <Texto estilo="Texto/Pequeno">Permitir que o Consi envie notificações?</Texto>
-      <View style={[styles.alternar, { borderColor: cores.border.focus, justifyContent: 'center' }]}>
+      <View style={[styles.alternar, { borderColor: cores.vidro.borda, justifyContent: 'center' }]}>
         <Texto estilo="Texto/Botões e rótulos">Permitir</Texto>
       </View>
       <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
