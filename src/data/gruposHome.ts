@@ -1,5 +1,5 @@
 /**
- * Grupos de apps da Home ("Aplicativos e hobbies"). Cada grupo tem um nome, um ícone, os apps
+ * Grupos de apps da Home ("Seus aplicativos"). Cada grupo tem um nome, um ícone, os apps
  * dele (um app fica em um grupo só) e uma regra:
  * - Não interromper: o app abre liberado, sem pausa.
  * - Apenas pausar: antes de abrir, uma pausa de X segundos com uma mensagem; depois a pessoa

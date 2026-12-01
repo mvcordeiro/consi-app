@@ -56,7 +56,7 @@ export type Preferencias = {
 
 export const NOMES_SECOES: Record<SecaoHome, string> = {
   drops: 'Drops',
-  grupos: 'Aplicativos e hobbies',
+  grupos: 'Seus aplicativos',
   semana: 'Sua semana',
 };
 

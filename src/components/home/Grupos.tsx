@@ -32,7 +32,7 @@ export function Grupos({ onAbrir, onCriar, onAjustes }: Props) {
       <View style={styles.cabecalho}>
         <View style={styles.tituloLinha}>
           <Texto estilo="Títulos/Médio" style={styles.flex}>
-            Aplicativos e hobbies
+            Seus aplicativos
           </Texto>
           <Pressable
             onPress={onAjustes}
