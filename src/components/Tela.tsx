@@ -21,7 +21,7 @@ type Props = {
 function contextoDaRota(rota: string): ContextoFundo {
   const segmento = rota.split('/')[1];
   if (segmento === 'hobby') return 'hobbies';
-  if (segmento === 'hobbies' || segmento === 'diario' || segmento === 'ajustes' || segmento === 'pausa') return segmento;
+  if (segmento === 'hobbies' || segmento === 'diario' || segmento === 'ajustes') return segmento;
   return 'home';
 }
 

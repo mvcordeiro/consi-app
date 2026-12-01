@@ -60,18 +60,6 @@ export const fundos = {
       { x: 70, y: 510, largura: 240, altura: 145, desfoque: 100, opacidade: 0.44, cor: { light: '#eddad6', dark: '#714e4c' } },
     ],
   },
-  pausa: {
-    gradiente: [
-      { parada: 0, cor: { light: '#d4dcda', dark: '#3d5456' } },
-      { parada: 0.46, cor: { light: '#cdd5d5', dark: '#2d434c' } },
-      { parada: 0.72, cor: { light: '#c8ccce', dark: '#22323c' } },
-      { parada: 1, cor: { light: '#c1c4c5', dark: '#13202a' } },
-    ],
-    manchas: [
-      { x: 12, y: 180, largura: 365, altura: 300, desfoque: 145, opacidade: 0.53, cor: { light: '#dee6e0', dark: '#516962' } },
-      { x: 90, y: 530, largura: 280, altura: 190, desfoque: 112, opacidade: 0.4, cor: { light: '#cfd9df', dark: '#314c5f' } },
-    ],
-  },
   hobbies: {
     gradiente: [
       { parada: 0, cor: { light: '#e6ded6', dark: '#62574e' } },
