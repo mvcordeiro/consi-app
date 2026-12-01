@@ -9,8 +9,8 @@ import type { IconeSvg } from './assets';
 
 /**
  * Bolha de hobby (telas D4 e D5 do Figma).
- * Contorno border/focus; selecionada: fundo bg/raised e contorno grosso.
- * Ao tocar, uma "Onda" (anel border/focus) se expande ao redor e some.
+ * Vidro com contorno glass/borda; selecionada: vidro com o tom do acento (bg/selected) e contorno grosso.
+ * Ao tocar, uma "Onda" (anel glass/indicador) se expande ao redor e some.
  */
 type Props = {
   Icone: IconeSvg;
@@ -85,10 +85,9 @@ export function Bolha({ Icone, rotulo, tamanho, larguraRotulo, selecionada, onPr
         {
           width: tamanho,
           height: tamanho,
-          borderColor: cores.border.focus,
-          // combinado: selecionada usa a superfície elevada do modo (bg/raised), não a cor secundária
+          borderColor: cores.vidro.borda,
           borderWidth: selecionada ? borderWidth.thick : borderWidth.thin,
-          backgroundColor: selecionada ? cores.vidro.ativo : cores.vidro.suave,
+          backgroundColor: selecionada ? cores.bg.selected : cores.vidro.base,
         },
       ]}
     >
@@ -113,7 +112,7 @@ export function Bolha({ Icone, rotulo, tamanho, larguraRotulo, selecionada, onPr
         style={[
           styles.onda,
           {
-            borderColor: cores.border.focus,
+            borderColor: cores.vidro.indicador,
             borderRadius: tamanho,
             opacity: onda.interpolate({ inputRange: [0, 0.1, 1], outputRange: [0, 1, 0] }),
             transform: [{ scale: onda.interpolate({ inputRange: [0, 1], outputRange: [1, 112 / 92] }) }],

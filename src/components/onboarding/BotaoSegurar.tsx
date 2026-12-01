@@ -57,7 +57,7 @@ export function BotaoSegurar({ duracaoMs, onCompleto }: { duracaoMs: number; onC
         accessibilityLabel="Aperte e segure para confirmar"
       >
         <Animated.View
-          style={[styles.botao, { backgroundColor: cores.vidro.base, transform: [{ scale: escala }] }]}
+          style={[styles.botao, { backgroundColor: cores.action.primary.default, transform: [{ scale: escala }] }]}
         >
           <View style={styles.icone}>
             <IconeGesto80 corTraco={cores.text.primary} />

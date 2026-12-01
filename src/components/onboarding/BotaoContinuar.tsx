@@ -5,7 +5,7 @@ import { radius, spaceFixo as space, useTema } from '@/theme';
 import { Texto } from '../Texto';
 
 /**
- * Botão "Continuar" do onboarding, em vidro neutro.
+ * Botão "Continuar" do onboarding, em vidro com o tom do acento (action/primary).
  */
 type Props = Omit<PressableProps, 'children' | 'style'> & { rotulo?: string };
 
@@ -22,8 +22,8 @@ export function BotaoContinuar({ rotulo = 'Continuar', disabled, ...rest }: Prop
           backgroundColor: disabled
             ? cores.bg.disabled
             : pressed
-              ? cores.vidro.ativo
-              : cores.vidro.base,
+              ? cores.action.primary.pressed
+              : cores.action.primary.default,
         },
       ]}
       {...rest}

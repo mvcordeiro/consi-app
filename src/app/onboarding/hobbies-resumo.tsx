@@ -78,7 +78,7 @@ export default function D5HobbiesResumo() {
       rodape={<BotaoContinuar onPress={() => transicao.sair(() => router.push('/onboarding/permissoes'))} />}
     >
       <View style={styles.cabecalho}>
-        <TextoAnimado texto={titulo} estilo="Títulos/Grande" atraso={100} />
+        <TextoAnimado texto={titulo} estilo="Títulos/Médio" atraso={100} />
         <TextoAnimado texto={SUB} estilo="Texto/Pequeno" cor={cores.text.secondary} atraso={tSub} />
       </View>
 

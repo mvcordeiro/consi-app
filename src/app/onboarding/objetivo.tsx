@@ -41,7 +41,7 @@ export default function C1Objetivo() {
   return (
     <TelaOnboarding transicao={transicao}>
       <View style={styles.cabecalho}>
-        <TextoAnimado texto={TITULO} estilo="Títulos/Grande" atraso={150} />
+        <TextoAnimado texto={TITULO} estilo="Títulos/Médio" atraso={150} />
       </View>
 
       <View style={styles.escolha}>

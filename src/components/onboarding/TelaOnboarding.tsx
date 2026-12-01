@@ -3,10 +3,11 @@ import { useCallback, useRef, type ReactNode } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { spaceFixo as space, useTema } from '@/theme';
+import { space as espaco, spaceFixo as space, useTema } from '@/theme';
 
 import { Aparecer } from '../animacao';
 import { FundoGranulado } from '../fundo/FundoGranulado';
+
 
 /** Distância mínima do topo até o título (sem ícone nem progresso, combinado). */
 const TOPO_MINIMO = 96;
@@ -84,7 +85,9 @@ export function TelaOnboarding({
   transicao,
 }: Props) {
   const { cores } = useTema();
-  const contexto = usePathname() === '/onboarding/splash' ? 'splash' : 'onboarding';
+  const rota = usePathname();
+  // a entrada (/onboarding) e o splash usam a mesma receita, como nos frames
+  const contexto = rota === '/onboarding' || rota === '/onboarding/splash' ? 'splash' : 'onboarding';
   const insets = useSafeAreaInsets();
   const topo = Math.max(insets.top + space[48], TOPO_MINIMO);
 
@@ -123,22 +126,26 @@ export function TelaOnboarding({
     </Animated.View>
   );
 
+  const frente = evitarTeclado ? (
+    <KeyboardAvoidingView style={styles.flex} behavior="padding">
+      {corpo}
+    </KeyboardAvoidingView>
+  ) : (
+    corpo
+  );
+
+
   return (
     <View style={[styles.flex, { backgroundColor: cores.bg.brand }]}>
       <FundoGranulado contexto={contexto} grao={comTextura} />
-      {evitarTeclado ? (
-        <KeyboardAvoidingView style={styles.flex} behavior="padding">
-          {corpo}
-        </KeyboardAvoidingView>
-      ) : (
-        corpo
-      )}
+      {frente}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  conteudo: { paddingHorizontal: space[32], paddingBottom: space[24] },
-  rodape: { paddingHorizontal: space[32], paddingTop: space[16] },
+  // margem lateral space/32 do modo Respiro (36), como nos frames 2.0.0
+  conteudo: { paddingHorizontal: espaco[32], paddingBottom: space[24] },
+  rodape: { paddingHorizontal: espaco[32], paddingTop: space[16] },
 });

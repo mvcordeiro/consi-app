@@ -73,10 +73,7 @@ export function TextoAnimado({
     <View style={style} accessible accessibilityRole="text" accessibilityLabel={texto}>
       {linhas.map((linha, l) => (
         <View key={l} style={[styles.linha, centralizado && styles.centro]}>
-          {linha
-            .split(' ')
-            .filter(Boolean)
-            .map((palavra, i, todas) => {
+          {semViuva(linha).map((palavra, i, todas) => {
               const ordem = indice++;
               const ultima = i === todas.length - 1;
               return (
@@ -134,6 +131,18 @@ function Palavra({ texto, atraso, estilo }: { texto: string; atraso: number; est
       {texto}
     </Animated.Text>
   );
+}
+
+/**
+ * Quebra "bonita" (como o text-wrap: pretty da web): as duas últimas palavras de cada linha
+ * escrita andam juntas, unidas por espaço que não quebra, para nenhuma linha terminar com
+ * uma palavra sozinha embaixo.
+ */
+function semViuva(linha: string) {
+  const palavras = linha.split(' ').filter(Boolean);
+  if (palavras.length < 3) return palavras;
+  const fim = palavras.splice(-2).join(' ');
+  return [...palavras, fim];
 }
 
 const styles = StyleSheet.create({

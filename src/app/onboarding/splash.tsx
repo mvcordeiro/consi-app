@@ -14,28 +14,47 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Aparecer, TextoAnimado } from '@/components/animacao';
+import { BalaoEmocao } from '@/components/home/BalaoEmocao';
+import { Marca } from '@/components/marca/Marca';
 import { TelaOnboarding } from '@/components/onboarding';
-import { Logo, SplashTraco } from '@/components/onboarding/assets';
+import { emocaoPorId } from '@/data/emocoes';
 import { useMovimentoReduzido } from '@/data/preferencias';
-import { easing, spaceFixo as space, tipografia, useCoresSvg, useTema } from '@/theme';
+import { easing, spaceFixo as space, tipografia, useTema } from '@/theme';
 
 /**
- * A1 · Splash — "Você consigo, no seu ritmo."
- * Só avança arrastando para cima. Enquanto o dedo sobe, rabiscos, logo e texto
- * sobem junto (em velocidades diferentes, para dar profundidade) e somem;
- * passando do limite, a tela "sai" por cima e o nome aparece.
- *
- * A FAZER (combinado): animação dos rabiscos sendo desenhados.
+ * A1 · Splash (Figma 2.0.0: "Splash · arraste para cima", 3002:3986).
+ * Vem da entrada: os balões de emoção "explodem" do centro até os lugares do frame
+ * enquanto o texto aparece. Só avança arrastando para cima; enquanto o dedo sobe,
+ * marca, balões e texto sobem junto (em velocidades diferentes) e somem.
  */
 const LIMITE_PX = 120;
+const TEXTO = 'Você consigo, no seu ritmo, do seu jeito.';
+
+/**
+ * Balões do frame (390 × 844): centro em relação ao centro da tela e lado em px.
+ * No Figma: Medo, Esperança, Desprezo, Desejo, Tristeza, Orgulho e Satisfeito; no app,
+ * as emoções que usam essas artes (Esperança ainda sem arte: Tranquilidade).
+ */
+const BALOES = [
+  { id: 'orgulho', x: 220 - 195, y: 362 - 422, lado: 50 },
+  { id: 'tranquilidade', x: 326 - 195, y: 384 - 422, lado: 36 },
+  { id: 'preocupacao', x: 329 - 195, y: 457 - 422, lado: 34 },
+  { id: 'deboa', x: 244 - 195, y: 483 - 422, lado: 31 },
+  { id: 'tristeza', x: 118 - 195, y: 485 - 422, lado: 33 },
+  { id: 'desejo', x: 68 - 195, y: 460 - 422, lado: 21 },
+  { id: 'ansioso', x: 83 - 195, y: 368 - 422, lado: 32 },
+] as const;
+/** Todos saem do centro, devagar e sem mola; a ordem de saída é espalhada, não em volta. */
+const VOO_MS = 1500;
+const SAIDA_MS = [0, 180, 60, 300, 120, 240, 360];
+
 const nativo = Platform.OS !== 'web';
 
 export default function A1Splash() {
   const { cores } = useTema();
-  const coresSvg = useCoresSvg();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const s = width / 412;
+  const escala = Math.min(width / 390, 1.2);
 
   // quanto o dedo subiu (px, sempre ≥ 0)
   const arraste = useRef(new Animated.Value(0)).current;
@@ -69,7 +88,10 @@ export default function A1Splash() {
       PanResponder.create({
         // um toque não faz nada: o gesto só "pega" quando o dedo sobe
         onStartShouldSetPanResponder: () => false,
+        // na fase de captura: o texto e os balões não ficam com o arraste
+        onMoveShouldSetPanResponderCapture: (_, g) => g.dy < -4 && Math.abs(g.dy) > Math.abs(g.dx),
         onMoveShouldSetPanResponder: (_, g) => g.dy < -4 && Math.abs(g.dy) > Math.abs(g.dx),
+        onPanResponderTerminationRequest: () => false,
         onPanResponderMove: (_, g) => {
           if (!saindo.current) arraste.setValue(Math.max(0, -g.dy));
         },
@@ -102,22 +124,29 @@ export default function A1Splash() {
 
   return (
     <TelaOnboarding>
-      <Animated.View style={[StyleSheet.absoluteFill, subir(1.3), sumir(height * 0.6)]} pointerEvents="none">
-        <Aparecer duracao={1200} deslocamento={0} escalaInicial={1.04} style={StyleSheet.absoluteFill}>
-          <Traco x={-131 * s} y={-207 * s} s={s} cor={coresSvg.corDecor} />
-          <Traco x={155 * s} y={422 * s} s={s} cor={coresSvg.corDecor} />
-        </Aparecer>
-      </Animated.View>
-
       <View style={StyleSheet.absoluteFill} {...gesto.panHandlers}>
-        <Animated.View style={[styles.logo, subir(1.1), sumir(240)]}>
-          <Aparecer atraso={100}>
-            <Logo width={67} height={25} accessibilityLabel="Consi" {...coresSvg} />
+        <Animated.View style={[styles.logo, subir(1.1), sumir(240)]} pointerEvents="none">
+          <Aparecer atraso={200}>
+            <Marca />
           </Aparecer>
         </Animated.View>
 
-        <Animated.View style={[styles.centro, subir(0.9), sumir(260)]}>
-          <TextoAnimado texto={'Você consigo,\nno seu ritmo.'} estilo="Títulos/Destaque" centralizado atraso={300} />
+        <Animated.View style={[styles.centro, subir(1.0), sumir(260)]} pointerEvents="none">
+          {BALOES.map((b, i) => (
+            <Explosao
+              key={b.id}
+              x={b.x * escala}
+              y={b.y * escala}
+              atraso={150 + SAIDA_MS[i]}
+              reduzido={parado}
+            >
+              <Balao id={b.id} lado={b.lado * escala} />
+            </Explosao>
+          ))}
+        </Animated.View>
+
+        <Animated.View style={[styles.centro, subir(0.9), sumir(260)]} pointerEvents="none">
+          <TextoAnimado texto={TEXTO} estilo="Títulos/Médio" atraso={250} style={styles.texto} />
         </Animated.View>
 
         <Animated.View
@@ -141,7 +170,7 @@ export default function A1Splash() {
         <Pressable
           style={StyleSheet.absoluteFill}
           accessibilityRole="button"
-          accessibilityLabel="Você consigo, no seu ritmo. Começar"
+          accessibilityLabel={`${TEXTO} Começar`}
           onPress={() => {
             if (saindo.current) return;
             saindo.current = true;
@@ -153,29 +182,57 @@ export default function A1Splash() {
   );
 }
 
-/** "Vector 78": caixa de 558,78 × 598,25 com o traço (476 × 376) girado 61,21°. */
-function Traco({ x, y, s, cor }: { x: number; y: number; s: number; cor: string }) {
+function Balao({ id, lado }: { id: string; lado: number }) {
+  const e = emocaoPorId(id);
+  if (!e) return null;
+  return <BalaoEmocao Svg={e.Svg} Textura={e.Textura} circulo={e.circulo} tamanho={lado} deriva />;
+}
+
+/** O balão nasce pequeno no centro da tela e se afasta devagar até o lugar do frame. */
+function Explosao({
+  x,
+  y,
+  atraso,
+  reduzido,
+  children,
+}: {
+  x: number;
+  y: number;
+  atraso: number;
+  reduzido: boolean;
+  children: React.ReactNode;
+}) {
+  const [v] = useState(() => new Animated.Value(reduzido ? 1 : 0));
+  useEffect(() => {
+    if (reduzido) return;
+    const anim = Animated.sequence([
+      Animated.delay(atraso),
+      Animated.timing(v, { toValue: 1, duration: VOO_MS, easing: Easing.out(Easing.cubic), useNativeDriver: nativo }),
+    ]);
+    anim.start();
+    return () => anim.stop();
+  }, [atraso, reduzido, v]);
   return (
-    <View
+    <Animated.View
       style={{
         position: 'absolute',
-        left: x,
-        top: y,
-        width: 558.78 * s,
-        height: 598.25 * s,
-        alignItems: 'center',
-        justifyContent: 'center',
+        opacity: v.interpolate({ inputRange: [0, 0.12, 1], outputRange: [0, 1, 1] }),
+        transform: [
+          { translateX: Animated.multiply(v, x) },
+          { translateY: Animated.multiply(v, y) },
+          { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) },
+        ],
       }}
     >
-      <View style={{ transform: [{ rotate: '61.21deg' }, { scale: s }] }}>
-        <SplashTraco corDecor={cor} />
-      </View>
-    </View>
+      {children}
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
+  // centro da tela inteira, como no frame (o texto fica 28 px acima do meio)
+  centro: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  texto: { width: 225 },
   logo: { position: 'absolute', top: 80, left: 0, right: 0, alignItems: 'center' },
-  centro: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   arraste: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
 });

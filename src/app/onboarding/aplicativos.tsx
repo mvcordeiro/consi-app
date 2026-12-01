@@ -200,7 +200,7 @@ export default function E1Aplicativos() {
   return (
     <TelaOnboarding transicao={transicao}>
       <View style={styles.cabecalho}>
-        <TextoAnimado texto={TITULO} estilo="Títulos/Grande" atraso={150} />
+        <TextoAnimado texto={TITULO} estilo="Títulos/Médio" atraso={150} />
         <TextoAnimado texto={SUB} estilo="Texto/Pequeno" cor={cores.text.link} atraso={T_SUB} />
       </View>
 
