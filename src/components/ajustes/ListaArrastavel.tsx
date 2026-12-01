@@ -45,12 +45,12 @@ export function ListaArrastavel<T>({ itens, chave, altura, renderizar, rotuloAlc
             key={chave(item)}
             style={[
               styles.linha,
-              { height: altura, backgroundColor: cores.bg.base },
+              { height: altura, backgroundColor: cores.vidro.suave },
               i > 0 && !arrastando && { borderTopWidth: borderWidth.thin, borderTopColor: cores.border.subtle },
               arrastando
                 ? {
                     zIndex: 2,
-                    backgroundColor: cores.bg.selected,
+                    backgroundColor: cores.vidro.ativo,
                     borderRadius: radius.card,
                     // Sai do alinhamento só enquanto flutua, para o fundo ter respiro dos lados.
                     marginHorizontal: -space[12],

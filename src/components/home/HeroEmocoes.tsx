@@ -234,15 +234,13 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
   const visiveis = comEmocao.slice(0, verTodas ? ETIQUETAS_EXPANDIDAS : ETIQUETAS_VISIVEIS);
   // quantas o "•••" revela (no máximo até completar 5)
   const escondidas = Math.min(comEmocao.length, ETIQUETAS_EXPANDIDAS) - ETIQUETAS_VISIVEIS;
-  const fundoEtiqueta = cores.bg.selected;
-  // A emoção mais recente fica em destaque, preenchida em action/primary com texto on-primary
-  // (branco sobre azul no Dark, 5:1; quase preto sobre laranja no Light).
-  const fundoUltima = cores.action.primary.default;
+  const fundoEtiqueta = cores.vidro.base;
+  const fundoUltima = cores.vidro.ativo;
 
   return (
     // no modo imersivo a hero cresce até 100vh (o bloco extra no fim), sem tirar espaço de cima do boneco
     <View style={[styles.hero, { minHeight: escolhendo ? Math.max(altura, alturaImersiva) : altura }]}>
-      {/* Modo imersivo: fundo liso onde ficava a barra + vinheta bg/sunken nas bordas da tela */}
+      {/* Modo imersivo: vinheta suave nas bordas da tela */}
       <Animated.View
         pointerEvents={escolhendo ? 'auto' : 'none'}
         style={[
@@ -256,12 +254,11 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
           accessibilityRole="button"
           accessibilityLabel="Fechar a escolha de emoção"
         >
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: cores.bg.base }]} />
           <Svg width={width} height={height}>
             <Defs>
               <RadialGradient id="vinheta-hero" cx="50%" cy="50%" rx="75%" ry="60%">
                 <Stop offset="0.45" stopColor={cores.bg.sunken} stopOpacity={0} />
-                <Stop offset="1" stopColor={cores.bg.sunken} stopOpacity={1} />
+                <Stop offset="1" stopColor={cores.bg.sunken} stopOpacity={0.28} />
               </RadialGradient>
             </Defs>
             <Rect width={width} height={height} fill="url(#vinheta-hero)" />
@@ -296,7 +293,6 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
               <Etiqueta
                 rotulo={`${e.nome} · ${quandoFoi(r.em, agora)}`}
                 fundo={i === 0 ? fundoUltima : fundoEtiqueta}
-                corTexto={i === 0 ? cores.text['on-primary'] : undefined}
                 iconeNode={
                   <BalaoEmocao Svg={e.Svg} Textura={e.Textura} circulo={e.circulo} tamanho={15} flutuar={false} />
                 }
@@ -312,23 +308,23 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
                 accessibilityLabel={verTodas ? 'Mostrar menos emoções' : `Mostrar mais ${escondidas} emoções`}
                 accessibilityState={{ expanded: verTodas }}
               >
-                {/* Fechado: fundo da etiqueta. Aberto: preenchido em action/primary (estado ativo). */}
+                {/* O vidro do controle fica mais evidente quando expandido. */}
                 <Animated.View
                   style={[
                     styles.mais,
                     {
                       backgroundColor: maisAberto.interpolate({
                         inputRange: [0, 1],
-                        outputRange: [fundoEtiqueta, cores.action.primary.default],
+                        outputRange: [fundoEtiqueta, fundoUltima],
                       }),
                       borderColor: maisAberto.interpolate({
                         inputRange: [0, 1],
-                        outputRange: [fundoEtiqueta, cores.border.focus],
+                        outputRange: [cores.vidro.borda, cores.border.default],
                       }),
                     },
                   ]}
                 >
-                  <Texto estilo="Texto/Botões e rótulos" cor={verTodas ? cores.text['on-primary'] : cores.text.primary}>
+                  <Texto estilo="Texto/Botões e rótulos">
                     •••
                   </Texto>
                 </Animated.View>
@@ -344,7 +340,7 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
       {/* Balão "?" e bolinha de pensamento */}
       <View style={[styles.pergunta, escolhendo && styles.invisivel]} pointerEvents={escolhendo ? 'none' : 'auto'}>
         <Pressable onPress={abrir} hitSlop={12} accessibilityRole="button" accessibilityLabel="Escolher uma emoção">
-          <BalaoEmocao Svg={BalaoVazio} />
+          <BalaoEmocao Svg={BalaoVazio} preenchimento={cores.vidro.ativo} />
         </Pressable>
         <BolhaFlutuante />
       </View>

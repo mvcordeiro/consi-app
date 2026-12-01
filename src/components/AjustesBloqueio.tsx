@@ -84,7 +84,7 @@ function Passo({
       accessibilityState={{ disabled: desligado }}
       style={({ pressed }) => [
         styles.passo,
-        { backgroundColor: cores.bg.sunken, opacity: desligado ? 0.4 : pressed ? 0.7 : 1 },
+        { backgroundColor: cores.vidro.suave, opacity: desligado ? 0.4 : pressed ? 0.7 : 1 },
       ]}
     >
       <Icone nome={icone} tamanho={16} />

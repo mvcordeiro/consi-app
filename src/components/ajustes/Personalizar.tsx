@@ -80,12 +80,12 @@ function CartaoEscolha({
         styles.cartao,
         {
           borderColor: ativo ? cores.action.primary.default : cores.border.subtle,
-          backgroundColor: cores.bg.raised,
+          backgroundColor: cores.vidro.base,
           opacity: pressed ? 0.85 : 1,
         },
       ]}
     >
-      <View style={[styles.quadro, { backgroundColor: cores.bg.sunken }]}>{children}</View>
+      <View style={[styles.quadro, { backgroundColor: cores.vidro.suave }]}>{children}</View>
       <Texto estilo="Texto/Botões e rótulos" numberOfLines={1}>
         {rotulo}
       </Texto>
@@ -149,7 +149,7 @@ function TamanhoDoTexto() {
 
   return (
     <View style={styles.tamanho}>
-      <View style={[styles.exemplo, { backgroundColor: cores.bg.raised, borderColor: cores.border.subtle }]}>
+      <View style={[styles.exemplo, { backgroundColor: cores.vidro.base, borderColor: cores.border.subtle }]}>
         <Texto estilo="Títulos/Pequeno">Um dia de cada vez</Texto>
         <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
           É assim que os textos do Consi vão aparecer.
@@ -200,7 +200,7 @@ function AbrirEm() {
   };
   return (
     <View style={styles.abrirEm}>
-      <View style={[styles.barra, { backgroundColor: cores.bg.raised }]} accessibilityRole="radiogroup">
+      <View style={[styles.barra, { backgroundColor: cores.vidro.base }]} accessibilityRole="radiogroup">
         {ordemDasAbas(abaInicial).map((aba) => {
           const Icone = iconesDasAbas[aba];
           const escolhivel = ESCOLHIVEIS.includes(aba as AbaInicial);
@@ -334,7 +334,7 @@ export function Personalizar() {
                 ativo={prefs.iconePorEmocao}
                 onPress={() => definirPreferencias({ iconePorEmocao: true })}
               >
-                <View style={[styles.iconeApp, styles.iconeEmocao, { backgroundColor: cores.bg.base }]}>
+                <View style={[styles.iconeApp, styles.iconeEmocao, { backgroundColor: cores.vidro.suave }]}>
                   {alegria ? (
                     <BalaoEmocao Svg={alegria.Svg} Textura={alegria.Textura} circulo={alegria.circulo} tamanho={30} flutuar={false} />
                   ) : null}

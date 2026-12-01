@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { conferirPin, destravarComAparelho, useTravaDiario } from '@/data/travaDiario';
 import { space, useTema } from '@/theme';
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 
 import { Botao } from '../Botao';
 import { Icone } from '../Icone';
@@ -80,6 +81,7 @@ function TelaTrancada({ biometria, tamanho }: { biometria: boolean; tamanho: num
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'bottom']}>
+      <FundoGranulado contexto="diario" />
       <View style={styles.topo}>
         <Icone nome="cadeado" tamanho={32} />
         <Texto estilo="Títulos/Grande" style={styles.centro}>

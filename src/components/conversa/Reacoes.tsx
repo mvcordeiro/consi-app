@@ -64,8 +64,8 @@ export function PainelReacoes({
           {
             top,
             left,
-            backgroundColor: cores.bg.raised,
-            borderColor: cores.border.subtle,
+            backgroundColor: cores.vidro.base,
+            borderColor: cores.vidro.borda,
             opacity: painel,
             transform: [
               { translateY: painel.interpolate({ inputRange: [0, 1], outputRange: [-8, 0] }) },
@@ -97,7 +97,7 @@ export function PainelReacoes({
                 accessibilityState={{ selected: escolhida }}
                 style={({ pressed }) => [
                   styles.reacao,
-                  escolhida && { backgroundColor: cores.bg.selected },
+                  escolhida && { backgroundColor: cores.vidro.ativo },
                   pressed && styles.apertada,
                 ]}
               >
@@ -138,8 +138,8 @@ export function ChipsReacoes({
             style={[
               styles.chip,
               {
-                backgroundColor: minhaEsta ? cores.bg.selected : cores.bg.base,
-                borderColor: minhaEsta ? 'transparent' : cores.border.subtle,
+                backgroundColor: minhaEsta ? cores.vidro.ativo : cores.vidro.suave,
+                borderColor: cores.vidro.borda,
               },
             ]}
           >

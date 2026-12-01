@@ -2,7 +2,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { hobbies as catalogo } from '@/data/hobbies';
 import type { Hobby } from '@/data/onboarding';
-import { borderWidth, space, useTema } from '@/theme';
+import { borderWidth, radius, space, useTema } from '@/theme';
 
 import { Texto } from '../Texto';
 
@@ -40,7 +40,7 @@ export function AbasHobbies({
             accessibilityState={{ selected: sel }}
             hitSlop={{ top: 10, bottom: 10, left: 16, right: 16 }}
           >
-            <View style={[styles.aba, { borderBottomColor: sel ? cores.border.focus : 'transparent' }]}>
+            <View style={[styles.aba, { borderColor: sel ? cores.vidro.borda : 'transparent', backgroundColor: sel ? cores.vidro.ativo : cores.vidro.suave }]}>
               <Texto estilo="Texto/Médio" style={styles.rotulo}>
                 {h ? catalogo[h].nome : 'Todas'}
               </Texto>
@@ -53,7 +53,7 @@ export function AbasHobbies({
 }
 
 const styles = StyleSheet.create({
-  trilho: { gap: space[40], alignItems: 'flex-start' },
-  aba: { paddingVertical: space[2], borderBottomWidth: borderWidth.thick },
+  trilho: { gap: space[12], alignItems: 'flex-start' },
+  aba: { paddingVertical: space[4], paddingHorizontal: space[12], borderWidth: borderWidth.thin, borderRadius: radius.pill },
   rotulo: { textAlign: 'center' },
 });

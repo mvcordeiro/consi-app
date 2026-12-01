@@ -409,7 +409,7 @@ function CardCheckin({
               { name: 'activate', label: 'Editar' },
             ]}
             onAccessibilityAction={(ev) => (ev.nativeEvent.actionName === 'delete' ? onApagar() : onEditar())}
-            style={[styles.card, { backgroundColor: cores.bg.raised, borderColor: cores.border.subtle }]}
+            style={[styles.card, { backgroundColor: cores.vidro.base, borderColor: cores.vidro.borda }]}
           >
             <Texto estilo="Texto/Botões e rótulos">{emocao.nome}</Texto>
             <Texto estilo="Legenda/Pequena" cor={cores.text.secondary}>
@@ -469,7 +469,7 @@ function CardEscolha({ escolha, checkin, linha }: { escolha: Resistencia; checki
       <View
         accessible
         accessibilityLabel={`Às ${hora}, ${titulo}. ${emocao ? `Emoção: ${depois}` : depois}`}
-        style={[styles.card, { backgroundColor: cores.bg.raised, borderColor: cores.border.subtle }]}
+        style={[styles.card, { backgroundColor: cores.vidro.base, borderColor: cores.vidro.borda }]}
       >
         <View style={styles.tituloEscolha}>
           {app ? <IconeApp app={app} lado={16} /> : null}

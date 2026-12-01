@@ -85,7 +85,7 @@ function Passo({ icone, rotulo, onPress }: { icone: 'adicionar' | 'subtrair'; ro
       hitSlop={8}
       accessibilityRole="button"
       accessibilityLabel={rotulo}
-      style={({ pressed }) => [styles.passo, { backgroundColor: cores.bg.base, opacity: pressed ? 0.7 : 1 }]}
+      style={({ pressed }) => [styles.passo, { backgroundColor: cores.vidro.suave, opacity: pressed ? 0.7 : 1 }]}
     >
       <Icone nome={icone} tamanho={16} />
     </Pressable>

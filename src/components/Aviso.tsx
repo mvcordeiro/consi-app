@@ -69,13 +69,13 @@ export function useAviso({ comBarra = true }: { comBarra?: boolean } = {}): [
         styles.aviso,
         {
           bottom: (comBarra ? espacoBarra : bottom) + space[12],
-          backgroundColor: cores.bg.inverse,
+          backgroundColor: cores.vidro.painel,
           opacity: v,
           transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }],
         },
       ]}
     >
-      <Texto estilo="Texto/Pequeno" cor={cores.text['on-inverse']} style={styles.texto}>
+      <Texto estilo="Texto/Pequeno" cor={cores.text.primary} style={styles.texto}>
         {aviso.texto}
       </Texto>
       {aviso.acao ? (
@@ -88,7 +88,7 @@ export function useAviso({ comBarra = true }: { comBarra?: boolean } = {}): [
           hitSlop={10}
           accessibilityRole="button"
         >
-          <Texto estilo="Texto/Botões e rótulos" cor={cores.text['on-inverse']} style={styles.acao}>
+          <Texto estilo="Texto/Botões e rótulos" cor={cores.text.primary} style={styles.acao}>
             {aviso.acao.rotulo}
           </Texto>
         </Pressable>

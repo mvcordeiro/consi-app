@@ -16,9 +16,9 @@ const CICLOS = [24, 30, 40, 20];
 const MOVIMENTO = `
   @keyframes consi-deriva {
     0%, 100% { transform: translate(0, 0); }
-    25% { transform: translate(22px, 12px); }
-    50% { transform: translate(0, 24px); }
-    75% { transform: translate(-22px, 12px); }
+    25% { transform: translate(64px, 26px); }
+    50% { transform: translate(0, 52px); }
+    75% { transform: translate(-64px, 26px); }
   }
   @media (prefers-reduced-motion: reduce) {
     .consi-mancha { animation: none !important; }
@@ -40,19 +40,20 @@ export function CamadaFundo({ receita, modo, mover, grao }: Props) {
         {receita.manchas.map(({ cor }, i) => (
           <radialGradient key={i} id={`${id}-mancha-${i}`}>
             <stop offset="0%" stopColor={cor[modo]} />
-            <stop offset="45%" stopColor={cor[modo]} stopOpacity={0.75} />
+            <stop offset="42%" stopColor={cor[modo]} stopOpacity={0.94} />
             <stop offset="100%" stopColor={cor[modo]} stopOpacity={0} />
           </radialGradient>
         ))}
         <filter id={`${id}-grao`}>
           <feTurbulence type="fractalNoise" baseFrequency={graoFundo.tamanho} numOctaves={2} seed={42} />
+          <feColorMatrix type="saturate" values="0" />
         </filter>
       </defs>
       <rect width="390" height="844" fill={`url(#${id}-base)`} />
       {receita.manchas.map((m, i) => (
         <ellipse key={i} className="consi-mancha" cx={m.x + m.largura / 2} cy={m.y + m.altura / 2}
           rx={(m.largura + m.desfoque) / 2} ry={(m.altura + m.desfoque) / 2}
-          fill={`url(#${id}-mancha-${i})`} opacity={m.opacidade}
+          fill={`url(#${id}-mancha-${i})`} opacity={Math.min(0.92, m.opacidade * 1.5)}
           style={{
             animation: `consi-deriva ${CICLOS[i % CICLOS.length]}s ease-in-out infinite`,
             animationPlayState: mover ? 'running' : 'paused',
@@ -61,7 +62,7 @@ export function CamadaFundo({ receita, modo, mover, grao }: Props) {
       ))}
       {grao ? (
         <rect width="390" height="844" filter={`url(#${id}-grao)`}
-          opacity={graoFundo.intensidade[modo]} style={{ mixBlendMode: 'overlay' }} />
+          opacity={graoFundo.intensidade[modo] * 1.5} style={{ mixBlendMode: 'overlay' }} />
       ) : null}
     </svg>
   );

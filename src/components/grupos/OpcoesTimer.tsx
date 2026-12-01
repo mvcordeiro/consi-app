@@ -20,7 +20,7 @@ export function OpcoesTimer({ grupo, onMudar }: { grupo: Grupo; onMudar: (g: Par
 
   return (
     <View style={styles.coluna}>
-      <View style={[styles.linha, { backgroundColor: cores.bg.raised }]}>
+      <View style={[styles.linha, { backgroundColor: cores.vidro.base }]}>
         <View style={styles.flex}>
           <Texto estilo="Texto/Botões e rótulos">Timer flutuante no app</Texto>
           <Texto estilo="Legenda/Pequena" cor={cores.text.secondary}>
@@ -46,7 +46,7 @@ export function OpcoesTimer({ grupo, onMudar }: { grupo: Grupo; onMudar: (g: Par
                 style={({ pressed }) => [
                   styles.estilo,
                   {
-                    backgroundColor: cores.bg.raised,
+                    backgroundColor: cores.vidro.base,
                     borderColor: ativo ? cores.border.focus : 'transparent',
                     borderWidth: ativo ? borderWidth.thick : borderWidth.thin,
                     opacity: pressed ? 0.85 : 1,

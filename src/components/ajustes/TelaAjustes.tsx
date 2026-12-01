@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { inset, space, useTema } from '@/theme';
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 
 import { CabecalhoVoltar } from '../CabecalhoVoltar';
 
@@ -37,6 +38,7 @@ export function TelaAjustes({
   const { cores } = useTema();
   return (
     <SafeAreaView style={[styles.fundo, { backgroundColor: cores.bg.base }]} edges={['top', 'left', 'right', 'bottom']}>
+      <FundoGranulado contexto="ajustes" />
       <KeyboardAvoidingView style={styles.fundo} behavior="padding">
         <View style={styles.topo}>
           <CabecalhoVoltar rotulo={voltar} direita={direita} />

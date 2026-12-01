@@ -22,7 +22,7 @@ export function BuscaDiario({ onPress, onControles }: { onPress: () => void; onC
         onPress={onPress}
         accessibilityRole="search"
         accessibilityLabel="Buscar no diário"
-        style={({ pressed }) => [styles.busca, { backgroundColor: cores.bg.raised, opacity: pressed ? 0.85 : 1 }]}
+        style={({ pressed }) => [styles.busca, { backgroundColor: cores.vidro.base, opacity: pressed ? 0.85 : 1 }]}
       >
         <IconeLupa width={18.8} height={20} corTraco={cores.icon.primary} />
         <Texto estilo="Texto/Pequeno" cor={cores.text.tertiary} numberOfLines={1} style={styles.flex}>
@@ -33,7 +33,7 @@ export function BuscaDiario({ onPress, onControles }: { onPress: () => void; onC
         onPress={onControles}
         accessibilityRole="button"
         accessibilityLabel="Como ver o diário"
-        style={({ pressed }) => [styles.controles, { backgroundColor: cores.bg.raised, opacity: pressed ? 0.85 : 1 }]}
+        style={({ pressed }) => [styles.controles, { backgroundColor: cores.vidro.base, opacity: pressed ? 0.85 : 1 }]}
       >
         <Icone nome="controles-verticais" />
       </Pressable>

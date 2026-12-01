@@ -1,3 +1,5 @@
+import { vidroPorModo } from './vidro';
+
 /**
  * Tokens do Design System do Consi — espelho das coleções de variáveis do Figma
  * (arquivo "Consi - Design System", página "00 Variáveis").
@@ -83,6 +85,7 @@ const { neutral, orange, blue, sage, red, green, overlay } = primitivas;
 export type Modo = 'dark' | 'light';
 
 const dark = {
+  vidro: vidroPorModo.dark,
   bg: {
     base: neutral[950],
     raised: neutral[900],
@@ -154,6 +157,7 @@ type Amplo<T> = { [K in keyof T]: T[K] extends string ? string : Amplo<T[K]> };
 export type Cores = Amplo<typeof dark>;
 
 const light: Cores = {
+  vidro: vidroPorModo.light,
   bg: {
     base: neutral[50],
     raised: neutral[0],
@@ -173,8 +177,8 @@ const light: Cores = {
   },
   text: {
     primary: neutral[900],
-    secondary: neutral[700],
-    tertiary: neutral[600],
+    secondary: neutral[800],
+    tertiary: neutral[700],
     disabled: neutral[400],
     accent: orange[900],
     link: orange[900],

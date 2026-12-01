@@ -116,7 +116,7 @@ export function BotaoTimer({ duracaoMs, variante, onContinuar }: Props) {
             styles.preenchimento,
             {
               width: largura,
-              backgroundColor: cores.bg.raised,
+              backgroundColor: cores.vidro.base,
               borderColor: cores.border.focus,
               transform: [
                 {

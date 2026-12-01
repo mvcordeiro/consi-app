@@ -58,17 +58,17 @@ function PlayerAudioAberto({ uri, duracao, onRemover }: { uri: string | null; du
   };
 
   return (
-    <View style={[styles.pilula, { backgroundColor: cores.bg.raised }]}>
+    <View style={[styles.pilula, { backgroundColor: cores.vidro.base }]}>
       <Pressable
         onPress={alternar}
         accessibilityRole="button"
         accessibilityLabel={status.playing ? 'Pausar áudio' : 'Tocar áudio'}
         hitSlop={6}
-        style={[styles.tocar, { backgroundColor: cores.action.primary.default }]}
+        style={[styles.tocar, { backgroundColor: cores.vidro.ativo }]}
       >
         {status.playing ? (
           <View style={styles.pausa}>
-            <View style={[styles.barraPausa, { backgroundColor: cores.text['on-primary'] }]} />
+            <View style={[styles.barraPausa, { backgroundColor: cores.text.primary }]} />
             <View style={[styles.barraPausa, { backgroundColor: cores.text['on-primary'] }]} />
           </View>
         ) : (
@@ -119,7 +119,7 @@ export function GravandoAudio({ segundos, onParar }: { segundos: number; onParar
   }, [pulso]);
 
   return (
-    <View style={[styles.pilula, { backgroundColor: cores.bg.raised }]} accessibilityLiveRegion="polite">
+    <View style={[styles.pilula, { backgroundColor: cores.vidro.base }]} accessibilityLiveRegion="polite">
       <Pressable
         onPress={onParar}
         accessibilityRole="button"

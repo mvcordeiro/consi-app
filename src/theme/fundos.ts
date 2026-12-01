@@ -118,9 +118,9 @@ export const fundos = {
       { parada: 1, cor: { light: '#b0c9e8', dark: '#14223d' } },
     ],
     manchas: [
-      { x: 40, y: 220, largura: 320, altura: 260, desfoque: 120, opacidade: 0.55, cor: { light: '#c2e6ff', dark: '#3d6594' } },
-      { x: 110, y: 560, largura: 180, altura: 120, desfoque: 90, opacidade: 0.55, cor: { light: '#acbdf5', dark: '#424e87' } },
-      { x: -60, y: 620, largura: 520, altura: 300, desfoque: 100, opacidade: 0.8, cor: { light: '#aac5e9', dark: '#182940' } },
+      { x: 40, y: 220, largura: 320, altura: 260, desfoque: 120, opacidade: 0.55, cor: { light: '#9bd7ff', dark: '#3573a8' } },
+      { x: 110, y: 560, largura: 180, altura: 120, desfoque: 90, opacidade: 0.55, cor: { light: '#b6b5ff', dark: '#5352a0' } },
+      { x: -60, y: 620, largura: 520, altura: 300, desfoque: 100, opacidade: 0.8, cor: { light: '#91c0f3', dark: '#182940' } },
     ],
   },
   'emocao/quente': {
@@ -132,8 +132,8 @@ export const fundos = {
       { parada: 1, cor: { light: '#edc59e', dark: '#492a20' } },
     ],
     manchas: [
-      { x: 0, y: 240, largura: 390, altura: 220, desfoque: 110, opacidade: 0.6, cor: { light: '#ffe3a8', dark: '#985b35' } },
-      { x: 40, y: 470, largura: 320, altura: 140, desfoque: 90, opacidade: 0.45, cor: { light: '#fac4aa', dark: '#9a4937' } },
+      { x: 0, y: 240, largura: 390, altura: 220, desfoque: 110, opacidade: 0.6, cor: { light: '#ffdf87', dark: '#ad622d' } },
+      { x: 40, y: 470, largura: 320, altura: 140, desfoque: 90, opacidade: 0.45, cor: { light: '#ffa889', dark: '#a94331' } },
       { x: -40, y: 640, largura: 480, altura: 260, desfoque: 100, opacidade: 0.8, cor: { light: '#f4ceac', dark: '#5f3825' } },
     ],
   },

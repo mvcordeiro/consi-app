@@ -177,7 +177,7 @@ export function useAcoesAtividade(opcoes?: {
         <View style={styles.agenda}>
           {/* Resumo: dia e horário lidos juntos, atualiza a cada toque. */}
           <View
-            style={[styles.resumo, { backgroundColor: cores.bg.base }]}
+            style={[styles.resumo, { backgroundColor: cores.vidro.suave }]}
             accessibilityLiveRegion="polite"
             accessible
           >

@@ -27,15 +27,15 @@ function Mancha({ mancha, modo, indice, tempo }: {
   const transform = useDerivedValue(() => {
     const angulo = (tempo.get() / ciclo) * 2 * Math.PI;
     return [
-      { translateX: Math.sin(angulo) * 12 * (indice % 2 === 0 ? 1 : -1) },
-      { translateY: (1 - Math.cos(angulo)) * 7 },
+      { translateX: Math.sin(angulo) * 52 * (indice % 2 === 0 ? 1 : -1) },
+      { translateY: (1 - Math.cos(angulo)) * 23 },
     ];
   });
   return (
     <Group transform={transform}>
       <Oval x={mancha.x} y={mancha.y} width={mancha.largura} height={mancha.altura}
-        color={mancha.cor[modo]} opacity={mancha.opacidade}>
-        <BlurMask blur={mancha.desfoque / 2} style="normal" respectCTM />
+        color={mancha.cor[modo]} opacity={Math.min(0.92, mancha.opacidade * 1.5)}>
+        <BlurMask blur={mancha.desfoque / 3} style="normal" respectCTM />
       </Oval>
     </Group>
   );
@@ -66,7 +66,7 @@ export function CamadaFundo({ receita, modo, largura, altura, mover, grao }: Pro
         ))}
       </Group>
       {grao ? (
-        <Fill blendMode="overlay" opacity={graoFundo.intensidade[modo]}>
+        <Fill blendMode="overlay" opacity={graoFundo.intensidade[modo] * 1.5}>
           <FractalNoise freqX={graoFundo.tamanho} freqY={graoFundo.tamanho}
             octaves={2} seed={42} tileWidth={0} tileHeight={0} />
         </Fill>

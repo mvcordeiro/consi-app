@@ -25,8 +25,8 @@ export function FotoPerfil({ tamanho = 40 }: { tamanho?: number }) {
         {
           width: tamanho,
           height: tamanho,
-          backgroundColor: cores.bg.raised,
-          borderColor: cores.border.subtle,
+          backgroundColor: cores.vidro.base,
+          borderColor: cores.vidro.borda,
           opacity: pressed ? 0.8 : 1,
         },
       ]}

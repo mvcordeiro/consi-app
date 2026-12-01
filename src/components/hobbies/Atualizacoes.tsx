@@ -226,7 +226,7 @@ function LinhaDoTempo({ hora, icone, linha, children }: { hora: string; icone: N
         {hora}
       </Texto>
       <View style={styles.trilho}>
-        <View style={[styles.marcador, { backgroundColor: cores.bg.sunken }]}>
+        <View style={[styles.marcador, { backgroundColor: cores.vidro.suave }]}>
           <Icone nome={icone} tamanho={16} cor={cores.text.primary} />
         </View>
         {linha ? <View style={[styles.traco, { backgroundColor: cores.border.subtle }]} /> : null}

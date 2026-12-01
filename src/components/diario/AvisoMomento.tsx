@@ -65,7 +65,7 @@ export function useAvisoMomento(
         styles.aviso,
         {
           bottom: espacoBarra + space[24] + acima,
-          backgroundColor: cores.bg.sunken,
+          backgroundColor: cores.vidro.suave,
           ...elevacao[2],
           opacity: v,
           transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }],

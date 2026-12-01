@@ -171,7 +171,7 @@ function Conclusao({ aceitos, podeRever, onRever }: { aceitos: number; podeRever
       ? { rotulo: 'Ver minhas atividades', onPress: () => router.navigate('/hobbies') }
       : { rotulo: 'Rever os que ignorei', onPress: onRever };
   return (
-    <View style={[styles.conclusao, { backgroundColor: cores.bg.raised, borderColor: cores.border.focus }]}>
+    <View style={[styles.conclusao, { backgroundColor: cores.vidro.base, borderColor: cores.border.focus }]}>
       {emocao ? <BalaoEmocao Svg={emocao.Svg} Textura={emocao.Textura} circulo={emocao.circulo} tamanho={72} /> : null}
       <View style={styles.textosConclusao}>
         <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.centro}>

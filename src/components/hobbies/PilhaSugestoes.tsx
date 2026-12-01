@@ -286,7 +286,7 @@ function Camada({
           left: margem,
           right: margem,
           zIndex,
-          backgroundColor: cores.bg.raised,
+          backgroundColor: cores.vidro.base,
           opacity,
           transform: [{ translateX: pan ?? 0 }, { translateY }, { rotate: giro }, { scale }],
         },

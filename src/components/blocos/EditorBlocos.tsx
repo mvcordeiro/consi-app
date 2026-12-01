@@ -171,7 +171,7 @@ export function EditorBlocos({ editor, placeholder = 'Escreva, ou digite "/" par
               {b.imagem ? (
                 <ImagemLocal
                   source={typeof b.imagem === 'string' ? { uri: b.imagem } : b.imagem}
-                  style={[styles.imagem, { aspectRatio: b.proporcao ?? 4 / 3, backgroundColor: cores.bg.raised }]}
+                  style={[styles.imagem, { aspectRatio: b.proporcao ?? 4 / 3, backgroundColor: cores.vidro.base }]}
                 />
               ) : null}
               <Pressable
@@ -195,7 +195,7 @@ export function EditorBlocos({ editor, placeholder = 'Escreva, ou digite "/" par
               styles.linha,
               i > 0 && (b.tipo === 'h1' || b.tipo === 'h2') && styles.antesTitulo,
               b.tipo === 'citacao' && [styles.citacao, { borderLeftColor: cores.border.focus }],
-              b.tipo === 'dica' && [styles.dica, { backgroundColor: cores.bg.sunken }],
+              b.tipo === 'dica' && [styles.dica, { backgroundColor: cores.vidro.suave }],
             ]}
           >
             {b.tipo === 'lista' ? (
@@ -203,7 +203,7 @@ export function EditorBlocos({ editor, placeholder = 'Escreva, ou digite "/" par
                 <View style={[styles.ponto, { backgroundColor: cores.text.primary }]} />
               </View>
             ) : b.tipo === 'numerada' ? (
-              <View style={[styles.numero, { backgroundColor: cores.bg.raised }]}>
+              <View style={[styles.numero, { backgroundColor: cores.vidro.base }]}>
                 <Texto estilo="Texto/Botões e rótulos">{numeros[b.id]}</Texto>
               </View>
             ) : b.tipo === 'tarefa' ? (
@@ -279,7 +279,7 @@ export function BarraBlocos({ editor }: { editor: Editor }) {
   const { cores } = useTema();
   const focado = editor.blocos.find((b) => b.id === editor.focado);
   return (
-    <View style={[styles.barra, { backgroundColor: cores.bg.raised, borderTopColor: cores.border.subtle }]}>
+    <View style={[styles.barra, { backgroundColor: cores.vidro.base, borderTopColor: cores.border.subtle }]}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" contentContainerStyle={styles.barraTrilho}>
         {tiposDeBloco.map((t) => {
           const ativo = focado?.tipo === t.tipo;

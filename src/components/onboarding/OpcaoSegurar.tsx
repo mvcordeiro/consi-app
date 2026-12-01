@@ -80,7 +80,7 @@ export function OpcaoSegurar({ Icone, texto, duracaoMs, esmaecida, onInicio, onC
           style={[
             styles.preenchimento,
             {
-              backgroundColor: cores.bg.raised,
+              backgroundColor: cores.vidro.base,
               width: progresso.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
             },
           ]}

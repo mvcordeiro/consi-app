@@ -69,7 +69,7 @@ function BlocoVisivel({ bloco: b, numero, onAlternar }: { bloco: Bloco; numero?:
       return b.imagem ? (
         <ImagemLocal
           source={typeof b.imagem === 'string' ? { uri: b.imagem } : b.imagem}
-          style={[styles.imagem, { aspectRatio: b.proporcao ?? 4 / 3, backgroundColor: cores.bg.raised }]}
+          style={[styles.imagem, { aspectRatio: b.proporcao ?? 4 / 3, backgroundColor: cores.vidro.base }]}
           resizeMode="cover"
           accessibilityIgnoresInvertColors
         />
@@ -88,7 +88,7 @@ function BlocoVisivel({ bloco: b, numero, onAlternar }: { bloco: Bloco; numero?:
     case 'numerada':
       return (
         <View style={styles.item}>
-          <View style={[styles.numero, { backgroundColor: cores.bg.raised }]}>
+          <View style={[styles.numero, { backgroundColor: cores.vidro.base }]}>
             <Texto estilo="Texto/Botões e rótulos">{numero}</Texto>
           </View>
           <Texto estilo={estilo} style={styles.flex}>
@@ -125,7 +125,7 @@ function BlocoVisivel({ bloco: b, numero, onAlternar }: { bloco: Bloco; numero?:
       );
     case 'dica':
       return (
-        <View style={[styles.dica, { backgroundColor: cores.bg.sunken }]}>
+        <View style={[styles.dica, { backgroundColor: cores.vidro.suave }]}>
           <Icone nome="lampada" tamanho={20} />
           <Texto estilo={estilo} style={styles.flex}>
             {b.texto}

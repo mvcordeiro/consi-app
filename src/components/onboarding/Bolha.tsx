@@ -86,7 +86,7 @@ export function Bolha({ Icone, rotulo, tamanho, larguraRotulo, selecionada, onPr
           borderColor: cores.border.focus,
           // combinado: selecionada usa a superfície elevada do modo (bg/raised), não a cor secundária
           borderWidth: selecionada ? borderWidth.thick : borderWidth.thin,
-          backgroundColor: selecionada ? cores.bg.raised : 'transparent',
+          backgroundColor: selecionada ? cores.vidro.ativo : cores.vidro.suave,
         },
       ]}
     >

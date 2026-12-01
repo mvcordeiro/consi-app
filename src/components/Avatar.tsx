@@ -58,7 +58,7 @@ export function Avatar({ tamanho = 40, foto, iniciais = '', borda = tamanho !== 
         styles.base,
         styles.centro,
         base,
-        { backgroundColor: cores.bg.sunken, borderWidth: borderWidth.thin, borderColor: cores.border.subtle },
+        { backgroundColor: cores.vidro.suave, borderWidth: borderWidth.thin, borderColor: cores.vidro.borda },
       ]}
     >
       <Texto estilo={estiloIniciais[tamanho]} style={styles.centroTexto}>

@@ -33,7 +33,7 @@ export function CampoTexto({ ref, rotulo, acessibilidade, titulo, erro, alturaMi
       ? { borderWidth: borderWidth.thin, borderColor: cores.feedback.error }
       : foco
         ? { borderWidth: borderWidth.thick, borderColor: cores.border.focus }
-        : { borderWidth: borderWidth.thin, borderColor: cores.border.subtle };
+        : { borderWidth: borderWidth.thin, borderColor: cores.vidro.borda };
   // O padding compensa a borda mais grossa do foco, para o texto não pular.
   const recuo = inset.sm - (borda.borderWidth - borderWidth.thin);
 
@@ -51,7 +51,7 @@ export function CampoTexto({ ref, rotulo, acessibilidade, titulo, erro, alturaMi
           borda,
           {
             paddingHorizontal: recuo,
-            backgroundColor: desabilitado ? cores.bg.disabled : cores.bg['brand-raised'],
+            backgroundColor: desabilitado ? cores.vidro.suave : cores.vidro.base,
             minHeight: alturaMinima ?? 40,
           },
         ]}

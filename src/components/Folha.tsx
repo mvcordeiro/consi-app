@@ -78,7 +78,7 @@ export function Folha({ visivel, onFechar, titulo, descricao, children }: Props)
           style={[
             styles.folha,
             {
-              backgroundColor: cores.bg.raised,
+              backgroundColor: cores.vidro.painel,
               // Com o teclado aberto, a folha sobe acima dele e cabe no que sobra da tela.
               paddingBottom: (teclado > 0 ? teclado : bottom) + inset.lg,
               // A altura máxima desconta o teclado para o topo da folha não sair da tela.
@@ -123,7 +123,7 @@ export function ItemFolha({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.item, { backgroundColor: pressed ? cores.bg.base : 'transparent' }]}
+      style={({ pressed }) => [styles.item, { backgroundColor: pressed ? cores.vidro.ativo : 'transparent' }]}
     >
       {icone ? <View style={styles.icone}>{icone(cor)}</View> : null}
       <Texto estilo="Texto/Médio" cor={cor}>
