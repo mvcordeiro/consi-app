@@ -61,7 +61,7 @@ export default function Inicio() {
 
   return (
     <View style={styles.flex}>
-    <FundoGranulado contexto="home" />
+      <FundoGranulado contexto="home" />
     <ScrollView
       ref={(r: unknown) => {
         rolagem.current = r as typeof rolagem.current;

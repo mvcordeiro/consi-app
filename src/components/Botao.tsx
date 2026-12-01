@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 
 import { borderWidth, duration, easing, gap, inset, radius, useTema, type Cores } from '@/theme';
-import { desfoqueVidro, vidroPorModo } from '@/theme/vidro';
+import { desfoqueVidro } from '@/theme/vidro';
 
 import { Texto } from './Texto';
 
@@ -58,8 +58,8 @@ export function Botao({
   onPressOut,
   ...rest
 }: Props) {
-  const { cores, modo } = useTema();
-  const vidro = vidroPorModo[modo];
+  const { cores } = useTema();
+  const vidro = cores.vidro;
   const desabilitado = disabled || estado === 'desabilitado';
   // `disabled` também mostra o estado Desabilitado do componente (não só bloqueia o toque).
   const estadoVisual: EstadoBotao = desabilitado || apagado ? 'desabilitado' : estado;
@@ -139,7 +139,7 @@ export function Botao({
 
 type EstadoVisual = EstadoBotao | 'ativo';
 
-function aparencia(c: Cores, vidro: (typeof vidroPorModo)['light'], estilo: EstiloBotao, estado: EstadoVisual) {
+function aparencia(c: Cores, vidro: Cores['vidro'], estilo: EstiloBotao, estado: EstadoVisual) {
   const contorno = (cor: string) => ({ borderWidth: borderWidth.thin, borderColor: cor });
   if (estilo === 'primario') {
     switch (estado) {

@@ -3,7 +3,7 @@ import { useCallback, useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import { useDerivedValue, useFrameCallback, useSharedValue, type FrameInfo, type SharedValue } from 'react-native-reanimated';
 
-import { graoFundo, type ReceitaFundo } from '@/theme/fundos';
+import { graoFundo, opacidadeGrao, opacidadeMancha, type ReceitaFundo } from '@/theme/fundos';
 import type { Modo } from '@/theme/tokens';
 
 export type PropsCamada = {
@@ -34,7 +34,7 @@ function Mancha({ mancha, modo, indice, tempo }: {
   return (
     <Group transform={transform}>
       <Oval x={mancha.x} y={mancha.y} width={mancha.largura} height={mancha.altura}
-        color={mancha.cor[modo]} opacity={Math.min(0.92, mancha.opacidade * 1.5)}>
+        color={mancha.cor[modo]} opacity={opacidadeMancha(mancha.opacidade)}>
         <BlurMask blur={mancha.desfoque / 3} style="normal" respectCTM />
       </Oval>
     </Group>
@@ -66,7 +66,7 @@ export function CamadaFundo({ receita, modo, largura, altura, mover, grao }: Pro
         ))}
       </Group>
       {grao ? (
-        <Fill blendMode="overlay" opacity={graoFundo.intensidade[modo] * 1.5}>
+        <Fill blendMode="overlay" opacity={opacidadeGrao(modo)}>
           <FractalNoise freqX={graoFundo.tamanho} freqY={graoFundo.tamanho}
             octaves={2} seed={42} tileWidth={0} tileHeight={0} />
         </Fill>

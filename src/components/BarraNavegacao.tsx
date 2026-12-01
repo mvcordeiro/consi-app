@@ -4,7 +4,7 @@ import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { borderWidth, duration, easing, inset, radius, size, spaceFixo as space, useTema } from '@/theme';
-import { desfoqueVidro, vidroPorModo } from '@/theme/vidro';
+import { desfoqueVidro } from '@/theme/vidro';
 
 import IconeAjustes from '../../assets/home/icone-ajustes.svg';
 import IconeDiario from '../../assets/home/icone-diario.svg';
@@ -41,8 +41,8 @@ export function useEspacoBarra() {
  * Cinco itens mutuamente exclusivos; o ativo ganha um círculo de vidro mais evidente.
  */
 export function BarraNavegacao({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
-  const { cores, modo } = useTema();
-  const vidro = vidroPorModo[modo];
+  const { cores } = useTema();
+  const vidro = cores.vidro;
   const { bottom } = useSafeAreaInsets();
   const { imersivo: imersivoHome, saida: saidaHome } = useModoImersivo();
   // o modo imersivo é da Início: em qualquer outra aba a barra fica sempre no lugar
@@ -109,7 +109,7 @@ function Item({
   icone: ReactNode;
   onPress: () => void;
 }) {
-  const { modo } = useTema();
+  const { cores } = useTema();
   const [v] = useState(() => new Animated.Value(ativo ? 1 : 0));
 
   useEffect(() => {
@@ -134,7 +134,7 @@ function Item({
           StyleSheet.absoluteFill,
           styles.fundoAtivo,
           {
-            backgroundColor: vidroPorModo[modo].ativo,
+            backgroundColor: cores.vidro.ativo,
             opacity: v,
             transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }],
           },

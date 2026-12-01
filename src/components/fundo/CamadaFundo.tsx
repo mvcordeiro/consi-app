@@ -1,6 +1,6 @@
 import { useId } from 'react';
 
-import { graoFundo, type ReceitaFundo } from '@/theme/fundos';
+import { graoFundo, opacidadeGrao, opacidadeMancha, type ReceitaFundo } from '@/theme/fundos';
 import type { Modo } from '@/theme/tokens';
 
 type Props = {
@@ -53,7 +53,7 @@ export function CamadaFundo({ receita, modo, mover, grao }: Props) {
       {receita.manchas.map((m, i) => (
         <ellipse key={i} className="consi-mancha" cx={m.x + m.largura / 2} cy={m.y + m.altura / 2}
           rx={(m.largura + m.desfoque) / 2} ry={(m.altura + m.desfoque) / 2}
-          fill={`url(#${id}-mancha-${i})`} opacity={Math.min(0.92, m.opacidade * 1.5)}
+          fill={`url(#${id}-mancha-${i})`} opacity={opacidadeMancha(m.opacidade)}
           style={{
             animation: `consi-deriva ${CICLOS[i % CICLOS.length]}s ease-in-out infinite`,
             animationPlayState: mover ? 'running' : 'paused',
@@ -62,7 +62,7 @@ export function CamadaFundo({ receita, modo, mover, grao }: Props) {
       ))}
       {grao ? (
         <rect width="390" height="844" filter={`url(#${id}-grao)`}
-          opacity={graoFundo.intensidade[modo] * 1.5} style={{ mixBlendMode: 'overlay' }} />
+          opacity={opacidadeGrao(modo)} style={{ mixBlendMode: 'overlay' }} />
       ) : null}
     </svg>
   );

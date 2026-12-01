@@ -137,18 +137,6 @@ export const fundos = {
       { x: -40, y: 640, largura: 480, altura: 260, desfoque: 100, opacidade: 0.8, cor: { light: '#f4ceac', dark: '#5f3825' } },
     ],
   },
-  'emocao/neutra': {
-    gradiente: [
-      { parada: 0, cor: { light: '#e2e2df', dark: '#596060' } },
-      { parada: 0.4, cor: { light: '#dadcda', dark: '#485355' } },
-      { parada: 0.74, cor: { light: '#d2d5d4', dark: '#39444a' } },
-      { parada: 1, cor: { light: '#c9cccd', dark: '#25303a' } },
-    ],
-    manchas: [
-      { x: 40, y: 200, largura: 324, altura: 250, desfoque: 120, opacidade: 0.52, cor: { light: '#e6e3df', dark: '#636261' } },
-      { x: 60, y: 480, largura: 285, altura: 190, desfoque: 108, opacidade: 0.42, cor: { light: '#dce0df', dark: '#4d5b61' } },
-    ],
-  },
 } satisfies Record<string, ReceitaFundo>;
 
 export const graoFundo = { tamanho: 0.6, intensidade: { light: 0.12, dark: 0.18 } } as const;
@@ -176,3 +164,10 @@ export function receitaDeFundo(contexto: ContextoFundo, emocaoDeHoje?: string): 
   const chave = emocaoDeHoje ? fundosPorEmocao.get(idEmocaoAtual(emocaoDeHoje)) : undefined;
   return fundos[chave ?? contexto];
 }
+
+/**
+ * O Figma desenha as manchas com desfoque de camada, que esvazia a cor; no app o desfoque
+ * é uma máscara (Skia) ou um degradê radial (web), por isso a opacidade sobe 1,5× e para em 0,92.
+ */
+export const opacidadeMancha = (opacidade: number) => Math.min(0.92, opacidade * 1.5);
+export const opacidadeGrao = (modo: Modo) => graoFundo.intensidade[modo] * 1.5;

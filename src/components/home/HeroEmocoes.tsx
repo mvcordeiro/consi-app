@@ -26,6 +26,7 @@ import {
   type Emocao,
   type RegistroEmocao,
 } from '@/data/emocoes';
+import { useMovimentoReduzido } from '@/data/preferencias';
 import { saudacaoDaVez, textoDaSaudacao, type Saudacao } from '@/data/saudacoes';
 import { duration, easing, radius, spaceFixo as space, useTema } from '@/theme';
 
@@ -377,7 +378,6 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
             <Texto estilo="Títulos/Pequeno">Leve a emoção até aqui</Texto>
             <Texto estilo="Títulos/Pequeno">↓</Texto>
           </Animated.View>
-          <EscolhaEmocoes
         ) : null}
       </Animated.View>
       {/* Completa os 100vh no modo imersivo (a seção de baixo fica fora da tela); o boneco não muda de lugar no layout */}
@@ -386,6 +386,7 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
       {/* Emoções */}
       {escolhendo ? (
         <>
+          <EscolhaEmocoes
             lugares={lugares}
             cabeca={cabeca}
             aparecer={nuvem}
@@ -420,8 +421,10 @@ function Entrada({ animar, atraso, children }: { animar: boolean; atraso: number
 function BolhaFlutuante() {
   const { cores } = useTema();
   const [v] = useState(() => new Animated.Value(0));
+  const parado = useMovimentoReduzido();
 
   useEffect(() => {
+    if (parado) return;
     const meia = (para: number) =>
       Animated.timing(v, { toValue: para, duration: 1000, easing: Easing.inOut(Easing.ease), useNativeDriver: nativo });
     const loop = Animated.loop(Animated.sequence([meia(1), meia(0)]));
@@ -430,7 +433,7 @@ function BolhaFlutuante() {
       clearTimeout(t);
       loop.stop();
     };
-  }, [v]);
+  }, [v, parado]);
 
   return (
     <Animated.View
