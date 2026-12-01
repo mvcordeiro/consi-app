@@ -13,7 +13,7 @@ export function OrigemReflexao({ titulo, style }: { titulo: string; style?: Styl
   const { cores } = useTema();
   return (
     <View
-      style={[styles.caixa, { backgroundColor: cores.vidro.base, borderColor: cores.border.focus }, style]}
+      style={[styles.caixa, { backgroundColor: cores.vidro.base, borderColor: cores.vidro.borda }, style]}
       accessible
       accessibilityLabel={`Você veio de Reflexões: ${titulo}`}
     >

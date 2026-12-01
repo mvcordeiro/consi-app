@@ -33,7 +33,7 @@ export function Filtro({ rotulo, ativo = false, icone, iconeDireita, tracejado =
       style={({ pressed }) => [
         styles.base,
         {
-          backgroundColor: ativo ? cores.vidro.ativo : cores.vidro.suave,
+          backgroundColor: ativo ? cores.bg.selected : cores.vidro.suave,
           borderColor: cores.vidro.borda,
           borderStyle: tracejado ? 'dashed' : 'solid',
           opacity: pressed ? 0.8 : 1,

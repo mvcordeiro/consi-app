@@ -145,7 +145,7 @@ export function ComeceAEscrever({
 }) {
   const { cores } = useTema();
   return (
-    <View style={[styles.comece, { backgroundColor: cores.bg.base }]}>
+    <View style={[styles.comece, { backgroundColor: cores.vidro.base }]}>
       <Pressable onPress={onEscrever} accessibilityRole="button" style={styles.flex}>
         <Texto estilo="Texto/Médio" cor={cores.text.tertiary}>
           Comece a escrever

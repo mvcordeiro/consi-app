@@ -169,14 +169,14 @@ export default function DiaAberto() {
 
         {reflexao ? <OrigemReflexao titulo={reflexao} style={styles.origem} /> : null}
         {busca !== null ? (
-          <View style={[styles.busca, { backgroundColor: cores.bg.base, borderColor: cores.border.focus }]}>
+          <View style={[styles.busca, { backgroundColor: cores.vidro.base, borderColor: cores.vidro.borda }]}>
             <TextInput
               autoFocus
               value={busca}
               onChangeText={setBusca}
               placeholder="Buscar neste dia"
               placeholderTextColor={cores.text.tertiary}
-              selectionColor={cores.action.primary.default}
+              selectionColor={cores.tinta.primary.default}
               style={[tipografia['Texto/Pequeno'], styles.entradaBusca, { color: cores.text.primary }]}
             />
           </View>
@@ -304,7 +304,7 @@ function LinhaMomento({
             {momento.marcadores?.length ? (
               <View style={styles.marcadores}>
                 {momento.marcadores.map((m) => (
-                  <Etiqueta key={m} rotulo={m} fundo={cores.bg.base} />
+                  <Etiqueta key={m} rotulo={m} fundo={cores.vidro.base} />
                 ))}
               </View>
             ) : null}

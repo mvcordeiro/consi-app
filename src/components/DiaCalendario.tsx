@@ -31,7 +31,7 @@ export function DiaCalendario({ semana, dia, selecionado, onPress }: Props) {
         selecionado
           ? {
               backgroundColor: cores.vidro.ativo,
-              borderColor: cores.border.focus,
+              borderColor: cores.vidro.borda,
               borderWidth: borderWidth.thin,
             }
           : { backgroundColor: cores.vidro.base },

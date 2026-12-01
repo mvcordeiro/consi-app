@@ -145,7 +145,7 @@ export default function ConversaTela() {
         </ScrollView>
 
         {permitido ? (
-          <View style={[styles.rodape, { borderTopColor: cores.border.subtle, backgroundColor: cores.bg.base }]}>
+          <View style={[styles.rodape, { borderTopColor: cores.vidro.borda, backgroundColor: cores.vidro.painel }]}>
             {respondendo ? (
               <View style={[styles.faixa, { backgroundColor: cores.bg.raised }]}>
                 <Icone nome="responder" tamanho={16} cor={cores.text.secondary} />

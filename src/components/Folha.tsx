@@ -3,6 +3,7 @@ import { Animated, Easing, Keyboard, Modal, Platform, Pressable, StyleSheet, Vie
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { duration, easing, inset, radius, space, useTema } from '@/theme';
+import { desfoqueForte } from '@/theme/vidro';
 
 import { Texto } from './Texto';
 
@@ -78,6 +79,7 @@ export function Folha({ visivel, onFechar, titulo, descricao, children }: Props)
           style={[
             styles.folha,
             {
+              ...desfoqueForte,
               backgroundColor: cores.vidro.painel,
               // Com o teclado aberto, a folha sobe acima dele e cabe no que sobra da tela.
               paddingBottom: (teclado > 0 ? teclado : bottom) + inset.lg,

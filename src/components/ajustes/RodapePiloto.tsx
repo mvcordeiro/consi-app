@@ -84,7 +84,7 @@ export function RodapePiloto() {
             hitSlop={8}
             accessibilityRole="link"
             accessibilityLabel="Avaliar o piloto"
-            style={({ pressed }) => [styles.link, { borderColor: cores.border.focus, opacity: pressed ? 0.7 : 1 }]}
+            style={({ pressed }) => [styles.link, { borderColor: cores.vidro.borda, opacity: pressed ? 0.7 : 1 }]}
           >
             <Icone nome="lista-tarefas" tamanho={14} cor={cores.text.primary} />
             <Texto estilo="Legenda/Pequena">Avaliar o piloto</Texto>

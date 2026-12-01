@@ -116,7 +116,7 @@ export function Botao({
                   StyleSheet.absoluteFill,
                   styles.cheio,
                   {
-                    backgroundColor: vidro.ativo,
+                    backgroundColor: cores.action.primary.default,
                     opacity: cheio,
                     transform: [{ scale: cheio.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) }],
                   },
@@ -144,7 +144,7 @@ function aparencia(c: Cores, vidro: Cores['vidro'], estilo: EstiloBotao, estado:
   if (estilo === 'primario') {
     switch (estado) {
       case 'ativo':
-        return { backgroundColor: vidro.ativo, borderColor: vidro.borda };
+        return { backgroundColor: c.action.primary.pressed, borderColor: vidro.borda };
       case 'aviso':
         return { backgroundColor: c.bg['warning-subtle'] };
       case 'sucesso':
@@ -154,7 +154,8 @@ function aparencia(c: Cores, vidro: Cores['vidro'], estilo: EstiloBotao, estado:
       case 'desabilitado':
         return { backgroundColor: c.bg.disabled };
       default:
-        return { backgroundColor: vidro.base, borderColor: vidro.borda };
+        // vidro com o tom do acento (azul no Dark, laranja no Light)
+        return { backgroundColor: c.action.primary.default, borderColor: vidro.borda };
     }
   }
   switch (estado) {

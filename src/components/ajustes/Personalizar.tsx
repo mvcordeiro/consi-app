@@ -48,7 +48,7 @@ function Opcoes<T extends string>({ lista, atual, onEscolher }: { lista: [T, str
 function Radio({ ativo }: { ativo: boolean }) {
   const { cores } = useTema();
   return (
-    <View style={[styles.radio, { borderColor: ativo ? cores.action.primary.default : cores.border.focus }]}>
+    <View style={[styles.radio, { borderColor: ativo ? cores.tinta.primary.default : cores.border.focus }]}>
       {ativo ? <View style={[styles.radioMiolo, { backgroundColor: cores.action.primary.default }]} /> : null}
     </View>
   );
@@ -79,7 +79,7 @@ function CartaoEscolha({
       style={({ pressed }) => [
         styles.cartao,
         {
-          borderColor: ativo ? cores.action.primary.default : cores.border.subtle,
+          borderColor: ativo ? cores.tinta.primary.default : cores.border.subtle,
           backgroundColor: cores.vidro.base,
           opacity: pressed ? 0.85 : 1,
         },
@@ -222,7 +222,7 @@ function AbrirEm() {
                   <Icone
                     width={22}
                     height={22}
-                    corTraco={ativo ? cores.action.primary.default : cores.action.neutral.default}
+                    corTraco={ativo ? cores.tinta.primary.default : cores.action.neutral.default}
                   />
                 ) : null}
               </View>

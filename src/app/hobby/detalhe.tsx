@@ -116,7 +116,7 @@ export default function Detalhe() {
           <Texto estilo="Títulos/Grande">{a.titulo}</Texto>
           {minha?.criadaPorMim ? null : (
             <View style={styles.autor}>
-              <Avatar tamanho={24} foto={autor.foto} iniciais={autor.iniciais} />
+              <Avatar tamanho={24} foto={autor.foto} iniciais={autor.iniciais} consi={autor.usuario === 'Consi'} />
               <Texto estilo="Texto/Pequeno" cor={cores.text.secondary} style={styles.flex}>
                 {minha?.remixDe
                   ? `Remix seu de ${minha.remixDe.usuario}`
@@ -158,7 +158,7 @@ export default function Detalhe() {
               style={({ pressed }) => [
                 styles.cartao,
                 styles.linhaConversa,
-                { backgroundColor: cores.bg.raised, borderColor: cores.border.focus, opacity: pressed ? 0.85 : 1 },
+                { backgroundColor: cores.bg.raised, borderColor: cores.vidro.borda, opacity: pressed ? 0.85 : 1 },
               ]}
             >
               <Icone nome="conversa" />
@@ -233,7 +233,7 @@ export default function Detalhe() {
                 onPress={() => irPara.editarAtividade(minha.id)}
                 accessibilityRole="button"
                 accessibilityLabel={minha.criadaPorMim ? 'Editar' : 'Editar (remix)'}
-                style={[styles.botaoIcone, { borderColor: cores.border.focus }]}
+                style={[styles.botaoIcone, { borderColor: cores.vidro.borda }]}
               >
                 <Icone nome="lapis" />
               </Pressable>

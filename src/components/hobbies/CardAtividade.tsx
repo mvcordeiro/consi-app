@@ -144,7 +144,7 @@ export function CardAtividade({
           <BotaoCard
             esticar={false}
             style={styles.conversa}
-            fundo={cores.bg.base}
+            fundo={cores.vidro.base}
             icone={<Icone nome="texto-quadrado" />}
             acessibilidade={`Suas atualizações de ${atividade.titulo}`}
             onPress={onAtualizacoes}

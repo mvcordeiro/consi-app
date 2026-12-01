@@ -69,7 +69,7 @@ export function FolhaIcone({
                   style={({ pressed }) => [
                     styles.opcao,
                     {
-                      backgroundColor: ativo ? cores.action.primary.default : cores.bg.base,
+                      backgroundColor: ativo ? cores.action.primary.default : cores.vidro.base,
                       opacity: pressed ? 0.8 : 1,
                     },
                   ]}

@@ -58,7 +58,7 @@ export default function Busca() {
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'left', 'right']}>
       <View style={styles.topo}>
-        <View style={[styles.campo, { backgroundColor: cores.bg.raised, borderColor: cores.border.focus }]}>
+        <View style={[styles.campo, { backgroundColor: cores.bg.raised, borderColor: cores.vidro.borda }]}>
           <IconeLupa width={18.8} height={20} corTraco={cores.icon.primary} />
           <TextInput
             autoFocus
@@ -66,8 +66,8 @@ export default function Busca() {
             onChangeText={setTermo}
             placeholder="Buscar palavras, pessoas, lugares"
             placeholderTextColor={cores.text.tertiary}
-            selectionColor={cores.action.primary.default}
-            cursorColor={cores.action.secondary.default}
+            selectionColor={cores.tinta.primary.default}
+            cursorColor={cores.tinta.secondary.default}
             returnKeyType="search"
             accessibilityLabel="Buscar no diário"
             style={[tipografia['Texto/Pequeno'], styles.entrada, { color: cores.text.primary }]}

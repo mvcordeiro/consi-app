@@ -172,7 +172,7 @@ function ItemComentario({ comentario, acoes }: { comentario: Comentario; acoes: 
           onAccessibilityAction={(e) => (e.nativeEvent.actionName === 'responder' ? acoes.onResponder(c) : segurar())}
           style={({ pressed }) => [styles.item, pressed && { backgroundColor: cores.vidro.base }]}
         >
-          <Avatar tamanho={24} foto={c.autor.foto} iniciais={c.autor.iniciais} />
+          <Avatar tamanho={24} foto={c.autor.foto} iniciais={c.autor.iniciais} consi={c.autor.usuario === 'Consi'} />
           <View style={styles.corpo}>
             <View style={styles.cabecalho}>
               <Texto estilo="Texto/Botões e rótulos">{c.autor.usuario}</Texto>

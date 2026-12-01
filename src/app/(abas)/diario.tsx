@@ -197,13 +197,13 @@ function PaginaDeHoje({
   const hoje = new Date();
   return (
     <Aparecer deslocamento={8} duracao={600}>
-      <View style={[styles.pagina, { backgroundColor: cores.bg.raised, borderColor: cores.border.focus }]}>
+      <View style={[styles.pagina, { backgroundColor: cores.bg.raised, borderColor: cores.vidro.borda }]}>
         <View style={styles.paginaTopo}>
           <Texto estilo="Legenda/Pequena" cor={cores.text.accent}>
             Hoje · {DIAS_SEMANA[hoje.getDay()]}, {hoje.getDate()}
           </Texto>
           <Pressable onPress={onTrocarPergunta} hitSlop={10} accessibilityRole="button" accessibilityLabel="Outra pergunta">
-            <Icone nome="sincronizar-setas" cor={cores.action.primary.default} />
+            <Icone nome="sincronizar-setas" cor={cores.tinta.primary.default} />
           </Pressable>
         </View>
         <Pressable onPress={() => onNovo({ pergunta })} accessibilityRole="button">

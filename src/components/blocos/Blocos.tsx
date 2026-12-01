@@ -125,7 +125,7 @@ function BlocoVisivel({ bloco: b, numero, onAlternar }: { bloco: Bloco; numero?:
       );
     case 'dica':
       return (
-        <View style={[styles.dica, { backgroundColor: cores.vidro.suave }]}>
+        <View style={[styles.dica, { backgroundColor: cores.vidro.base, borderColor: cores.vidro.borda, borderWidth: StyleSheet.hairlineWidth }]}>
           <Icone nome="lampada" tamanho={20} />
           <Texto estilo={estilo} style={styles.flex}>
             {b.texto}
@@ -144,7 +144,7 @@ export function CaixaTarefa({ feito }: { feito: boolean }) {
     <View
       style={[
         styles.caixa,
-        { borderColor: feito ? cores.action.primary.default : cores.border.focus },
+        { borderColor: feito ? cores.tinta.primary.default : cores.border.focus },
         feito && { backgroundColor: cores.action.primary.default },
       ]}
     >

@@ -92,7 +92,7 @@ export function Segurar({ onRevelar }: PropsMecanica) {
         >
           <Animated.View style={[styles.botao, { transform: [{ scale: escala }] }]}>
             <Svg width={TAM} height={TAM} style={StyleSheet.absoluteFill}>
-              <Circle cx={TAM / 2} cy={TAM / 2} r={RAIO} stroke={cores.action.primary.pressed} strokeWidth={TRACO} fill={cores.action.primary.default} />
+              <Circle cx={TAM / 2} cy={TAM / 2} r={RAIO} stroke={cores.tinta.primary.pressed} strokeWidth={TRACO} fill={cores.tinta.primary.default} />
               <Circle
                 cx={TAM / 2}
                 cy={TAM / 2}

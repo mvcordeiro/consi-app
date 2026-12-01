@@ -46,9 +46,9 @@ export function OpcoesTimer({ grupo, onMudar }: { grupo: Grupo; onMudar: (g: Par
                 style={({ pressed }) => [
                   styles.estilo,
                   {
-                    backgroundColor: cores.vidro.base,
-                    borderColor: ativo ? cores.border.focus : 'transparent',
-                    borderWidth: ativo ? borderWidth.thick : borderWidth.thin,
+                    backgroundColor: ativo ? cores.bg.selected : cores.vidro.base,
+                    borderColor: cores.vidro.borda,
+                    borderWidth: borderWidth.thin,
                     opacity: pressed ? 0.85 : 1,
                   },
                 ]}
@@ -68,7 +68,7 @@ export function OpcoesTimer({ grupo, onMudar }: { grupo: Grupo; onMudar: (g: Par
   );
 }
 
-/** Miniatura do timer como ele aparece por cima do app (o mesmo desenho do Bolha.kt). */
+/** Miniatura do timer como ele aparece por cima do app, na versão do tema atual. */
 export function PreviaTimer({ estilo }: { estilo: EstiloTimer }) {
   const { cores } = useTema();
   const base = [styles.timer, { backgroundColor: cores.timer.bg, borderColor: cores.timer.border }];

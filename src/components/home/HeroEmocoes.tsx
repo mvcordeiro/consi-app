@@ -56,6 +56,8 @@ const ETIQUETAS_EXPANDIDAS = 5;
 const OPACIDADE_EMOCAO = 0.5;
 /** Quanto o texto da saudação pode subir quando as etiquetas expandem (do respiro de 88 px acima dele). */
 const RESPIRO_TEXTO = 72;
+/** Altura de uma linha de etiquetas (Texto/Botões 20 + padding 4 + 4 + borda). */
+const LINHA_ETIQUETAS = 30;
 /** Respiro entre o pé do boneco e a borda de baixo (acima da área segura) no modo imersivo. */
 const RESPIRO_PE = space[8];
 
@@ -204,9 +206,10 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
   };
   const medirEtiquetas = (ev: LayoutChangeEvent) => {
     const h = ev.nativeEvent.layout.height;
-    setEtiquetas((e) => ({ base: verTodas ? e.base : h, atual: h }));
+    setEtiquetas({ base: LINHA_ETIQUETAS, atual: h });
   };
-  const extraEtiquetas = Math.max(0, etiquetas.atual - etiquetas.base);
+  // O layout reserva só uma linha de etiquetas: cada linha a mais sobe o texto, e o boneco fica parado.
+  const extraEtiquetas = Math.max(0, etiquetas.atual - LINHA_ETIQUETAS);
   // O texto sobe o quanto as etiquetas cresceram (até onde há respiro acima dele).
   useEffect(() => {
     Animated.timing(subida, {
@@ -272,7 +275,7 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
         pointerEvents={escolhendo ? 'none' : 'auto'}
         style={[styles.saudacao, { opacity: saudacao, transform: [{ translateY: subida }] }]}
       >
-        <View style={{ opacity: frase ? 1 : 0 }}>
+        <View style={{ opacity: frase ? 1 : 0, alignSelf: 'stretch' }}>
           <TextoAnimado key={frase?.modelo ?? ''} texto={titulo} estilo="Títulos/Grande" atraso={200} />
         </View>
         <TextoAnimado
@@ -282,6 +285,7 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
           atraso={fimTitulo}
         />
         {comEmocao.length ? (
+          <View style={styles.reservaEtiquetas}>
           <View style={styles.etiquetas} onLayout={medirEtiquetas}>
             {visiveis.map(({ r, e }, i) => (
               // aparecem uma a uma depois do subtítulo; as de "•••" entram logo ao abrir
@@ -332,6 +336,7 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
               </Pressable>
               </Entrada>
             ) : null}
+          </View>
           </View>
         ) : null}
       </Animated.View>
@@ -456,11 +461,14 @@ const styles = StyleSheet.create({
   saudacao: {
     alignSelf: 'stretch',
     paddingTop: space[64] + space[24],
-    paddingHorizontal: 22,
+    // mesma margem do cabeçalho: o título vai da borda da marca até a da foto de perfil
+    paddingHorizontal: space[24],
     alignItems: 'center',
     gap: space[12],
   },
-  etiquetas: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space[8] },
+  // reserva uma linha no layout; as outras transbordam e o bloco de texto sobe (subida)
+  reservaEtiquetas: { alignSelf: 'stretch', height: LINHA_ETIQUETAS },
+  etiquetas: { position: 'absolute', left: 0, right: 0, top: 0, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space[8] },
   mais: {
     paddingHorizontal: space[12],
     paddingVertical: space[4],

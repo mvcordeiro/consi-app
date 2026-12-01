@@ -85,7 +85,7 @@ export function Toques({ onRevelar }: PropsMecanica) {
                 {
                   left: o.x - ONDA / 2,
                   top: o.y - ONDA / 2,
-                  borderColor: cores.border.focus,
+                  borderColor: cores.vidro.borda,
                   opacity: o.v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 0] }),
                   transform: [{ scale: o.v.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1.4] }) }],
                 },

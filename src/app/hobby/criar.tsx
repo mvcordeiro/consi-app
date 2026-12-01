@@ -172,7 +172,7 @@ function Formulario({
               onPress={() => setEscolhendoIcone(true)}
               accessibilityRole="button"
               accessibilityLabel="Escolher ícone"
-              style={[styles.icone, { backgroundColor: cores.bg.raised, borderColor: cores.border.focus }]}
+              style={[styles.icone, { backgroundColor: cores.bg.raised, borderColor: cores.vidro.borda }]}
             >
               <IconeHobby hobby={hobby} icone={icone} caixa={32} />
               <View style={[styles.lapis, { backgroundColor: cores.action.primary.default }]}>
@@ -317,7 +317,7 @@ function Formulario({
               setIcone(undefined);
               setEscolhendoIcone(false);
             }}
-            style={[styles.celula, { borderColor: !icone ? cores.border.focus : 'transparent', backgroundColor: cores.bg.base }]}
+            style={[styles.celula, { borderColor: !icone ? cores.vidro.borda : 'transparent', backgroundColor: cores.vidro.base }]}
             accessibilityRole="button"
             accessibilityLabel="Usar o ícone do hobby"
             accessibilityState={{ selected: !icone }}
@@ -337,7 +337,7 @@ function Formulario({
               accessibilityRole="button"
               accessibilityLabel={n}
               accessibilityState={{ selected: icone === n }}
-              style={[styles.celula, { borderColor: icone === n ? cores.border.focus : 'transparent', backgroundColor: cores.bg.base }]}
+              style={[styles.celula, { borderColor: icone === n ? cores.vidro.borda : 'transparent', backgroundColor: cores.vidro.base }]}
             >
               <Icone nome={n} />
             </Pressable>
@@ -347,7 +347,7 @@ function Formulario({
 
       <Folha visivel={previa} onFechar={() => setPrevia(false)} titulo="Prévia do card" descricao="Assim ela aparece em Para você.">
         {/* A folha já é bg/raised: o card da prévia vai em bg/base com borda, para se destacar. */}
-        <View style={[styles.previa, { backgroundColor: cores.bg.base, borderColor: cores.border.subtle }]} pointerEvents="none">
+        <View style={[styles.previa, { backgroundColor: cores.vidro.base, borderColor: cores.border.subtle }]} pointerEvents="none">
           <CardSugestao
             sugestao={{
               id: 'previa',
@@ -397,7 +397,7 @@ function Opcao({
         styles.opcao,
         {
           backgroundColor: ativa ? cores.bg.raised : 'transparent',
-          borderColor: cores.border.focus,
+          borderColor: cores.vidro.borda,
           borderWidth: ativa ? borderWidth.thick : borderWidth.thin,
         },
       ]}

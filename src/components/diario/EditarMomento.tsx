@@ -51,7 +51,7 @@ function Chip({ rotulo, ativo, onPress }: { rotulo: string; ativo?: boolean; onP
       accessibilityRole="button"
       style={({ pressed }) => [
         styles.chip,
-        { backgroundColor: ativo ? cores.bg.selected : cores.bg.base, opacity: pressed ? 0.8 : 1 },
+        { backgroundColor: ativo ? cores.bg.selected : cores.vidro.base, opacity: pressed ? 0.8 : 1 },
       ]}
     >
       <Texto estilo="Texto/Botões e rótulos" textBreakStrategy="simple">{rotulo}</Texto>
@@ -184,7 +184,7 @@ export function EditorMomento({
                     <View
                       style={[
                         styles.anelEmocao,
-                        sel && { borderColor: cores.action.secondary.default, borderWidth: borderWidth.thin, borderStyle: 'dashed' },
+                        sel && { borderColor: cores.tinta.secondary.default, borderWidth: borderWidth.thin, borderStyle: 'dashed' },
                       ]}
                     >
                       <Premo id={e.id} tamanho={sel ? 48 : 42} />
@@ -208,7 +208,7 @@ export function EditorMomento({
             </View>
 
             {ajustarHora ? (
-              <View style={[styles.painel, { backgroundColor: cores.bg.base }]}>
+              <View style={[styles.painel, { backgroundColor: cores.vidro.base }]}>
                 <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
                   Quando foi esse momento?
                 </Texto>
@@ -221,7 +221,7 @@ export function EditorMomento({
             ) : null}
 
             {novoMarcador !== null ? (
-              <View style={[styles.painel, { backgroundColor: cores.bg.base }]}>
+              <View style={[styles.painel, { backgroundColor: cores.vidro.base }]}>
                 <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
                   Marque onde ou com quem você estava
                 </Texto>
@@ -251,7 +251,7 @@ export function EditorMomento({
             ) : null}
 
             {/* Campo · texto */}
-            <View style={[styles.campo, { backgroundColor: cores.bg.base, borderColor: cores.border.focus }]}>
+            <View style={[styles.campo, { backgroundColor: cores.vidro.base, borderColor: cores.vidro.borda }]}>
               <CampoMomento
                 texto={texto}
                 destaques={destaques}

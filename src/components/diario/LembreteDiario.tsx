@@ -59,7 +59,7 @@ function EscolhaHorario({ lembrete, onMudar }: { lembrete: LembreteDiario; onMud
               style={({ pressed }) => [
                 styles.dia,
                 {
-                  backgroundColor: ativo ? cores.bg.selected : cores.bg.base,
+                  backgroundColor: ativo ? cores.bg.selected : cores.vidro.base,
                   borderColor: ativo ? 'transparent' : cores.border.focus,
                   opacity: pressed ? 0.8 : 1,
                 },

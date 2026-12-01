@@ -79,7 +79,7 @@ export default function EntradaMomento() {
           {momento.marcadores?.length ? (
             <View style={styles.marcadores}>
               {momento.marcadores.map((m) => (
-                <Etiqueta key={m} rotulo={m} fundo={cores.bg.base} />
+                <Etiqueta key={m} rotulo={m} fundo={cores.vidro.base} />
               ))}
             </View>
           ) : null}
@@ -90,7 +90,7 @@ export default function EntradaMomento() {
               mesmo desenho do cartão da pergunta no Diário. */}
           {momento.pergunta ? (
             <View
-              style={[styles.pergunta, { backgroundColor: cores.bg.raised, borderColor: cores.border.focus }]}
+              style={[styles.pergunta, { backgroundColor: cores.bg.raised, borderColor: cores.vidro.borda }]}
               accessibilityLabel={
                 momento.origem === 'hobby'
                   ? `Atividade concluída: ${momento.pergunta}`
@@ -106,7 +106,7 @@ export default function EntradaMomento() {
               <Texto estilo="Títulos/Pequeno">{momento.pergunta}</Texto>
             </View>
           ) : null}
-          <View style={[styles.cartao, { backgroundColor: cores.bg.base }]}>
+          <View style={[styles.cartao, { backgroundColor: cores.vidro.base }]}>
             {momento.texto ? (
               <TextoComDestaques texto={momento.texto} destaques={momento.destaques} estilo="Texto/Grande" cor={cores.text.primary} />
             ) : (

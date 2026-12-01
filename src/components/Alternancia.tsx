@@ -39,7 +39,7 @@ export function Alternancia({ ligado, onMudar, rotulo }: Props) {
       style={[
         styles.trilho,
         ligado
-          ? { backgroundColor: cores.vidro.ativo, borderColor: cores.vidro.borda }
+          ? { backgroundColor: cores.action.primary.default, borderColor: cores.vidro.borda }
           : { backgroundColor: cores.vidro.suave, borderColor: cores.border.default },
       ]}
     >

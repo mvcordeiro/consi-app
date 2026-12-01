@@ -149,7 +149,7 @@ function DiaNaTrilha({
   const rotulo = (
     <View style={styles.rotulo}>
       {hoje ? (
-        <Texto estilo="Legenda/Pequena" cor={cores.action.secondary.default} style={styles.hoje}>
+        <Texto estilo="Legenda/Pequena" cor={cores.text.secondary} style={styles.hoje}>
           HOJE
         </Texto>
       ) : null}

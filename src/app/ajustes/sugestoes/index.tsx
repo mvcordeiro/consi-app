@@ -113,7 +113,7 @@ export default function Sugestoes() {
           contentContainerStyle={estilosLista.conteudo}
           ItemSeparatorComponent={Divisoria}
           ListHeaderComponent={cabecalho}
-          refreshControl={<RefreshControl refreshing={atualizando} onRefresh={recarregar} tintColor={cores.action.primary.default} />}
+          refreshControl={<RefreshControl refreshing={atualizando} onRefresh={recarregar} tintColor={cores.tinta.primary.default} />}
           renderItem={({ item }) => (
             <CardSugestao
               sugestao={item}

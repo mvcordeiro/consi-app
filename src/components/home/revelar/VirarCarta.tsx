@@ -110,7 +110,7 @@ export function VirarCarta({ onRevelar, onArrastando, hobbyPrevia }: PropsMecani
       <Animated.View style={{ opacity: opFrente, transform: [{ perspective: 900 }, { rotateY: frente }] }}>
         <Casca style={[styles.altura, { backgroundColor: cores.action.primary.default, borderColor: cores.action.primary.pressed }]}>
           <View style={[styles.moldura, { borderColor: cores.text.primary }]} pointerEvents="none" />
-          <View style={[styles.selo, { backgroundColor: cores.bg.base }]}>
+          <View style={[styles.selo, { backgroundColor: cores.vidro.base }]}>
             <IconeHobbies width={28} height={28} corTraco={cores.text.primary} />
           </View>
           <Texto estilo="Títulos/Médio" style={styles.centro}>

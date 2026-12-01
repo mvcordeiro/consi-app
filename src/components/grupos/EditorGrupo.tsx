@@ -94,7 +94,7 @@ export function EditorGrupo({ inicial, novo }: Props) {
               style={[styles.iconeGrande, { backgroundColor: fundoDoTom(cores, MODOS[g.modo].tom) }]}
             >
               <Icone nome={g.icone} tamanho={32} />
-              <View style={[styles.lapis, { backgroundColor: cores.vidro.base, borderColor: cores.border.focus }]}>
+              <View style={[styles.lapis, { backgroundColor: cores.vidro.base, borderColor: cores.vidro.borda }]}>
                 <Icone nome="lapis" tamanho={12} />
               </View>
             </Pressable>
@@ -504,7 +504,7 @@ function PreviaPausa({ grupo }: { grupo: Grupo }) {
       PRÉVIA DA PAUSA
     </Texto>
     <View style={[styles.previa, { backgroundColor: cores.vidro.suave, borderColor: cores.border.subtle }]}>
-      <View style={[styles.contagem, { borderColor: cores.border.focus }]}>
+      <View style={[styles.contagem, { borderColor: cores.vidro.borda }]}>
         <Texto estilo="Títulos/Médio">{grupo.pausaSegundos}s</Texto>
       </View>
       <Texto estilo="Títulos/Médio" style={styles.centro}>
@@ -689,7 +689,7 @@ function FolhaMensagem({
           titulo="Frases filosóficas"
           descricao={descricaoFrases}
           icone={<Icone nome="aspas" tamanho={20} />}
-          fundo={cores.bg.base}
+          fundo={cores.vidro.base}
           onPress={() => onEscolher(null, periodo)}
           acessorio={
             <Pressable
@@ -730,7 +730,7 @@ function FolhaMensagem({
           </Aparecer>
         ) : null}
         {MENSAGENS_PRONTAS.map((m) => (
-          <Opcao key={m} ativo={!filosofica && m === atual} titulo={m} descricao="" fundo={cores.bg.base} onPress={() => onEscolher(m)} />
+          <Opcao key={m} ativo={!filosofica && m === atual} titulo={m} descricao="" fundo={cores.vidro.base} onPress={() => onEscolher(m)} />
         ))}
         <CampoTexto
           rotulo="Ou escreva a sua"
@@ -863,7 +863,7 @@ function FolhaApps({
                   style={[
                     styles.caixa,
                     {
-                      borderColor: marcado ? cores.action.primary.default : cores.border.subtle,
+                      borderColor: marcado ? cores.tinta.primary.default : cores.border.subtle,
                       backgroundColor: marcado ? cores.action.primary.default : 'transparent',
                     },
                   ]}

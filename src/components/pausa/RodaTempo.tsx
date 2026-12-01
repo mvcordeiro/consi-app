@@ -109,7 +109,7 @@ export function RodaTempo({ inicial, onMudar }: { inicial: number; onMudar: (min
         <>
           <View
             pointerEvents="none"
-            style={[styles.circulo, { left: esquerdaCirculo, top: centroY - CIRCULO / 2, borderColor: cores.border.focus }]}
+            style={[styles.circulo, { left: esquerdaCirculo, top: centroY - CIRCULO / 2, borderColor: cores.vidro.borda }]}
           />
           <View
             pointerEvents="none"
