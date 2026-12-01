@@ -232,7 +232,7 @@ export default function ConversaTela() {
       </Folha>
 
       <Modal visible={!!vendo} transparent animationType="fade" onRequestClose={() => setVendo(null)}>
-        <Pressable style={[styles.visor, { backgroundColor: primitivas.overlay['black-60'] }]} onPress={() => setVendo(null)} accessibilityLabel="Fechar imagem">
+        <Pressable style={[styles.visor, { backgroundColor: primitivas.overlay['black-60'] }]} onPress={() => setVendo(null)} accessibilityRole="button" accessibilityLabel="Fechar imagem">
           {vendo ? <ImagemLocal source={{ uri: vendo }} style={styles.visorImagem} resizeMode="contain" /> : null}
         </Pressable>
       </Modal>

@@ -165,6 +165,11 @@ function ItemComentario({ comentario, acoes }: { comentario: Comentario; acoes: 
           onLongPress={segurar}
           delayLongPress={320}
           accessibilityHint="Segure para reagir, arraste para a esquerda para responder"
+          accessibilityActions={[
+            { name: 'longpress', label: 'Reagir' },
+            { name: 'responder', label: 'Responder' },
+          ]}
+          onAccessibilityAction={(e) => (e.nativeEvent.actionName === 'responder' ? acoes.onResponder(c) : segurar())}
           style={({ pressed }) => [styles.item, pressed && { backgroundColor: cores.vidro.base }]}
         >
           <Avatar tamanho={24} foto={c.autor.foto} iniciais={c.autor.iniciais} />

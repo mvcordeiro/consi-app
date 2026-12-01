@@ -335,7 +335,15 @@ function AppArrastavel({
   return (
     <Animated.View
       {...gesto.panHandlers}
-      accessibilityLabel={`${app.nome}, arraste até uma caixa`}
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={app.nome}
+      accessibilityHint="Arraste até uma caixa, ou use as ações para escolher"
+      accessibilityActions={CAIXAS.map((c) => ({ name: c.id, label: c.rotulo }))}
+      onAccessibilityAction={(e) => {
+        const caixa = CAIXAS.find((c) => c.id === e.nativeEvent.actionName);
+        if (caixa) aoSoltar(caixa.id);
+      }}
       style={[
         styles.app,
         {

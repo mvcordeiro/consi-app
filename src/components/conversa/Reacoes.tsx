@@ -56,7 +56,7 @@ export function PainelReacoes({
 
   return (
     <Modal transparent visible animationType="none" onRequestClose={onFechar} statusBarTranslucent>
-      <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: cores.bg.scrim, opacity: 0.4 }]} onPress={onFechar} accessibilityLabel="Fechar reações" />
+      <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: cores.bg.scrim, opacity: 0.4 }]} onPress={onFechar} accessibilityRole="button" accessibilityLabel="Fechar reações" />
       <Animated.View
         style={[
           styles.painel,

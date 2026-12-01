@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { borderWidth, radius, useCoresSvg, useTema } from '@/theme';
+import { useMovimentoReduzido } from '@/data/preferencias';
 
 import { Texto } from '../Texto';
 import type { IconeSvg } from './assets';
@@ -35,9 +36,10 @@ export function Bolha({ Icone, rotulo, tamanho, larguraRotulo, selecionada, onPr
   const onda = useRef(new Animated.Value(0)).current;
   const x = useRef(new Animated.Value(0)).current;
   const y = useRef(new Animated.Value(0)).current;
+  const parado = useMovimentoReduzido();
 
   useEffect(() => {
-    if (flutuar === undefined) return;
+    if (flutuar === undefined || parado) return;
     // durações diferentes em x e y desenham um caminho orgânico, que não se repete igual
     const vaiEVem = (v: Animated.Value, ms: number, atraso: number) =>
       Animated.loop(
@@ -55,7 +57,7 @@ export function Bolha({ Icone, rotulo, tamanho, larguraRotulo, selecionada, onPr
       ax.stop();
       ay.stop();
     };
-  }, [flutuar, x, y]);
+  }, [flutuar, x, y, parado]);
 
   const amplitude = 4;
   const deriva = {

@@ -270,7 +270,10 @@ function LinhaMomento({
         </Texto>
       </Animated.View>
       <Animated.View {...handlers} style={{ transform: [{ translateX: x }] }}>
-        <Pressable onPress={onAbrir} accessibilityRole="button" accessibilityHint="Toque para abrir, arraste para a esquerda para apagar" style={[styles.momento, { backgroundColor: cores.bg.raised }]}>
+        <Pressable onPress={onAbrir} accessibilityRole="button" accessibilityHint="Toque para abrir, arraste para a esquerda para apagar"
+          accessibilityActions={[{ name: 'apagar', label: 'Apagar momento' }]}
+          onAccessibilityAction={(e) => e.nativeEvent.actionName === 'apagar' && onApagar()}
+          style={[styles.momento, { backgroundColor: cores.bg.raised }]}>
           <Premo id={momento.id} tamanho={40} />
           <View style={styles.textos}>
             <View style={styles.topoMomento}>

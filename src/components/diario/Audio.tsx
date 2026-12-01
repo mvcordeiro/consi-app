@@ -9,6 +9,7 @@ import {
 } from 'expo-audio';
 import { useEffect, useState } from 'react';
 import { guardarArquivo, useArquivoAberto } from '@/data/arquivos';
+import { useMovimentoReduzido } from '@/data/preferencias';
 import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { radius, space, useTema } from '@/theme';
@@ -106,8 +107,10 @@ function PlayerAudioAberto({ uri, duracao, onRemover }: { uri: string | null; du
 export function GravandoAudio({ segundos, onParar }: { segundos: number; onParar: () => void }) {
   const { cores } = useTema();
   const [pulso] = useState(() => new Animated.Value(0));
+  const parado = useMovimentoReduzido();
 
   useEffect(() => {
+    if (parado) return;
     const a = Animated.loop(
       Animated.sequence([
         Animated.timing(pulso, { toValue: 1, duration: 600, easing: Easing.inOut(Easing.ease), useNativeDriver: nativo }),
@@ -116,7 +119,7 @@ export function GravandoAudio({ segundos, onParar }: { segundos: number; onParar
     );
     a.start();
     return () => a.stop();
-  }, [pulso]);
+  }, [pulso, parado]);
 
   return (
     <View style={[styles.pilula, { backgroundColor: cores.vidro.base }]} accessibilityLiveRegion="polite">

@@ -160,7 +160,13 @@ export function EditorBlocos({ editor, placeholder = 'Escreva, ou digite "/" par
       {editor.blocos.map((b, i) => {
         if (b.tipo === 'divisor') {
           return (
-            <Pressable key={b.id} onLongPress={() => editor.remover(b.id)} style={styles.divisorToque} accessibilityHint="Segure para apagar">
+            <Pressable key={b.id} onLongPress={() => editor.remover(b.id)} style={styles.divisorToque}
+              accessibilityRole="button"
+              accessibilityLabel="Divisor"
+              accessibilityHint="Segure para apagar"
+              accessibilityActions={[{ name: 'longpress', label: 'Apagar divisor' }]}
+              onAccessibilityAction={() => editor.remover(b.id)}
+            >
               <View style={[styles.divisor, { backgroundColor: cores.border.subtle }]} />
             </Pressable>
           );
@@ -207,7 +213,13 @@ export function EditorBlocos({ editor, placeholder = 'Escreva, ou digite "/" par
                 <Texto estilo="Texto/Botões e rótulos">{numeros[b.id]}</Texto>
               </View>
             ) : b.tipo === 'tarefa' ? (
-              <Pressable onPress={() => editor.mudar(b.id, { feito: !b.feito })} hitSlop={6}>
+              <Pressable
+                onPress={() => editor.mudar(b.id, { feito: !b.feito })}
+                hitSlop={6}
+                accessibilityRole="checkbox"
+                accessibilityLabel={b.texto || 'Tarefa'}
+                accessibilityState={{ checked: !!b.feito }}
+              >
                 <CaixaTarefa feito={!!b.feito} />
               </Pressable>
             ) : b.tipo === 'dica' ? (

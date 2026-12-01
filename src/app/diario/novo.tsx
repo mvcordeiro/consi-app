@@ -320,6 +320,7 @@ export default function NovoMomento() {
         <View style={[styles.areaCampo, escrevendo && styles.areaCampoEscrevendo]}>
           <Pressable
             onPress={() => campo.current?.focus()}
+            accessible={false}
             style={[
               styles.campo,
               (escrevendo || temConteudo || gravador.gravando) && styles.flex,

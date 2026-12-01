@@ -1,11 +1,22 @@
 import { router } from 'expo-router';
-import { useEffect, useMemo, useRef } from 'react';
-import { Animated, Easing, PanResponder, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  PanResponder,
+  Platform,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Aparecer, TextoAnimado } from '@/components/animacao';
 import { TelaOnboarding } from '@/components/onboarding';
 import { Logo, SplashTraco } from '@/components/onboarding/assets';
+import { useMovimentoReduzido } from '@/data/preferencias';
 import { easing, spaceFixo as space, tipografia, useCoresSvg, useTema } from '@/theme';
 
 /**
@@ -32,7 +43,16 @@ export default function A1Splash() {
   const convite = useRef(new Animated.Value(0)).current;
   const saindo = useRef(false);
 
+  const parado = useMovimentoReduzido();
+  // Com leitor de tela o arraste não chega ao app: um botão "Começar" cobre a tela no lugar dele.
+  const [leitor, setLeitor] = useState(false);
   useEffect(() => {
+    AccessibilityInfo.isScreenReaderEnabled().then(setLeitor).catch(() => {});
+    const sub = AccessibilityInfo.addEventListener('screenReaderChanged', setLeitor);
+    return () => sub.remove();
+  }, []);
+  useEffect(() => {
+    if (parado) return;
     const ida = { duration: 1200, easing: Easing.inOut(Easing.sin), useNativeDriver: nativo };
     const loop = Animated.loop(
       Animated.sequence([
@@ -42,7 +62,7 @@ export default function A1Splash() {
     );
     loop.start();
     return () => loop.stop();
-  }, [convite]);
+  }, [convite, parado]);
 
   const gesto = useMemo(
     () =>
@@ -89,7 +109,7 @@ export default function A1Splash() {
         </Aparecer>
       </Animated.View>
 
-      <View style={StyleSheet.absoluteFill} {...gesto.panHandlers} accessibilityLabel="Arraste para cima para começar">
+      <View style={StyleSheet.absoluteFill} {...gesto.panHandlers}>
         <Animated.View style={[styles.logo, subir(1.1), sumir(240)]}>
           <Aparecer atraso={100}>
             <Logo width={67} height={25} accessibilityLabel="Consi" {...coresSvg} />
@@ -116,6 +136,19 @@ export default function A1Splash() {
           </Aparecer>
         </Animated.View>
       </View>
+
+      {leitor ? (
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          accessibilityRole="button"
+          accessibilityLabel="Você consigo, no seu ritmo. Começar"
+          onPress={() => {
+            if (saindo.current) return;
+            saindo.current = true;
+            router.replace('/onboarding/nome');
+          }}
+        />
+      ) : null}
     </TelaOnboarding>
   );
 }

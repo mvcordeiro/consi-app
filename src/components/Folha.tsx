@@ -71,7 +71,7 @@ export function Folha({ visivel, onFechar, titulo, descricao, children }: Props)
   return (
     <Modal transparent visible animationType="none" onRequestClose={onFechar} statusBarTranslucent>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: cores.bg.scrim, opacity: v }]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onFechar} accessibilityLabel="Fechar" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={onFechar} accessibilityRole="button" accessibilityLabel="Fechar" />
       </Animated.View>
       <View style={styles.base} pointerEvents="box-none">
         <Animated.View

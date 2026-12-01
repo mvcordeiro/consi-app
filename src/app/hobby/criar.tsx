@@ -318,7 +318,9 @@ function Formulario({
               setEscolhendoIcone(false);
             }}
             style={[styles.celula, { borderColor: !icone ? cores.border.focus : 'transparent', backgroundColor: cores.bg.base }]}
+            accessibilityRole="button"
             accessibilityLabel="Usar o ícone do hobby"
+            accessibilityState={{ selected: !icone }}
           >
             <IconeHobby hobby={hobby} caixa={24} />
             <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
@@ -334,6 +336,7 @@ function Formulario({
               }}
               accessibilityRole="button"
               accessibilityLabel={n}
+              accessibilityState={{ selected: icone === n }}
               style={[styles.celula, { borderColor: icone === n ? cores.border.focus : 'transparent', backgroundColor: cores.bg.base }]}
             >
               <Icone nome={n} />
