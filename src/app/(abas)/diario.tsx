@@ -203,7 +203,7 @@ function PaginaDeHoje({
             Hoje · {DIAS_SEMANA[hoje.getDay()]}, {hoje.getDate()}
           </Texto>
           <Pressable onPress={onTrocarPergunta} hitSlop={10} accessibilityRole="button" accessibilityLabel="Outra pergunta">
-            <Icone nome="sincronizar-setas" cor={cores.tinta.primary.default} />
+            <Icone nome="sincronizar-setas" cor={cores.icon.primary} />
           </Pressable>
         </View>
         <Pressable onPress={() => onNovo({ pergunta })} accessibilityRole="button">

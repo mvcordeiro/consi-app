@@ -208,7 +208,7 @@ export function PilhaSugestoes({
           },
         ]}
       >
-        <RostoMalHumorado44 {...naCaixa(tamanhos.rostoMalHumorado44, 44)} corErroSuave={cores.bg['error-subtle']} />
+        <RostoMalHumorado44 {...naCaixa(tamanhos.rostoMalHumorado44, 44)} corErroSuave={cores.bg.base} />
       </Animated.View>
       <Animated.View
         pointerEvents="none"
@@ -222,7 +222,7 @@ export function PilhaSugestoes({
           },
         ]}
       >
-        <RostoPositivo44 {...naCaixa(tamanhos.rostoPositivo44, 44)} corSucessoSuave={cores.bg['success-subtle']} />
+        <RostoPositivo44 {...naCaixa(tamanhos.rostoPositivo44, 44)} corSucessoSuave={cores.bg.base} />
       </Animated.View>
     </View>
   );

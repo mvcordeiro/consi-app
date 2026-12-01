@@ -222,7 +222,7 @@ function AbrirEm() {
                   <Icone
                     width={22}
                     height={22}
-                    corTraco={ativo ? cores.tinta.primary.default : cores.action.neutral.default}
+                    corTraco={ativo ? cores.icon.primary : cores.icon.secondary}
                   />
                 ) : null}
               </View>
@@ -318,9 +318,11 @@ export function Personalizar() {
 
       <Divisoria />
 
-      {temIconePorEmocao ? (
-        <>
-          <Ajuste titulo="Ícone do app">
+      <>
+          <Ajuste
+            titulo="Ícone do app"
+            descricao={temIconePorEmocao ? undefined : 'A troca do ícone vale no app instalado no Android.'}
+          >
             <View style={styles.lado} accessibilityRole="radiogroup">
               <CartaoEscolha
                 rotulo="Consi"
@@ -344,8 +346,7 @@ export function Personalizar() {
           </Ajuste>
 
           <Divisoria />
-        </>
-      ) : null}
+      </>
 
       <Ajuste titulo="Abrir o app em">
         <AbrirEm />
