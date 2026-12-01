@@ -25,9 +25,10 @@ const curva = Easing.bezier(...easing.standard);
 
 /** Largura do espaço (em "em") de cada arquivo de fonte, medida no próprio arquivo. */
 const ESPACO_EM: Record<string, number> = {
-  'ConsiSans-Book': 0.273,
+  'ConsiSerif-Light': 0.275,
+  'ConsiFlare-Book': 0.273,
+  'ConsiSans-Light': 0.275,
   'ConsiSans-Medium': 0.27,
-  'ConsiFlare-SemiBold': 0.265,
 };
 
 /** Momento (ms) em que o último trecho do texto termina de começar a aparecer. */

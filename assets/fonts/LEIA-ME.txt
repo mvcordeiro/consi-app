@@ -13,3 +13,14 @@ ConsiSans-Book.ttf, ConsiSans-Medium.ttf, ConsiFlare-SemiBold.ttf
   Arquivos estáticos medem e desenham igual.
   Por que o nome é outro: a OFL não permite que versões modificadas usem o nome
   reservado "Limkin". Elas continuam sob a mesma licença (TMT-Limkin-OFL.txt).
+
+Redesign 2.0.0 · mapa dos estilos para as instâncias estáticas
+  Títulos/Destaque e Títulos/Grande: Semi Bold Flare → Light Serif
+    ConsiSerif-Light = wght 300, SRFF 100
+  Títulos/Médio e Títulos/Pequeno: Semi Bold Flare → Book Flare
+    ConsiFlare-Book = wght 400, SRFF 50
+  Texto/Grande e Texto/Médio: Book Sans → Light Sans
+    ConsiSans-Light = wght 300, SRFF 0
+  Texto/Pequeno e Legenda/Pequena: Book Sans → Medium Sans
+    ConsiSans-Medium = wght 500, SRFF 0
+  Texto/Botões e rótulos: Medium Sans → Medium Sans

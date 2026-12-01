@@ -1,6 +1,6 @@
 /**
  * Tokens do Design System do Consi — espelho das coleções de variáveis do Figma
- * (arquivo "Consi - Design System", página "Variáveis e Ícones").
+ * (arquivo "Consi - Design System", página "00 Variáveis").
  *
  *   00 Primitives      → `primitivas`       (valores brutos; não use direto nas telas)
  *   01 Color           → `coresPorModo`     (modos Dark e Light; cada variável é um alias de primitivo)
@@ -9,7 +9,7 @@
  *   04 Typography      → ver tipografia.ts
  *   05 Motion          → `duration`, `easing`
  *
- * Regra do produto: laranja no modo Light, azul no Dark.
+ * Regra do produto: laranja como acento no modo Light e azul no Dark.
  * Os nomes seguem os caminhos do Figma: `action/primary/default` → `cores.action.primary.default`.
  * Nas telas, pegue as cores com `useTema()` (ver tema.tsx), nunca direto daqui.
  */
@@ -69,7 +69,12 @@ export const primitivas = {
   },
   red: { 100: '#FDE8E9', 300: '#F2A0A3', 500: '#E5484D', 700: '#A82A2F', 900: '#4A1518' },
   green: { 100: '#E3F4EA', 300: '#8FD4AE', 500: '#3FA66B', 700: '#2A7449', 900: '#12341F' },
-  overlay: { 'black-60': '#00000099', 'black-40': '#16161666' },
+  overlay: {
+    'black-60': '#00000099',
+    'black-40': '#16161666',
+    'black-42': '#0000006B',
+    'white-16': '#FFFFFF29',
+  },
 } as const;
 
 const { neutral, orange, blue, sage, red, green, overlay } = primitivas;
@@ -79,15 +84,17 @@ export type Modo = 'dark' | 'light';
 
 const dark = {
   bg: {
-    base: blue[900],
-    raised: blue[800],
-    sunken: blue[950],
-    brand: blue[900],
-    'brand-raised': blue[800],
+    base: neutral[950],
+    raised: neutral[900],
+    sunken: neutral[950],
+    brand: neutral[950],
+    'brand-raised': neutral[900],
     /** Fundo de item selecionado (Filtro ativo, etiquetas de emoção, reação escolhida). */
     selected: blue[700],
     inverse: neutral[0],
     scrim: overlay['black-60'],
+    /** Véu acima do grão e abaixo do conteúdo sobre gradientes. */
+    'gradient-scrim': overlay['black-42'],
     disabled: neutral[700],
     'success-subtle': green[900],
     'warning-subtle': orange[900],
@@ -96,11 +103,11 @@ const dark = {
   },
   text: {
     primary: neutral[0],
-    secondary: neutral[200],
-    tertiary: neutral[300],
+    secondary: neutral[100],
+    tertiary: neutral[200],
     disabled: neutral[500],
-    accent: blue[300],
-    link: blue[300],
+    accent: blue[200],
+    link: blue[200],
     'on-primary': neutral[0],
     'on-secondary': neutral[950],
     'on-accent': neutral[0],
@@ -115,14 +122,14 @@ const dark = {
   },
   action: {
     primary: { default: blue[500], hover: blue[600], pressed: blue[700] },
-    secondary: { default: orange[500], hover: orange[600], pressed: orange[700] },
+    secondary: { default: orange[500], hover: orange[400], pressed: orange[600] },
     neutral: { default: neutral[100], hover: neutral[200], pressed: neutral[300] },
     disabled: neutral[700],
   },
   border: {
     subtle: neutral[600],
-    default: neutral[500],
-    focus: blue[400],
+    default: neutral[300],
+    focus: blue[200],
     disabled: neutral[600],
   },
   feedback: {
@@ -148,17 +155,17 @@ export type Cores = Amplo<typeof dark>;
 
 const light: Cores = {
   bg: {
-    base: orange[50],
-    raised: orange[100],
-    sunken: orange[200],
-    brand: orange[50],
-    'brand-raised': orange[100],
-    // laranja suave para o text/primary ter contraste (action/primary/pressed não passa 4,5:1)
+    base: neutral[50],
+    raised: neutral[0],
+    sunken: neutral[100],
+    brand: neutral[50],
+    'brand-raised': neutral[0],
     selected: orange[200],
     inverse: neutral[900],
     scrim: overlay['black-40'],
+    /** Véu acima do grão e abaixo do conteúdo sobre gradientes. */
+    'gradient-scrim': overlay['white-16'],
     disabled: neutral[100],
-    // Valores Light lidos nas variáveis do Figma (Home, nó 574:3865).
     'success-subtle': green[300],
     'warning-subtle': orange[200],
     'error-subtle': red[300],
@@ -166,38 +173,38 @@ const light: Cores = {
   },
   text: {
     primary: neutral[900],
-    secondary: neutral[600],
-    tertiary: neutral[500],
+    secondary: neutral[700],
+    tertiary: neutral[600],
     disabled: neutral[400],
-    accent: orange[800],
-    link: orange[800],
+    accent: orange[900],
+    link: orange[900],
     'on-primary': neutral[950],
     'on-secondary': neutral[0],
     'on-accent': neutral[950],
     'on-neutral': neutral[0],
     'on-inverse': neutral[0],
-    'on-pressed': neutral[0],
+    'on-pressed': neutral[950],
   },
   icon: {
     primary: neutral[900],
     secondary: neutral[600],
   },
   action: {
-    primary: { default: orange[500], hover: orange[600], pressed: orange[700] },
+    primary: { default: orange[500], hover: orange[400], pressed: orange[600] },
     secondary: { default: blue[500], hover: blue[600], pressed: blue[700] },
     neutral: { default: neutral[900], hover: neutral[800], pressed: neutral[700] },
     disabled: neutral[200],
   },
   border: {
     subtle: neutral[200],
-    default: neutral[300],
-    focus: orange[700],
+    default: neutral[500],
+    focus: orange[800],
     disabled: neutral[200],
   },
   feedback: {
-    error: red[500],
-    success: green[500],
-    warning: orange[700],
+    error: red[700],
+    success: green[700],
+    warning: orange[800],
     info: blue[600],
   },
   decor: {

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 
-import { borderWidth, duration, easing, radius, space, useTema, type Cores } from '@/theme';
+import { borderWidth, duration, easing, gap, inset, radius, useTema, type Cores } from '@/theme';
 
 import { Texto } from './Texto';
 
@@ -176,6 +176,7 @@ function corDoRotulo(c: Cores, estilo: EstiloBotao, estado: EstadoVisual, corRot
   // Secundário pressionado: no componente o rótulo vira text/on-neutral, que some sobre o
   // fundo escuro (só a borda muda); mantemos text/primary para continuar legível.
   if (estilo === 'secundario') return c.text.primary;
+  if (estado === 'sucesso' || estado === 'erro') return c.text['on-secondary'];
   // Primário: sempre text/on-primary. O text/on-neutral do componente ficava quase preto sobre
   // o azul (Dark) e branco sobre o laranja (Light), sem contraste (ex.: "Guardar momento").
   return c.text['on-primary'];
@@ -187,15 +188,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: space[20],
-    paddingVertical: space[12],
-    borderRadius: radius.full,
+    paddingHorizontal: inset.lg,
+    paddingVertical: inset['control-y'],
+    borderRadius: radius.pill,
     // a borda existe sempre (transparente no primário) para a altura não mudar entre estados
     borderWidth: borderWidth.thin,
     borderColor: 'transparent',
     overflow: 'hidden',
   },
-  cheio: { borderRadius: radius.full },
-  conteudo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[8] },
+  cheio: { borderRadius: radius.pill },
+  conteudo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: gap.tight },
   icone: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
 });

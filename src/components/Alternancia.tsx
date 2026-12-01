@@ -47,7 +47,6 @@ export function Alternancia({ ligado, onMudar, rotulo }: Props) {
         style={[
           styles.indicador,
           {
-            // text/on-pressed é claro nos dois modos (bg/disabled do Figma fica cinza-escuro no Dark).
             backgroundColor: ligado ? cores.text['on-pressed'] : cores.border.default,
             transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, 18] }) }],
           },
