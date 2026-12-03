@@ -1,5 +1,5 @@
 import { useFocusEffect, usePathname } from 'expo-router';
-import { useCallback, useRef, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -25,7 +25,7 @@ export type Transicao = { opacidade: Animated.Value; sair: (depois: () => void) 
  *   onPress={() => transicao.sair(() => router.push('/proxima'))}
  */
 export function useTransicao(): Transicao {
-  const opacidade = useRef(new Animated.Value(1)).current;
+  const [opacidade] = useState(() => new Animated.Value(1));
   const saindo = useRef(false);
 
   useFocusEffect(

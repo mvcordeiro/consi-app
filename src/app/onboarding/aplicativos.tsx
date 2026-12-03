@@ -174,7 +174,7 @@ export default function E1Aplicativos() {
   // Continuar aparece com ≥ 3 apps; as caixas sobem para dar lugar a ele
   // (com menos de 3 apps no aparelho, vale o que houver)
   const liberado = carregou && soltos.length >= Math.min(MINIMO_APPS, APPS.length);
-  const botao = useRef(new Animated.Value(0)).current;
+  const [botao] = useState(() => new Animated.Value(0));
   const fundo = Math.max(insets.bottom, space[16]);
   // quanto as caixas ficam abaixo da posição final enquanto não há botão
   const descida = ALTURA_BOTAO + gap.default + fundo;
@@ -283,9 +283,9 @@ function AppArrastavel({
   aoPassarSobre: (c: CaixaDeApp | null) => void;
   aoSoltar: (c: CaixaDeApp) => void;
 }) {
-  const pos = useRef(new Animated.ValueXY()).current;
-  const escala = useRef(new Animated.Value(1)).current;
-  const entrada = useRef(new Animated.Value(0)).current;
+  const [pos] = useState(() => new Animated.ValueXY());
+  const [escala] = useState(() => new Animated.Value(1));
+  const [entrada] = useState(() => new Animated.Value(0));
   const [arrastando, setArrastando] = useState(false);
 
   // entra com um pequeno "pop"
@@ -381,7 +381,7 @@ function CaixaAlvo({
   refCaixa: (v: Medivel | null) => void;
 }) {
   const coresSvg = useCoresSvg();
-  const escala = useRef(new Animated.Value(1)).current;
+  const [escala] = useState(() => new Animated.Value(1));
 
   useEffect(() => {
     Animated.spring(escala, { toValue: destacada ? 1.12 : 1, useNativeDriver: false, speed: 14 }).start();

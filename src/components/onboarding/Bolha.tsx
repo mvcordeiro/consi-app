@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { borderWidth, radius, useCoresSvg, useTema } from '@/theme';
@@ -33,9 +33,9 @@ const nativo = Platform.OS !== 'web';
 export function Bolha({ Icone, rotulo, tamanho, larguraRotulo, selecionada, onPress, flutuar, style }: Props) {
   const { cores } = useTema();
   const coresSvg = useCoresSvg();
-  const onda = useRef(new Animated.Value(0)).current;
-  const x = useRef(new Animated.Value(0)).current;
-  const y = useRef(new Animated.Value(0)).current;
+  const [onda] = useState(() => new Animated.Value(0));
+  const [x] = useState(() => new Animated.Value(0));
+  const [y] = useState(() => new Animated.Value(0));
   const parado = useMovimentoReduzido();
 
   useEffect(() => {
