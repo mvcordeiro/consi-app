@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
 import { useCoresSvg, useTema } from '@/theme';
+import { useIdioma } from '@/i18n';
 
 import { Texto } from '../Texto';
 import { RespiracaoAnel1, RespiracaoAnel2, RespiracaoAnel3 } from './assets';
@@ -26,9 +27,10 @@ type Props = {
 
 export function Respiracao({ ciclos = 1, inspirarMs = 5000, soltarMs = 5500, atraso = 0, onFim }: Props) {
   const { cores } = useTema();
+  const { t } = useIdioma();
   const coresSvg = useCoresSvg();
-  const tamanho = useRef(new Animated.Value(0)).current;
-  const entrada = useRef(new Animated.Value(0)).current;
+  const [tamanho] = useState(() => new Animated.Value(0));
+  const [entrada] = useState(() => new Animated.Value(0));
   const [fase, setFase] = useState<'inspire' | 'expire'>('inspire');
 
   useEffect(() => {
@@ -85,7 +87,7 @@ export function Respiracao({ ciclos = 1, inspirarMs = 5000, soltarMs = 5500, atr
       />
       <View style={styles.centro}>
         <Texto estilo="Texto/Pequeno" cor={cores.text['on-primary']}>
-          {fase === 'inspire' ? 'Inspire' : 'Expire'}
+          {t(fase === 'inspire' ? 'onboarding.inspire' : 'onboarding.expire')}
         </Texto>
       </View>
     </Animated.View>

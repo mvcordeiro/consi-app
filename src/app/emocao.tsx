@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { Aparecer, TextoAnimado, fimDoTexto } from '@/components/animacao';
 import { BalaoEmocao } from '@/components/home/BalaoEmocao';
 import { BotaoContagem } from '@/components/home/BotaoContagem';
@@ -38,6 +39,7 @@ export default function EmocaoRegistrada() {
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'bottom', 'left', 'right']}>
+      <FundoGranulado contexto="home" />
       <View style={styles.centro}>
         <View style={styles.textos}>
           <TextoAnimado texto={emocao.nome} estilo="Títulos/Grande" atraso={300} />

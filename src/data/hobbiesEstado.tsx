@@ -1,7 +1,11 @@
 import { AppState } from 'react-native';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
+import { useIdioma } from '@/i18n';
+
 import {
+  atividadeNoIdioma,
+  atividadeOriginal,
   atividadesCatalogo,
   atividadesIniciais,
   fonte,
@@ -117,6 +121,7 @@ type Contexto = {
 const ContextoHobbies = createContext<Contexto | null>(null);
 
 export function HobbiesProvider({ children }: { children: ReactNode }) {
+  const { idioma } = useIdioma();
   const [estado, setEstado] = useState<Gravado>(inicial);
   const [catalogo, setCatalogo] = useState<Atividade[]>(atividadesCatalogo);
   const [doOnboarding, setDoOnboarding] = useState<HobbyId[]>([]);
@@ -236,10 +241,18 @@ export function HobbiesProvider({ children }: { children: ReactNode }) {
 
   const minhasPublicadas = useMemo(() => new Set(estado.publicadas.map((p) => p.id)), [estado.publicadas]);
 
+  const sugestoes = useMemo(() => catalogo.map((s) => atividadeNoIdioma(s, idioma)), [catalogo, idioma]);
+  const atividades = useMemo(
+    () => estado.atividades.map((a) => (
+      a.origemId && !a.criadaPorMim && !a.remixDe ? atividadeNoIdioma(a, idioma, a.origemId) : a
+    )),
+    [estado.atividades, idioma],
+  );
+
   const pilha = useCallback(
     (hobby: HobbyId) =>
-      catalogo.filter((s) => s.hobby === hobby && !estado.decididas[s.id] && !minhasPublicadas.has(s.id)),
-    [catalogo, estado.decididas, minhasPublicadas],
+      sugestoes.filter((s) => s.hobby === hobby && !estado.decididas[s.id] && !minhasPublicadas.has(s.id)),
+    [sugestoes, estado.decididas, minhasPublicadas],
   );
 
   const temIgnoradas = useCallback(
@@ -250,12 +263,12 @@ export function HobbiesProvider({ children }: { children: ReactNode }) {
   const item = useCallback(
     (id?: string): Item | undefined => {
       if (!id) return undefined;
-      const minha = estado.atividades.find((x) => x.id === id);
+      const minha = atividades.find((x) => x.id === id);
       if (minha) return { tipo: 'minha', a: minha, minha };
-      const c = catalogo.find((x) => x.id === id) ?? estado.publicadas.find((x) => x.id === id);
+      const c = sugestoes.find((x) => x.id === id) ?? estado.publicadas.find((x) => x.id === id);
       return c ? { tipo: 'catalogo', a: c } : undefined;
     },
-    [estado.atividades, estado.publicadas, catalogo],
+    [atividades, estado.publicadas, sugestoes],
   );
 
   const podeEditar = useCallback((a: AtividadeMinha) => a.criadaPorMim || a.permissoes.remix, []);
@@ -296,7 +309,7 @@ export function HobbiesProvider({ children }: { children: ReactNode }) {
 
   const aceitar = useCallback((s: Atividade) => {
     registrar('atividade_aceita');
-    const { quando: _quando, ...resto } = s;
+    const { quando: _quando, ...resto } = atividadeOriginal(s);
     const nova: AtividadeMinha = {
       ...resto,
       id: `a-${s.id}`,
@@ -488,7 +501,7 @@ export function HobbiesProvider({ children }: { children: ReactNode }) {
       hobbies,
       pilha,
       temIgnoradas,
-      atividades: estado.atividades,
+      atividades,
       item,
       podeEditar,
       chaveConversa,
@@ -517,7 +530,7 @@ export function HobbiesProvider({ children }: { children: ReactNode }) {
       hobbies,
       pilha,
       temIgnoradas,
-      estado.atividades,
+      atividades,
       item,
       podeEditar,
       chaveConversa,

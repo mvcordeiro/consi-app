@@ -15,6 +15,7 @@ import { hobbyInfo } from '@/data/catalogo';
 import type { Emocao } from '@/data/emocoes';
 import { respostasSalvas } from '@/data/onboarding';
 import { usePreferencias } from '@/data/preferencias';
+import { useIdioma } from '@/i18n';
 import { space } from '@/theme';
 
 const ESPACO_SECAO = space[64];
@@ -26,6 +27,7 @@ const ESPACO_SECAO = space[64];
  * Enquanto a pessoa escolhe a emoção (modo imersivo), o topo sobe e sai da tela e a rolagem trava.
  */
 export default function Inicio() {
+  const { idioma, t } = useIdioma();
   const { top } = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const espacoBarra = useEspacoBarra();
@@ -102,7 +104,7 @@ export default function Inicio() {
                   key={id}
                   margem={space[24]}
                   onArrastando={setArrastandoDrop}
-                  onAceito={(s) => mostrarAviso(`Adicionada em Suas atividades · ${hobbyInfo(s.hobby).nome}`)}
+                  onAceito={(s) => mostrarAviso(t('hobbies.adicionada', { hobby: hobbyInfo(s.hobby, idioma).nome }))}
                 />
               );
             case 'grupos':

@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { ImagemLocal } from '@/components/ImagemLocal';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { Avatar, Botao, CabecalhoVoltar, Etiqueta, Icone, IconeDuracao, Texto, useAviso } from '@/components';
 import { Aparecer } from '@/components/animacao';
 import { Blocos } from '@/components/blocos';
@@ -15,6 +16,7 @@ import { emocaoPorId } from '@/data/emocoes';
 import { dataCurta, useHobbies } from '@/data/hobbiesEstado';
 import { useAutorExibido } from '@/data/perfil';
 import { Atualizacoes } from '@/components/hobbies/Atualizacoes';
+import { useIdioma } from '@/i18n';
 import { borderWidth, inset, radius, space, useTema } from '@/theme';
 
 /**
@@ -25,6 +27,7 @@ import { borderWidth, inset, radius, space, useTema } from '@/theme';
  */
 export default function Detalhe() {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
   // `visao`: abre direto em "Suas atualizações" (botão do meio do card de Suas atividades).
   const { id, visao: visaoInicial } = useLocalSearchParams<{ id?: string; visao?: string }>();
   const h = useHobbies();
@@ -51,9 +54,10 @@ export default function Detalhe() {
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'bottom', 'left', 'right']}>
+      <FundoGranulado contexto="hobbies" />
       <View style={styles.margem}>
         <CabecalhoVoltar
-          rotulo={hobbyInfo(a.hobby).nome}
+          rotulo={hobbyInfo(a.hobby, idioma).nome}
           direita={
             minha ? (
               <Pressable onPress={() => acoes.abrirMenu(minha)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Mais opções">
@@ -183,7 +187,7 @@ export default function Detalhe() {
         <Aparecer atraso={280} style={styles.etiquetas}>
           <Etiqueta
             fundo={cores.bg.raised}
-            rotulo={hobbyInfo(a.hobby).nome}
+            rotulo={hobbyInfo(a.hobby, idioma).nome}
             iconeNode={<IconeHobby hobby={a.hobby} icone={a.icone} caixa={16} cor={cores.text.primary} />}
           />
           <Etiqueta fundo={cores.bg.raised} rotulo={rotuloDuracao(a.minutos)} tom="info" iconeNode={<IconeDuracao minutos={a.minutos} />} />

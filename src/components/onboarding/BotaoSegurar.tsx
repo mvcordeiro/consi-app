@@ -1,7 +1,8 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
 import { radius, spaceFixo as space, useTema } from '@/theme';
+import { useIdioma } from '@/i18n';
 
 import { AnelProgresso } from './AnelProgresso';
 import { IconeGesto80 } from './assets';
@@ -16,8 +17,9 @@ const ANEL = DIAMETRO + space[16];
 
 export function BotaoSegurar({ duracaoMs, onCompleto }: { duracaoMs: number; onCompleto: () => void }) {
   const { cores } = useTema();
-  const progresso = useRef(new Animated.Value(0)).current;
-  const escala = useRef(new Animated.Value(1)).current;
+  const { t } = useIdioma();
+  const [progresso] = useState(() => new Animated.Value(0));
+  const [escala] = useState(() => new Animated.Value(1));
   const completou = useRef(false);
 
   const iniciar = () => {
@@ -54,7 +56,7 @@ export function BotaoSegurar({ duracaoMs, onCompleto }: { duracaoMs: number; onC
         onPressIn={iniciar}
         onPressOut={soltar}
         accessibilityRole="button"
-        accessibilityLabel="Aperte e segure para confirmar"
+        accessibilityLabel={t('onboarding.segureConfirmar')}
       >
         <Animated.View
           style={[styles.botao, { backgroundColor: cores.action.primary.default, transform: [{ scale: escala }] }]}

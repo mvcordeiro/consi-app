@@ -5,6 +5,7 @@ import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View, t
 import { ImagemLocal } from '@/components/ImagemLocal';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { CabecalhoVoltar, CampoTexto, Folha, Icone, ItemFolha, Texto } from '@/components';
 import { Aparecer } from '@/components/animacao';
 import { montarArvore, PainelReacoes, Thread, type Ancora } from '@/components/conversa';
@@ -80,6 +81,7 @@ export default function ConversaTela() {
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'bottom', 'left', 'right']}>
+      <FundoGranulado contexto="hobbies" />
       {/* "padding" nas duas plataformas: com o edge-to-edge do Android, é o que mantém o campo acima do teclado */}
       <KeyboardAvoidingView style={styles.tela} behavior="padding">
         <View style={styles.margemTopo}>

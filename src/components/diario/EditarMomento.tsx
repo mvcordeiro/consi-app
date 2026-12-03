@@ -139,7 +139,7 @@ export function EditorMomento({
   };
 
   return (
-    <View style={[styles.fundo, { backgroundColor: cores.bg.sunken, paddingTop: top }]}>
+    <View style={[styles.fundo, { paddingTop: top }]}>
         <View style={styles.premoFundo} pointerEvents="none">
           <Premo id={momento.id} tamanho={62} />
         </View>

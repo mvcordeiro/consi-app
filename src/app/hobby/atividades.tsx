@@ -3,10 +3,12 @@ import { useState } from 'react';
 import { LayoutAnimation, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { CabecalhoVoltar, Filtro, Texto, useAviso } from '@/components';
 import { Aparecer } from '@/components/animacao';
 import { CardAtividade, IconeHobby, irPara, useAcoesAtividade } from '@/components/hobbies';
 import { hobbyInfo } from '@/data/catalogo';
+import { useIdioma } from '@/i18n';
 import { useHobbies } from '@/data/hobbiesEstado';
 import type { Hobby } from '@/data/onboarding';
 import { inset, space, useTema } from '@/theme';
@@ -17,6 +19,7 @@ import { inset, space, useTema } from '@/theme';
  */
 export default function TodasAtividades() {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
   const params = useLocalSearchParams<{ hobby?: Hobby }>();
   const h = useHobbies();
   const [hobby, setHobby] = useState<Hobby>(params.hobby ?? h.hobbies[0]);
@@ -64,6 +67,7 @@ export default function TodasAtividades() {
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'left', 'right']}>
+      <FundoGranulado contexto="hobbies" />
       <View style={styles.margemTopo}>
         <CabecalhoVoltar rotulo="Suas atividades" />
       </View>
@@ -77,7 +81,7 @@ export default function TodasAtividades() {
           {h.hobbies.map((hb) => (
             <Filtro
               key={hb}
-              rotulo={hobbyInfo(hb).nome}
+              rotulo={hobbyInfo(hb, idioma).nome}
               ativo={hb === hobby}
               onPress={() => setHobby(hb)}
               icone={(cor) => <IconeHobby hobby={hb} caixa={16} cor={cor} />}

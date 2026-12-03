@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { Botao, Folha } from '@/components';
 import { deixarAviso } from '@/components/diario/avisoPendente';
 import { EditorMomento } from '@/components/diario/EditarMomento';
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { apagarMomento, atualizarMomento, restaurarMomento, useMomentos } from '@/data/momentos';
 import { space, useTema } from '@/theme';
 
@@ -23,7 +24,13 @@ export default function EditarMomento() {
   const [descartar, setDescartar] = useState(false);
   const [apagar, setApagar] = useState(false);
 
-  if (!momento) return <View style={[styles.tela, { backgroundColor: cores.bg.sunken }]} />;
+  if (!momento) {
+    return (
+      <View style={[styles.tela, { backgroundColor: cores.bg.sunken }]}>
+        <FundoGranulado contexto="diario" />
+      </View>
+    );
+  }
 
   const confirmarApagar = () => {
     setApagar(false);
@@ -35,7 +42,8 @@ export default function EditarMomento() {
   };
 
   return (
-    <View style={styles.tela}>
+    <View style={[styles.tela, { backgroundColor: cores.bg.sunken }]}>
+      <FundoGranulado contexto="diario" />
       <EditorMomento
         key={momento.em}
         momento={momento}

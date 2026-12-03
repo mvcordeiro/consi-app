@@ -4,6 +4,8 @@
  */
 import { ehErroNuvem } from '@/data/nuvem/cliente';
 import type { CategoriaSugestao, Moderacao, StatusSugestao, TipoItemVersao } from '@/data/nuvem/tipos';
+import type { Idioma } from '@/i18n';
+import { formatos } from '@/i18n/formatos';
 
 import type { TomEtiqueta } from '../Etiqueta';
 
@@ -67,7 +69,8 @@ export function quando(iso: string): string {
 }
 
 /** "21 de novembro de 2026" a partir de AAAA-MM-DD (sem fuso: é uma data, não um instante). */
-export function dataLonga(aaaaMmDd: string): string {
+export function dataLonga(aaaaMmDd: string, idioma: Idioma = 'pt-BR'): string {
   const [a, m, d] = aaaaMmDd.split('-').map(Number);
-  return new Date(a, m - 1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const data = new Date(a, m - 1, d);
+  return Number.isNaN(data.getTime()) ? aaaaMmDd : formatos[idioma].diaLongo.format(data);
 }

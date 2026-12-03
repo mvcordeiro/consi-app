@@ -26,8 +26,10 @@ import {
   type Emocao,
   type RegistroEmocao,
 } from '@/data/emocoes';
+import { nomeDaEmocaoNoIdioma } from '@/data/nomesEmocoesTextos';
 import { useMovimentoReduzido } from '@/data/preferencias';
 import { saudacaoDaVez, textoDaSaudacao, type Saudacao } from '@/data/saudacoes';
+import { useIdioma } from '@/i18n';
 import { duration, easing, radius, spaceFixo as space, useTema } from '@/theme';
 
 import BolhaPensamento from '../../../assets/home/bolha-pensamento.svg';
@@ -84,6 +86,7 @@ type Props = {
  */
 export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onArrastando, onEscolher }: Props) {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   useNomesEmocoes();
   const { width } = useWindowDimensions();
   const { top, bottom } = useSafeAreaInsets();
@@ -228,10 +231,10 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
 
   // Até a saudação chegar do banco (alguns ms), o título fica reservado e invisível; quando
   // chega, entra com o appear-in. Trocar de frase reanima; o nome chegando depois só atualiza.
-  const titulo = textoDaSaudacao(frase ?? SAUDACAO_PADRAO, nome);
+  const titulo = textoDaSaudacao(frase ?? SAUDACAO_PADRAO, nome, idioma);
   const fimTitulo = fimDoTexto(titulo, 200);
-  const SUBTITULO = 'Clique no balão e escolha uma emoção.';
-  const fimSubtitulo = fimDoTexto(SUBTITULO, fimTitulo);
+  const subtitulo = t('home.escolhaEmocao');
+  const fimSubtitulo = fimDoTexto(subtitulo, fimTitulo);
   const comEmocao = registros
     .map((r) => ({ r, e: emocaoPorId(r.id) }))
     .filter((x): x is { r: RegistroEmocao; e: Emocao } => !!x.e);
@@ -256,7 +259,7 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
           style={StyleSheet.absoluteFill}
           onPress={etapa === 'escolhendo' ? fechar : undefined}
           accessibilityRole="button"
-          accessibilityLabel="Fechar a escolha de emoção"
+          accessibilityLabel={t('home.fecharEscolhaEmocao')}
         >
           <Svg width={width} height={height}>
             <Defs>
@@ -279,7 +282,7 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
           <TextoAnimado key={frase?.modelo ?? ''} texto={titulo} estilo="Títulos/Grande" atraso={200} />
         </View>
         <TextoAnimado
-          texto={SUBTITULO}
+          texto={subtitulo}
           estilo="Texto/Pequeno"
           cor={cores.text.tertiary}
           atraso={fimTitulo}
@@ -296,7 +299,7 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
                 atraso={i < ETIQUETAS_VISIVEIS ? fimSubtitulo + i * 90 : (i - ETIQUETAS_VISIVEIS) * 70}
               >
               <Etiqueta
-                rotulo={`${e.nome} · ${quandoFoi(r.em, agora)}`}
+                rotulo={`${nomeDaEmocaoNoIdioma(e, idioma)} · ${quandoFoi(r.em, agora)}`}
                 fundo={i === 0 ? fundoUltima : fundoEtiqueta}
                 iconeNode={
                   <BalaoEmocao Svg={e.Svg} Textura={e.Textura} circulo={e.circulo} tamanho={15} flutuar={false} />
@@ -310,7 +313,7 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
                 onPress={alternarEtiquetas}
                 hitSlop={8}
                 accessibilityRole="button"
-                accessibilityLabel={verTodas ? 'Mostrar menos emoções' : `Mostrar mais ${escondidas} emoções`}
+                accessibilityLabel={verTodas ? t('home.menosEmocoes') : t('home.maisEmocoes', { n: escondidas })}
                 accessibilityState={{ expanded: verTodas }}
               >
                 {/* O vidro do controle fica mais evidente quando expandido. */}
@@ -345,7 +348,7 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
 
       {/* Balão "?" e bolinha de pensamento */}
       <View style={[styles.pergunta, escolhendo && styles.invisivel]} pointerEvents={escolhendo ? 'none' : 'auto'}>
-        <Pressable onPress={abrir} hitSlop={12} accessibilityRole="button" accessibilityLabel="Escolher uma emoção">
+        <Pressable onPress={abrir} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('home.escolherEmocao')}>
           <BalaoEmocao Svg={BalaoVazio} preenchimento={cores.vidro.ativo} />
         </Pressable>
         <BolhaFlutuante />
@@ -380,7 +383,7 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
               },
             ]}
           >
-            <Texto estilo="Títulos/Pequeno">Leve a emoção até aqui</Texto>
+            <Texto estilo="Títulos/Pequeno">{t('home.levarEmocao')}</Texto>
             <Texto estilo="Títulos/Pequeno">↓</Texto>
           </Animated.View>
         ) : null}

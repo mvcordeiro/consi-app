@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Aparecer, fimDoTexto, TextoAnimado } from '@/components/animacao';
 import { Bolha, BotaoContinuar, TelaOnboarding, useTransicao } from '@/components/onboarding';
+import { hobbyInfo } from '@/data/catalogo';
 import { hobbies } from '@/data/hobbies';
 import { useOnboarding } from '@/data/onboarding';
+import { useIdioma } from '@/i18n';
 import { borderWidth, gap, spaceFixo as space, useTema } from '@/theme';
 import { useMovimentoReduzido } from '@/data/preferencias';
 
@@ -20,7 +22,6 @@ import { useMovimentoReduzido } from '@/data/preferencias';
 const TAMANHO = 103;
 const FOLGA_ANEL_1 = 28;
 const FOLGA_ANEL_2 = 82;
-const SUB = 'É aqui que a gente vai abrir espaço.';
 /** Até quantos caracteres a lista de hobbies cabe no título (ex.: "Leitura, música e escrita"). */
 const LIMITE_LISTA = 32;
 
@@ -46,23 +47,28 @@ function raioDoGrupo(n: number) {
 
 export default function D5HobbiesResumo() {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   const { width } = useWindowDimensions();
   const { respostas } = useOnboarding();
   const transicao = useTransicao();
   const escolhidos = respostas.hobbies;
 
-  const nomes = escolhidos.map((h, i) => (i === 0 ? hobbies[h].nome : hobbies[h].nome.toLowerCase()));
-  const lista =
-    nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}` : (nomes[0] ?? '');
+  const nomes = escolhidos.map((id, i) => {
+    const h = hobbyInfo(id, idioma);
+    return i === 0 || h.categoria === 'meus' ? h.nome : h.nome.toLocaleLowerCase(idioma);
+  });
+  const conjuncao = idioma === 'en' ? 'and' : idioma === 'es' ? 'y' : 'e';
+  const lista = nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} ${conjuncao} ${nomes[nomes.length - 1]}` : (nomes[0] ?? '');
   // Nomes longos viram um parágrafo: aí o título só conta, e os nomes ficam nas bolhas.
   const titulo =
     nomes.length === 1
-      ? `${lista}. Uma boa ideia para o tempo que sobrar.`
+      ? t('onboarding.hobbyResumoUm', { lista })
       : lista.length <= LIMITE_LISTA
-        ? `${lista}. Boas ideias para o tempo que sobrar.`
-        : `${nomes.length === 2 ? 'Duas' : 'Três'} boas ideias para o tempo que sobrar.`;
+        ? t('onboarding.hobbyResumoVarios', { lista })
+        : t(nomes.length === 2 ? 'onboarding.hobbyResumoDois' : 'onboarding.hobbyResumoTres');
+  const subtitulo = t('onboarding.hobbiesResumoDesc');
   const tSub = fimDoTexto(titulo, 100);
-  const tCirculos = fimDoTexto(SUB, tSub);
+  const tCirculos = fimDoTexto(subtitulo, tSub);
 
   const grupo = raioDoGrupo(Math.max(1, escolhidos.length));
   const limite = width / 2 - space[8];
@@ -79,7 +85,7 @@ export default function D5HobbiesResumo() {
     >
       <View style={styles.cabecalho}>
         <TextoAnimado texto={titulo} estilo="Títulos/Médio" atraso={100} />
-        <TextoAnimado texto={SUB} estilo="Texto/Pequeno" cor={cores.text.secondary} atraso={tSub} />
+        <TextoAnimado texto={subtitulo} estilo="Texto/Pequeno" cor={cores.text.secondary} atraso={tSub} />
       </View>
 
       <View style={styles.area}>
@@ -102,7 +108,7 @@ export default function D5HobbiesResumo() {
               >
                 <Bolha
                   Icone={hobbies[h].IconeResumo}
-                  rotulo={hobbies[h].nome}
+                  rotulo={hobbyInfo(h, idioma).nome}
                   tamanho={TAMANHO}
                   larguraRotulo={88}
                   selecionada
@@ -118,7 +124,7 @@ export default function D5HobbiesResumo() {
 
 /** Anel que cresce e encolhe devagar, como uma respiração. */
 function Anel({ raio, centro, cor, atraso }: { raio: number; centro: number; cor: string; atraso: number }) {
-  const v = useRef(new Animated.Value(0)).current;
+  const [v] = useState(() => new Animated.Value(0));
   const parado = useMovimentoReduzido();
 
   useEffect(() => {

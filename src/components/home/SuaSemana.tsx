@@ -21,6 +21,7 @@ import {
 } from '@/data/emocoes';
 import { appPorId, useGrupos } from '@/data/gruposHome';
 import { hobbyInfo, type HobbyId } from '@/data/catalogo';
+import { useIdioma } from '@/i18n';
 import { resistenciasDaSemana, type Resistencia } from '@/data/pausa';
 import { borderWidth, radius, space, useTema, type Cores } from '@/theme';
 
@@ -450,6 +451,7 @@ function CardCheckin({
  */
 function CardEscolha({ escolha, checkin, linha }: { escolha: Resistencia; checkin?: RegistroEmocao; linha: boolean }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
   useNomesEmocoes();
   const grupos = useGrupos();
   const hora = horaMinuto(escolha.em);
@@ -457,7 +459,7 @@ function CardEscolha({ escolha, checkin, linha }: { escolha: Resistencia; checki
   const nomeApp = app?.nome ?? grupos.find((g) => g.id === escolha.grupo)?.nome ?? 'O app';
   const saiu = !!escolha.depoisDeUsar;
   const emocao = checkin ? emocaoPorId(checkin.id) : undefined;
-  const hobby = escolha.hobby ? hobbyInfo(escolha.hobby as HobbyId) : undefined;
+  const hobby = escolha.hobby ? hobbyInfo(escolha.hobby as HobbyId, idioma) : undefined;
   const titulo = saiu ? `Parou de usar ${nomeApp}` : `${nomeApp} ficou para depois`;
   const depois = emocao ? emocao.nome : hobby ? `Trocou por ${hobby.nome}` : saiu ? 'Saiu do app' : 'Não abriu';
   return (

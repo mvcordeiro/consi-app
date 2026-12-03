@@ -22,6 +22,7 @@ import { useAvisoPendente } from '@/components/diario/avisoPendente';
 import { TextoComDestaques } from '@/components/diario/CampoMomento';
 import { FotoAnexada, VisualizarFoto } from '@/components/diario/Fotos';
 import { Premo } from '@/components/diario/Premo';
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { sairPeloLado, useArrasteLateral, voltarAoLugar } from '@/components/hobbies/Arraste';
 import { IconeLupa } from '@/components/home/assets';
 import { emocaoPorId } from '@/data/emocoes';
@@ -113,6 +114,7 @@ export default function DiaAberto() {
 
   return (
     <View style={[styles.tela, { backgroundColor: cores.bg.sunken }]}>
+      <FundoGranulado contexto="diario" />
       {/* Topo: voltar e a data */}
       <View style={[styles.cabecalho, { paddingTop: top + space[12] }]}>
         <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel="Voltar" style={styles.voltar}>

@@ -3,18 +3,15 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { Botao, CabecalhoVoltar, Texto } from '@/components';
 import { Aparecer, TextoAnimado, fimDoTexto } from '@/components/animacao';
 import { CanvasHobbies } from '@/components/hobbies';
 import { BuscaHobbies } from '@/components/hobbies/BuscaHobbies';
 import { buscarHobbies, hobbyInfo, type HobbyId } from '@/data/catalogo';
 import { useHobbies } from '@/data/hobbiesEstado';
+import { useIdioma } from '@/i18n';
 import { inset, space, useTema } from '@/theme';
-
-const TITULO = 'O que vamos explorar dessa vez?';
-const SUB = 'Arraste para ver mais e use dois dedos para aproximar. Toque nos que despertam curiosidade.';
-const T_SUB = fimDoTexto(TITULO, 150);
-const T_CANVAS = fimDoTexto(SUB, T_SUB);
 
 /**
  * Novo hobby (etiqueta "+ Novo hobby" de Para você; sem design no Figma, a partir da tela D4
@@ -23,10 +20,15 @@ const T_CANVAS = fimDoTexto(SUB, T_SUB);
  */
 export default function NovoHobby() {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   const h = useHobbies();
   const [escolhidos, setEscolhidos] = useState<HobbyId[]>([]);
   const [consulta, setConsulta] = useState('');
-  const busca = consulta.trim() ? buscarHobbies(consulta).map((x) => x.id) : null;
+  const busca = consulta.trim() ? buscarHobbies(consulta, idioma).map((x) => x.id) : null;
+  const titulo = t('hobbies.explorar');
+  const subtitulo = t('hobbies.explorarDesc');
+  const tSub = fimDoTexto(titulo, 150);
+  const tCanvas = fimDoTexto(subtitulo, tSub);
 
   const alternar = (id: HobbyId) =>
     setEscolhidos((atual) => (atual.includes(id) ? atual.filter((x) => x !== id) : [...atual, id]));
@@ -36,17 +38,18 @@ export default function NovoHobby() {
     router.back();
   };
 
-  const nomes = escolhidos.map((id) => hobbyInfo(id).nome);
+  const nomes = escolhidos.map((id) => hobbyInfo(id, idioma).nome);
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'bottom', 'left', 'right']}>
+      <FundoGranulado contexto="hobbies" />
       <View style={styles.margemTopo}>
-        <CabecalhoVoltar rotulo="Novo hobby" />
+        <CabecalhoVoltar rotulo={t('hobbies.novo')} />
       </View>
       <View style={styles.cabecalho}>
-        <TextoAnimado texto={TITULO} estilo="Títulos/Grande" atraso={150} />
-        <TextoAnimado texto={SUB} estilo="Texto/Pequeno" cor={cores.text.secondary} atraso={T_SUB} />
-        <Aparecer atraso={T_SUB}>
+        <TextoAnimado texto={titulo} estilo="Títulos/Grande" atraso={150} />
+        <TextoAnimado texto={subtitulo} estilo="Texto/Pequeno" cor={cores.text.secondary} atraso={tSub} />
+        <Aparecer atraso={tSub}>
           {/* Busca + "+" para criar um hobby que não está no catálogo */}
           <BuscaHobbies
             consulta={consulta}
@@ -59,16 +62,16 @@ export default function NovoHobby() {
         </Aparecer>
       </View>
 
-      <Aparecer atraso={T_CANVAS} deslocamento={0} style={styles.flex}>
+      <Aparecer atraso={tCanvas} deslocamento={0} style={styles.flex}>
         <CanvasHobbies selecionados={escolhidos} onAlternar={alternar} jaTem={h.hobbies} busca={busca} />
       </Aparecer>
 
       <View style={styles.rodape}>
         <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.centro} numberOfLines={2}>
-          {nomes.length ? nomes.join(' · ') : 'Nenhum escolhido ainda'}
+          {nomes.length ? nomes.join(' · ') : t('hobbies.nenhumEscolhido')}
         </Texto>
         <Botao
-          rotulo={escolhidos.length > 1 ? `Continuar com ${escolhidos.length}` : 'Continuar'}
+          rotulo={escolhidos.length > 1 ? t('hobbies.continuarCom', { n: escolhidos.length }) : t('comum.continuar')}
           corRotulo={cores.text['on-primary']}
           disabled={!escolhidos.length}
           onPress={continuar}

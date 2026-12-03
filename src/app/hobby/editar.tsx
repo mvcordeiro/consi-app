@@ -3,11 +3,13 @@ import { useState } from 'react';
 import { LayoutAnimation, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { Botao, CabecalhoVoltar, Folha, Icone, Texto, useAviso } from '@/components';
 import { Aparecer } from '@/components/animacao';
 import { IconeHobby } from '@/components/hobbies';
 import { hobbyInfo, type HobbyId } from '@/data/catalogo';
 import { useHobbies } from '@/data/hobbiesEstado';
+import { useIdioma } from '@/i18n';
 import { inset, radius, space, useTema } from '@/theme';
 
 /**
@@ -18,6 +20,7 @@ import { inset, radius, space, useTema } from '@/theme';
  */
 export default function EditarHobbies() {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
   const h = useHobbies();
   const [aviso, mostrarAviso] = useAviso({ comBarra: false });
   const [removendo, setRemovendo] = useState<HobbyId | null>(null);
@@ -27,7 +30,7 @@ export default function EditarHobbies() {
 
   if (!h.carregado) return null;
 
-  const nome = ultimo ? hobbyInfo(ultimo).nome : '';
+  const nome = ultimo ? hobbyInfo(ultimo, idioma).nome : '';
   const guardadas = h.atividades.filter((a) => a.hobby === ultimo).length;
   const descricao =
     `${nome} sai de Para você e de Suas atividades. ` +
@@ -41,7 +44,7 @@ export default function EditarHobbies() {
     setRemovendo(null);
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     h.definirHobbies(antes.filter((x) => x !== removendo));
-    mostrarAviso(`${hobbyInfo(removendo).nome} saiu dos seus hobbies`, {
+    mostrarAviso(`${hobbyInfo(removendo, idioma).nome} saiu dos seus hobbies`, {
       rotulo: 'Desfazer',
       onPress: () => {
         LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -54,6 +57,7 @@ export default function EditarHobbies() {
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'bottom', 'left', 'right']}>
+      <FundoGranulado contexto="hobbies" />
       <View style={styles.margemTopo}>
         <CabecalhoVoltar rotulo="Hobbies" />
       </View>
@@ -72,7 +76,7 @@ export default function EditarHobbies() {
                   <IconeHobby hobby={hb} caixa={24} />
                 </View>
                 <View style={styles.flex}>
-                  <Texto estilo="Texto/Médio">{hobbyInfo(hb).nome}</Texto>
+                  <Texto estilo="Texto/Médio">{hobbyInfo(hb, idioma).nome}</Texto>
                   {unico ? (
                     <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
                       Mantenha pelo menos um hobby
@@ -84,7 +88,7 @@ export default function EditarHobbies() {
                   disabled={unico}
                   hitSlop={8}
                   accessibilityRole="button"
-                  accessibilityLabel={`Remover ${hobbyInfo(hb).nome}`}
+                  accessibilityLabel={`Remover ${hobbyInfo(hb, idioma).nome}`}
                   accessibilityState={{ disabled: unico }}
                   style={({ pressed }) => [
                     styles.lixeira,

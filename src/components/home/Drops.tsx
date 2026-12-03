@@ -6,6 +6,7 @@ import type { Atividade } from '@/data/catalogo';
 import { emocaoPorId } from '@/data/emocoes';
 import { useHobbies } from '@/data/hobbiesEstado';
 import { avancarMecanica, mecanicaAtual, type IdMecanica } from '@/data/rodizioDrops';
+import { useIdioma } from '@/i18n';
 import { borderWidth, radius, spaceFixo as space, useTema } from '@/theme';
 
 import { Aparecer } from '../animacao';
@@ -37,10 +38,12 @@ type Props = {
  */
 export function Drops({ margem, onArrastando, onAceito }: Props) {
   const { cores } = useTema();
+  const { t } = useIdioma();
   const h = useHobbies();
   const movimentoReduzido = useMovimentoReduzido();
   const [etapa, setEtapa] = useState<'escondido' | 'revelando' | 'drop'>('escondido');
-  const [drop, setDrop] = useState<Atividade | null>(null);
+  const [dropId, setDropId] = useState<string>();
+  const drop = h.item(dropId)?.a;
   // Mecânica do próximo drop; null enquanto lê o rodízio no banco.
   const [mecanica, setMecanica] = useState<IdMecanica | null>(null);
   // Muda a cada volta ao card escondido: remonta a mecânica do zero.
@@ -77,7 +80,7 @@ export function Drops({ margem, onArrastando, onAceito }: Props) {
     if (!p) return;
     setVez((vez + p.i + 1) % h.hobbies.length);
     onArrastando(false);
-    setDrop(p.s);
+    setDropId(p.s.id);
     setEtapa('revelando');
     // A mecânica usada sai da fila; a próxima já fica pronta para o próximo drop.
     avancarMecanica()
@@ -93,7 +96,7 @@ export function Drops({ margem, onArrastando, onAceito }: Props) {
       h.ignorar(s);
     }
     setFeitos((f) => (d === 'aceitar' ? { ...f, aceitos: f.aceitos + 1 } : { ...f, ignorados: f.ignorados + 1 }));
-    setDrop(null);
+    setDropId(undefined);
     setEtapa('escondido');
     setRodada((r) => r + 1);
   };
@@ -107,7 +110,7 @@ export function Drops({ margem, onArrastando, onAceito }: Props) {
 
   return (
     <View style={styles.secao}>
-      <CabecalhoSecao titulo="Drops para você" subtitulo="Convites para fazer espaço para o que importa." espacado />
+      <CabecalhoSecao titulo={t('home.dropsTitulo')} subtitulo={t('home.dropsSubtitulo')} espacado />
       {etapa === 'revelando' && drop ? (
         <Revelacao hobby={drop.hobby} movimentoReduzido={movimentoReduzido} onFim={() => setEtapa('drop')} />
       ) : etapa === 'drop' && drop ? (
@@ -123,7 +126,7 @@ export function Drops({ margem, onArrastando, onAceito }: Props) {
             vazio={null}
           />
           <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={[styles.centro, styles.dica]}>
-            Arraste para esquerda para ignorar, direita para aceitar.
+            {t('hobbies.arrastarSugestao')}
           </Texto>
         </Aparecer>
       ) : acabou ? (
@@ -158,18 +161,18 @@ export function Drops({ margem, onArrastando, onAceito }: Props) {
  */
 function Conclusao({ aceitos, podeRever, onRever }: { aceitos: number; podeRever: boolean; onRever: () => void }) {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   const emocao = emocaoPorId(aceitos > 0 ? 'deboa' : 'alegria');
   const legenda =
-    aceitos > 0 ? `${aceitos} ${aceitos === 1 ? 'DROP ACEITO' : 'DROPS ACEITOS'}` : 'TODOS OS DROPS REVELADOS';
-  const titulo = aceitos > 0 ? 'Bons convites a caminho!' : 'Você viu todos os drops';
-  const texto =
     aceitos > 0
-      ? 'Os drops que você aceitou estão em Suas atividades, na aba Hobbies. Novos drops chegam amanhã.'
-      : 'Novos drops chegam amanhã. Enquanto isso, dá para rever os que você deixou passar.';
+      ? t(aceitos === 1 ? 'home.dropAceito' : 'home.dropsAceitos', { n: aceitos.toLocaleString(idioma) })
+      : t('home.dropsRevelados');
+  const titulo = t(aceitos > 0 ? 'home.dropsConvites' : 'home.dropsVistos');
+  const texto = t(aceitos > 0 ? 'home.dropsGuardados' : 'home.dropsNovos');
   const botao =
     aceitos > 0 || !podeRever
-      ? { rotulo: 'Ver minhas atividades', onPress: () => router.navigate('/hobbies') }
-      : { rotulo: 'Rever os que ignorei', onPress: onRever };
+      ? { rotulo: t('home.dropsAtividades'), onPress: () => router.navigate('/hobbies') }
+      : { rotulo: t('home.dropsRever'), onPress: onRever };
   return (
     <View style={[styles.conclusao, { backgroundColor: cores.vidro.base, borderColor: cores.vidro.borda }]}>
       {emocao ? <BalaoEmocao Svg={emocao.Svg} Textura={emocao.Textura} circulo={emocao.circulo} tamanho={72} /> : null}

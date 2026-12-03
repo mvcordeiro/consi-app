@@ -11,7 +11,7 @@ import { useEffect, useState } from 'react';
 
 import { ConsiPausa } from '../../modules/consi-pausa';
 import { gravarEstado, lerEstado } from './banco';
-import { PERGUNTAS_DO_DIA } from './momentos';
+import { PERGUNTAS_DO_DIA } from './perguntasDiario';
 import { pedirNotificacoes } from './vigia';
 
 export type LembreteDiario = {
@@ -48,7 +48,7 @@ export async function lerLembreteDiario(): Promise<LembreteDiario> {
 
 /** Embaralha a partir de hoje: cada lembrete traz uma pergunta diferente, sem repetir por semanas. */
 function perguntasEmbaralhadas() {
-  const l = [...PERGUNTAS_DO_DIA];
+  const l = PERGUNTAS_DO_DIA.map((pergunta) => pergunta['pt-BR']);
   for (let i = l.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [l[i], l[j]] = [l[j], l[i]];

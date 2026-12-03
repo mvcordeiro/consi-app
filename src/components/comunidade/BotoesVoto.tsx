@@ -5,6 +5,8 @@ import Svg, { Path } from 'react-native-svg';
 import { vibrarSelecao } from '@/data/haptica';
 import { votar } from '@/data/nuvem/sugestoes';
 import type { Placar, ValorVoto } from '@/data/nuvem/tipos';
+import { useIdioma, type Idioma } from '@/i18n';
+import { formatos } from '@/i18n/formatos';
 import { size, space, useTema } from '@/theme';
 
 import { Texto } from '../Texto';
@@ -20,7 +22,8 @@ function placarOtimista(s: Votavel, novo: ValorVoto): Placar {
 }
 
 /** 950 → "950", 1234 → "1,2 mil", 4000 → "4 mil". */
-export function pontosCurtos(n: number): string {
+export function pontosCurtos(n: number, idioma: Idioma = 'pt-BR'): string {
+  if (idioma !== 'pt-BR') return formatos[idioma].compacto.format(n);
   const abs = Math.abs(n);
   if (abs < 1000) return String(n);
   const mil = n / 1000;
@@ -60,6 +63,8 @@ export function BotoesVoto({
   desligado?: boolean;
 }) {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
+  const { numero } = formatos[idioma];
   const [ocupado, setOcupado] = useState(false);
   const corA = cores.tinta.primary.default;
   const corContra = cores.feedback.error;
@@ -92,7 +97,7 @@ export function BotoesVoto({
         disabled={desligado}
         hitSlop={6}
         accessibilityRole="button"
-        accessibilityLabel={valor === 1 ? 'Votar a favor' : 'Votar contra'}
+        accessibilityLabel={t(valor === 1 ? 'comunidade.votoPositivo' : 'comunidade.votoNegativo')}
         accessibilityState={{ selected: ativo, disabled: desligado }}
         style={({ pressed }) => [styles.botao, pressed && { opacity: 0.6 }]}
       >
@@ -108,9 +113,13 @@ export function BotoesVoto({
         estilo="Texto/Botões e rótulos"
         cor={corNumero}
         style={styles.placar}
-        accessibilityLabel={`${sugestao.pontos} pontos: ${sugestao.votosPos} a favor e ${sugestao.votosNeg} contra`}
+        accessibilityLabel={t(Math.abs(sugestao.pontos) === 1 ? 'comunidade.placarUm' : 'comunidade.placarOutros', {
+          pontos: numero.format(sugestao.pontos),
+          pos: numero.format(sugestao.votosPos),
+          neg: numero.format(sugestao.votosNeg),
+        })}
       >
-        {pontosCurtos(sugestao.pontos)}
+        {pontosCurtos(sugestao.pontos, idioma)}
       </Texto>
       {botao(-1)}
     </View>

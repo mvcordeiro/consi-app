@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { Alternancia, Botao, CabecalhoVoltar, Icone, Texto } from '@/components';
 import { Aparecer } from '@/components/animacao';
 import { definirOcultos, ID_LIVRE, MODOS, useGrupos } from '@/data/gruposHome';
@@ -27,6 +28,7 @@ export default function GruposHome() {
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'bottom', 'left', 'right']}>
+      <FundoGranulado contexto="home" />
       <View style={styles.margemTopo}>
         <CabecalhoVoltar rotulo="Ajustes" />
       </View>

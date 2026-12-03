@@ -4,6 +4,9 @@
  * sentido para ela — umas têm passo a passo, outras só um texto, uma citação ou uma lista.
  * Só "Explore um novo gênero musical…" está no Figma; o resto é conteúdo provisório.
  */
+import type { Idioma } from '@/i18n';
+
+import { textosAtividades } from './atividadesTextos';
 import type { Atividade, AtividadeMinha, Autor, Bloco, Permissoes, TipoBloco } from './tipos';
 
 // ─── Ajudantes para escrever blocos ─────────────────────────────────────────
@@ -357,6 +360,29 @@ const catalogo: Omit<Atividade, 'autor' | 'totalComentarios'>[] = [
 ];
 
 export const atividadesCatalogo: Atividade[] = catalogo.map((x) => ({ ...x, autor: CONSI, totalComentarios: 0 }));
+
+const catalogoPorId = new Map(atividadesCatalogo.map((atividade) => [atividade.id, atividade]));
+
+/** Salva a sugestão do app no idioma de origem para poder relocalizar a cópia depois. */
+export function atividadeOriginal(atividade: Atividade): Atividade {
+  return atividade.autor.id === CONSI.id ? catalogoPorId.get(atividade.id) ?? atividade : atividade;
+}
+
+/** Traduz só conteúdo original do Consi; mantém ids, tarefas marcadas e anotações. */
+export function atividadeNoIdioma<T extends Atividade>(atividade: T, idioma: Idioma, id = atividade.id): T {
+  if (idioma === 'pt-BR' || atividade.autor.id !== CONSI.id) return atividade;
+  const textos = textosAtividades[id];
+  if (!textos) return atividade;
+  return {
+    ...atividade,
+    titulo: textos.titulo[idioma],
+    resumo: textos.resumo[idioma],
+    conteudo: atividade.conteudo.map((bloco) => {
+      const traducao = bloco.texto ? textos.blocos[bloco.texto]?.[idioma] : undefined;
+      return traducao ? { ...bloco, texto: traducao } : bloco;
+    }),
+  };
+}
 
 // ─── Suas atividades (estado inicial) ───────────────────────────────────────
 type Base = Pick<AtividadeMinha, 'id' | 'hobby' | 'titulo' | 'resumo' | 'conteudo' | 'minutos'> &

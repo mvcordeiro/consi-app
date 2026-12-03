@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { Botao, CabecalhoVoltar, Texto } from '@/components';
 import { ItemIndice } from '@/components/diario/Indice';
 import { OrigemReflexao } from '@/components/diario/OrigemReflexao';
@@ -34,6 +35,7 @@ export default function DiarioDaReflexao() {
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'bottom', 'left', 'right']}>
+      <FundoGranulado contexto="diario" />
       <View style={styles.topo}>
         <CabecalhoVoltar rotulo="Início" />
       </View>

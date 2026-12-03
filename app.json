@@ -84,7 +84,8 @@
             "enableMinifyInReleaseBuilds": false
           }
         }
-      ]
+      ],
+      "expo-localization"
     ],
     "scheme": "consi",
     "experiments": {

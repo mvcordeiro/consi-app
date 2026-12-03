@@ -6,6 +6,7 @@ import { Texto } from '@/components';
 import { Carregando, dataLonga, FalhaNuvem, NOME_ITEM, TelaAjustes, useCarregar, Vazio } from '@/components/comunidade';
 import { listarNovidades, marcarNovidadesVistas } from '@/data/nuvem/novidades';
 import type { TipoItemVersao, Versao } from '@/data/nuvem/tipos';
+import { useIdioma } from '@/i18n';
 import { space, useTema } from '@/theme';
 
 const ORDEM_ITENS: TipoItemVersao[] = ['novo', 'melhoria', 'correcao'];
@@ -46,14 +47,15 @@ export default function Novidades() {
 
 function CartaoVersao({ versao, maisNova }: { versao: Versao; maisNova: boolean }) {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   return (
     <View style={[styles.cartao, !maisNova && { marginTop: space[8] }]} accessible={false}>
       <View>
         <Texto estilo="Títulos/Pequeno" accessibilityRole="header">
-          {versao.titulo ? `${versao.titulo} · ${versao.versao}` : `Versão ${versao.versao}`}
+          {versao.titulo ? `${versao.titulo} · ${versao.versao}` : t('ajustes.versao', { versao: versao.versao })}
         </Texto>
         <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-          {`${maisNova ? 'Versão atual · ' : ''}${dataLonga(versao.data)}`}
+          {`${maisNova ? `${t('ajustes.versaoAtual')} · ` : ''}${dataLonga(versao.data, idioma)}`}
         </Texto>
       </View>
 

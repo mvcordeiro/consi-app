@@ -5,6 +5,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { Aparecer, fimDoTexto, TextoAnimado } from '@/components/animacao';
 import { BotaoContinuar, TelaOnboarding, useTransicao } from '@/components/onboarding';
 import { useOnboarding } from '@/data/onboarding';
+import { useIdioma } from '@/i18n';
 import { borderWidth, gap, spaceFixo as space, tipografia, useTema } from '@/theme';
 
 /**
@@ -12,12 +13,13 @@ import { borderWidth, gap, spaceFixo as space, tipografia, useTema } from '@/the
  * Combinado: sem ícone/progresso, tudo centralizado; Continuar ativo só com nome.
  */
 // quebra de linha igual ao Figma (caixa de 262 px)
-const TITULO = 'Como podemos\nte chamar?';
 const T_TITULO = 150;
-const T_CAMPO = fimDoTexto(TITULO, T_TITULO);
 
 export default function B1Nome() {
   const { cores } = useTema();
+  const { t } = useIdioma();
+  const titulo = t('onboarding.perguntaNome');
+  const atrasoCampo = fimDoTexto(titulo, T_TITULO);
   const { respostas, atualizar } = useOnboarding();
   const [nome, setNome] = useState(respostas.nome);
   const valido = nome.trim().length > 0;
@@ -33,22 +35,22 @@ export default function B1Nome() {
     <TelaOnboarding
       transicao={transicao}
       evitarTeclado
-      atrasoRodape={T_CAMPO + 150}
+      atrasoRodape={atrasoCampo + 150}
       rodape={<BotaoContinuar disabled={!valido} onPress={seguir} />}
     >
       <View style={styles.bloco}>
-        <TextoAnimado texto={TITULO} estilo="Títulos/Médio" atraso={T_TITULO} />
-        <Aparecer atraso={T_CAMPO} style={[styles.campo, { borderBottomColor: cores.icon.primary }]}>
+        <TextoAnimado texto={titulo} estilo="Títulos/Médio" atraso={T_TITULO} />
+        <Aparecer atraso={atrasoCampo} style={[styles.campo, { borderBottomColor: cores.icon.primary }]}>
           <TextInput
             value={nome}
             onChangeText={setNome}
             onSubmitEditing={seguir}
-            placeholder="Digite aqui"
+            placeholder={t('onboarding.digite')}
             placeholderTextColor={cores.text.tertiary}
             autoCapitalize="words"
             autoComplete="name"
             returnKeyType="next"
-            accessibilityLabel="Seu nome"
+            accessibilityLabel={t('onboarding.seuNome')}
             style={[tipografia['Texto/Médio'], styles.entrada, { color: cores.text.primary }]}
           />
         </Aparecer>

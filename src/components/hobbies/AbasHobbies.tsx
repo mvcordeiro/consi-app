@@ -1,7 +1,8 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { hobbies as catalogo } from '@/data/hobbies';
+import { hobbyInfo } from '@/data/catalogo';
 import type { Hobby } from '@/data/onboarding';
+import { useIdioma } from '@/i18n';
 import { borderWidth, radius, space, useTema } from '@/theme';
 
 import { Texto } from '../Texto';
@@ -23,6 +24,7 @@ export function AbasHobbies({
   margem: number;
 }) {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   return (
     <ScrollView
       horizontal
@@ -42,7 +44,7 @@ export function AbasHobbies({
           >
             <View style={[styles.aba, { borderColor: sel ? cores.vidro.borda : 'transparent', backgroundColor: sel ? cores.vidro.ativo : cores.vidro.suave }]}>
               <Texto estilo="Texto/Médio" style={styles.rotulo}>
-                {h ? catalogo[h].nome : 'Todas'}
+                {h ? hobbyInfo(h, idioma).nome : t('hobbies.todas')}
               </Texto>
             </View>
           </Pressable>

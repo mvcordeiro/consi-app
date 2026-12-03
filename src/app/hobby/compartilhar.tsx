@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { captureRef } from 'react-native-view-shot';
 
 import { Avatar, Botao, CabecalhoVoltar, Icone, Texto, useAviso } from '@/components';
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { Aparecer } from '@/components/animacao';
 import { IconeHobby } from '@/components/hobbies';
 import { vibrar } from '@/components/hobbies/Arraste';
@@ -92,6 +93,7 @@ export default function Compartilhar() {
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.sunken }]} edges={['top', 'bottom', 'left', 'right']}>
+      <FundoGranulado contexto="hobbies" />
       <View style={styles.margemTopo}>
         <CabecalhoVoltar rotulo="Compartilhar" />
       </View>

@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { borderWidth, radius, space, useTema } from '@/theme';
 
-import { LogoHome } from '../home/assets';
+import SimboloConsi from '../../../assets/marca/assinatura-simbolo.svg';
 import { Texto } from '../Texto';
 
 /**
@@ -14,7 +14,7 @@ export function RespostaConsi({ texto, titulo = 'Consi respondeu' }: { texto: st
   return (
     <View style={styles.linha} accessible accessibilityLabel={`${titulo}: ${texto}`}>
       <View style={[styles.avatar, { backgroundColor: cores.vidro.ativo }]}>
-        <LogoHome width={17} height={20} corTraco={cores.text.primary} />
+        <SimboloConsi width={18} height={18} corTraco={cores.text.primary} />
       </View>
       <View style={styles.coluna}>
         <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>

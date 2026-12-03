@@ -3,6 +3,7 @@ import { Fragment, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { Texto } from '@/components';
 import { Aparecer } from '@/components/animacao';
 import { FiltroDiario } from '@/components/diario/Indice';
@@ -57,6 +58,7 @@ export default function Busca() {
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'left', 'right']}>
+      <FundoGranulado contexto="diario" />
       <View style={styles.topo}>
         <View style={[styles.campo, { backgroundColor: cores.bg.raised, borderColor: cores.vidro.borda }]}>
           <IconeLupa width={18.8} height={20} corTraco={cores.icon.primary} />

@@ -5,12 +5,14 @@ import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text
 import { ImagemLocal } from '@/components/ImagemLocal';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { Alternancia, Botao, CabecalhoVoltar, CampoTexto, Filtro, Folha, Icone, IconeDuracao, Texto, type NomeIcone } from '@/components';
 import { Aparecer } from '@/components/animacao';
 import { BarraBlocos, EditorBlocos, useEditorBlocos } from '@/components/blocos';
 import { CardSugestao, IconeHobby } from '@/components/hobbies';
 import { NIVEIS_DURACAO, nivelDuracao } from '@/data/duracao';
 import { catalogoHobbies, hobbyInfo, type AtividadeMinha, type HobbyId, type Permissoes, type Visibilidade } from '@/data/catalogo';
+import { useIdioma } from '@/i18n';
 import { guardarArquivo } from '@/data/arquivos';
 import { useHobbies } from '@/data/hobbiesEstado';
 import { borderWidth, inset, primitivas, radius, space, tipografia, useTema } from '@/theme';
@@ -54,6 +56,7 @@ function Formulario({
   params: { visibilidade?: Visibilidade; hobby?: HobbyId };
 }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
   const h = useHobbies();
   const editando = !!existente;
   const remix = !!existente && !existente.criadaPorMim;
@@ -121,6 +124,7 @@ function Formulario({
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'bottom', 'left', 'right']}>
+      <FundoGranulado contexto="hobbies" />
       <KeyboardAvoidingView style={styles.tela} behavior="padding">
         <View style={styles.margemTopo}>
           <CabecalhoVoltar
@@ -187,7 +191,7 @@ function Formulario({
                 {opcoesHobby.map((hb) => (
                   <Filtro
                     key={hb}
-                    rotulo={hobbyInfo(hb).nome}
+                    rotulo={hobbyInfo(hb, idioma).nome}
                     ativo={hb === hobby}
                     onPress={() => setHobby(hb)}
                     icone={(cor) => <IconeHobby hobby={hb} caixa={16} cor={cor} />}
@@ -262,7 +266,7 @@ function Formulario({
                 <Opcao
                   icone="rede-mundial"
                   titulo="Comunidade"
-                  descricao={`Aparece em Para você para quem curte ${hobbyInfo(hobby).nome}.`}
+                  descricao={`Aparece em Para você para quem curte ${hobbyInfo(hobby, idioma).nome}.`}
                   ativa={visibilidade === 'comunidade'}
                   onPress={() => setVisibilidade('comunidade')}
                 />

@@ -5,7 +5,9 @@
 import { useEffect, useState } from 'react';
 
 import { gravarEstado, lerEstado } from './banco';
-import { chaveDia, PERGUNTAS_DO_DIA } from './momentos';
+import type { Idioma } from '@/i18n/mensagens';
+import { chaveDia } from './momentos';
+import { PERGUNTAS_DO_DIA } from './perguntasDiario';
 
 export type VisaoDiario = 'lista' | 'linha';
 
@@ -48,11 +50,11 @@ export function usePreferenciasDiario(): [PreferenciasDiario, (m: Partial<Prefer
 }
 
 /** A pergunta de hoje: troca sozinha a cada dia (e pelo botão de setas). */
-export function perguntaDeHoje(p: PreferenciasDiario) {
+export function perguntaDeHoje(p: PreferenciasDiario, idioma: Idioma = 'pt-BR') {
   const hoje = chaveDia(new Date());
-  if (p.pergunta.dia === hoje) return PERGUNTAS_DO_DIA[p.pergunta.indice % PERGUNTAS_DO_DIA.length];
   // um dia novo começa na pergunta seguinte à última vista
-  return PERGUNTAS_DO_DIA[(p.pergunta.indice + 1) % PERGUNTAS_DO_DIA.length];
+  const indice = p.pergunta.indice + (p.pergunta.dia === hoje ? 0 : 1);
+  return (PERGUNTAS_DO_DIA[indice % PERGUNTAS_DO_DIA.length] ?? PERGUNTAS_DO_DIA[0])[idioma];
 }
 
 export function proximaPergunta(p: PreferenciasDiario): PreferenciasDiario['pergunta'] {

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Atividade } from '@/data/catalogo';
 import { useAutorExibido } from '@/data/perfil';
+import { useIdioma } from '@/i18n';
 import { lineHeight, radius, space, useTema } from '@/theme';
 
 import { Avatar } from '../Avatar';
@@ -42,17 +43,19 @@ type Props = {
  */
 export function CardSugestao({ sugestao, totalComentarios, onIgnorar, onConversa, onAceitar, onMais }: Props) {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   const exibir = useAutorExibido();
   // O resumo usa todas as linhas que cabem depois do título (que pode ter 1 a 3 linhas).
   const [linhasTitulo, setLinhasTitulo] = useState(2);
   const linhasResumo = Math.max(2, Math.floor((ALTURA_TEXTOS - linhasTitulo * lineHeight['title-md']) / lineHeight['body-md']) - 1);
   const autor = sugestao.permissoes.mostrarAutor
     ? exibir(sugestao.autor)
-    : { usuario: 'Alguém da comunidade', iniciais: '·' };
+    : { usuario: t('hobbies.pessoaComunidade'), iniciais: '·' };
+  const comentarios = totalComentarios.toLocaleString(idioma);
   return (
     <View style={styles.conteudo}>
       {/* O card todo abre a atividade: com um resumo longo, o "mais" fica no fim das linhas que cabem. */}
-      <Pressable onPress={onMais} accessibilityRole="button" accessibilityLabel={`Abrir ${sugestao.titulo}`} style={styles.corpo}>
+      <Pressable onPress={onMais} accessibilityRole="button" accessibilityLabel={t('hobbies.abrirAtividade', { titulo: sugestao.titulo })} style={styles.corpo}>
         <View style={styles.topo}>
           <View style={styles.autor}>
             <Avatar tamanho={24} foto={autor.foto} iniciais={autor.iniciais} consi={autor.usuario === 'Consi'} />
@@ -78,7 +81,7 @@ export function CardSugestao({ sugestao, totalComentarios, onIgnorar, onConversa
               {previa(sugestao)}
             </Texto>
             <Texto estilo="Texto/Médio" cor={cores.text.tertiary}>
-              mais
+              {t('hobbies.mais')}
             </Texto>
           </View>
         </View>
@@ -87,22 +90,22 @@ export function CardSugestao({ sugestao, totalComentarios, onIgnorar, onConversa
         <BotaoCard
           fundo={cores.bg['error-subtle']}
           icone={<Icone nome="rosto-mal-humorado" />}
-          acessibilidade="Ignorar sugestão"
+          acessibilidade={t('hobbies.ignorarSugestao')}
           onPress={onIgnorar}
         />
         {sugestao.permissoes.comentarios ? (
           <BotaoCard
             fundo={cores.vidro.base}
             icone={<Icone nome="conversa" />}
-            rotulo={String(totalComentarios)}
-            acessibilidade={`Conversa, ${totalComentarios} comentários`}
+            rotulo={comentarios}
+            acessibilidade={t(totalComentarios === 1 ? 'hobbies.conversaUm' : 'hobbies.conversaVarios', { n: comentarios })}
             onPress={onConversa}
           />
         ) : null}
         <BotaoCard
           fundo={cores.bg['success-subtle']}
           icone={<Icone nome="rosto-positivo" />}
-          acessibilidade="Aceitar sugestão"
+          acessibilidade={t('hobbies.aceitarSugestao')}
           onPress={onAceitar}
         />
       </View>

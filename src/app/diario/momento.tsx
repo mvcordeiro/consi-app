@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { Botao, Etiqueta, Icone, Texto, useAviso } from '@/components';
 import { Aparecer } from '@/components/animacao';
 import { ChevronEsquerda } from '@/components/diario/assets';
@@ -48,6 +49,7 @@ export default function EntradaMomento() {
   if (!momento) {
     return (
       <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.sunken }]}>
+        <FundoGranulado contexto="diario" />
         <Cabecalho />
         <Texto estilo="Texto/Pequeno" cor={cores.text.tertiary} style={styles.centro}>
           Esse momento não está mais no seu diário.
@@ -62,6 +64,7 @@ export default function EntradaMomento() {
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.sunken }]} edges={['top', 'bottom', 'left', 'right']}>
+      <FundoGranulado contexto="diario" />
       <Cabecalho titulo={diaLongo(data)} onEditar={editar} />
 
       <ScrollView contentContainerStyle={styles.conteudo} showsVerticalScrollIndicator={false}>

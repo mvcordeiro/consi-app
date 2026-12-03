@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, type PressableProps } from 'react-native';
 
 import { radius, spaceFixo as space, useTema } from '@/theme';
+import { useIdioma } from '@/i18n';
 
 import { Texto } from '../Texto';
 
@@ -9,8 +10,9 @@ import { Texto } from '../Texto';
  */
 type Props = Omit<PressableProps, 'children' | 'style'> & { rotulo?: string };
 
-export function BotaoContinuar({ rotulo = 'Continuar', disabled, ...rest }: Props) {
+export function BotaoContinuar({ rotulo, disabled, ...rest }: Props) {
   const { cores } = useTema();
+  const { t } = useIdioma();
   return (
     <Pressable
       accessibilityRole="button"
@@ -33,7 +35,7 @@ export function BotaoContinuar({ rotulo = 'Continuar', disabled, ...rest }: Prop
         cor={disabled ? cores.text.disabled : cores.text.primary}
         style={styles.rotulo}
       >
-        {rotulo}
+        {rotulo ?? t('comum.continuar')}
       </Texto>
     </Pressable>
   );

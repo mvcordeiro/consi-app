@@ -28,6 +28,8 @@ import {
   type Momento,
 } from '@/data/momentos';
 import { radius, space, useTema } from '@/theme';
+import { useIdioma } from '@/i18n';
+import { formatos } from '@/i18n/formatos';
 
 /**
  * Aba Diário. Abre no Índice (Figma 752:6430 "Caderno · Índice · nova página · hoje no topo");
@@ -45,6 +47,7 @@ export default function AbaDiario() {
 
 function Diario() {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   const { width } = useWindowDimensions();
   const espacoBarra = useEspacoBarra();
   const momentos = useMomentos();
@@ -68,15 +71,15 @@ function Diario() {
     if (!destaque || destaque === avisado) return;
     const m = momentoPorEm(destaque);
     if (!m) return;
-    const t = setTimeout(() => {
+    const espera = setTimeout(() => {
       setAvisado(destaque);
-      mostrarAviso('Momento guardado', m, () => {
+      mostrarAviso(t('diario.guardado'), m, () => {
         apagarMomento(m.em);
-        mostrarAviso('Momento desfeito', m, () => restaurarMomento(m));
+        mostrarAviso(t('diario.desfeito'), m, () => restaurarMomento(m));
       });
     }, 300);
-    return () => clearTimeout(t);
-  }, [destaque, avisado, mostrarAviso]);
+    return () => clearTimeout(espera);
+  }, [destaque, avisado, mostrarAviso, t]);
   // voltando de uma entrada apagada na edição
   useAvisoPendente(useCallback((a) => mostrarAviso(a.titulo, a.momento, a.desfazer), [mostrarAviso]));
 
@@ -84,7 +87,7 @@ function Diario() {
   const abrirDia = (chave: string) => router.push({ pathname: '/diario/dia', params: { data: chave } });
   const abrirNovo = (params: Record<string, string> = {}) => router.push({ pathname: '/diario/novo', params });
   // A "Página de hoje" com a pergunta do dia: no topo da lista e da linha do tempo.
-  const pergunta = perguntaDeHoje(prefs);
+  const pergunta = perguntaDeHoje(prefs, idioma);
   const paginaDeHoje = (
     <PaginaDeHoje
       pergunta={pergunta}
@@ -131,7 +134,7 @@ function Diario() {
       <Pressable
         onPress={() => abrirNovo()}
         accessibilityRole="button"
-        accessibilityLabel="Registrar emoção"
+        accessibilityLabel={t('diario.registrar')}
         style={({ pressed }) => [
           styles.registrar,
           { bottom: espacoBarra + space[24], backgroundColor: pressed ? cores.action.primary.pressed : cores.action.primary.default },
@@ -139,26 +142,26 @@ function Diario() {
       >
         <Premo tamanho={42} />
         <Texto estilo="Texto/Botões e rótulos" cor={cores.text['on-primary']}>
-          Registrar emoção
+          {t('diario.registrar')}
         </Texto>
       </Pressable>
 
       {aviso}
 
-      <Folha visivel={opcoes} onFechar={() => setOpcoes(false)} titulo="Ver diário como" descricao="Lista com tudo o que você escreveu, ou a linha do tempo dos seus dias.">
+      <Folha visivel={opcoes} onFechar={() => setOpcoes(false)} titulo={t('diario.visao')} descricao={t('diario.visaoDesc')}>
         <View style={styles.opcoesVisao}>
-          <Filtro rotulo="Lista" ativo={prefs.visao === 'lista'} onPress={() => mudarPrefs({ visao: 'lista' })} />
-          <Filtro rotulo="Linha do tempo" ativo={prefs.visao === 'linha'} onPress={() => mudarPrefs({ visao: 'linha' })} />
+          <Filtro rotulo={t('diario.lista')} ativo={prefs.visao === 'lista'} onPress={() => mudarPrefs({ visao: 'lista' })} />
+          <Filtro rotulo={t('diario.linha')} ativo={prefs.visao === 'linha'} onPress={() => mudarPrefs({ visao: 'linha' })} />
         </View>
         <AjustesLembreteDiario />
         <View style={styles.opcaoLinha}>
           <View style={styles.flex}>
-            <Texto estilo="Texto/Médio">Mostrar check-ins sem texto</Texto>
+            <Texto estilo="Texto/Médio">{t('diario.mostrarCheckins')}</Texto>
             <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-              Emoções registradas no Início e nas pausas
+              {t('diario.checkinsDesc')}
             </Texto>
           </View>
-          <Alternancia rotulo="Mostrar check-ins sem texto" ligado={prefs.semTexto} onMudar={(v) => mudarPrefs({ semTexto: v })} />
+          <Alternancia rotulo={t('diario.mostrarCheckins')} ligado={prefs.semTexto} onMudar={(v) => mudarPrefs({ semTexto: v })} />
         </View>
       </Folha>
     </SafeAreaView>
@@ -194,15 +197,19 @@ function PaginaDeHoje({
   onNovo: (params?: Record<string, string>) => void;
 }) {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   const hoje = new Date();
+  const rotuloData = idioma === 'pt-BR'
+    ? `${DIAS_SEMANA[hoje.getDay()]}, ${hoje.getDate()}`
+    : formatos[idioma].diaDaSemana.format(hoje);
   return (
     <Aparecer deslocamento={8} duracao={600}>
       <View style={[styles.pagina, { backgroundColor: cores.bg.raised, borderColor: cores.vidro.borda }]}>
         <View style={styles.paginaTopo}>
           <Texto estilo="Legenda/Pequena" cor={cores.text.accent}>
-            Hoje · {DIAS_SEMANA[hoje.getDay()]}, {hoje.getDate()}
+            {t('comum.hoje')} · {rotuloData}
           </Texto>
-          <Pressable onPress={onTrocarPergunta} hitSlop={10} accessibilityRole="button" accessibilityLabel="Outra pergunta">
+          <Pressable onPress={onTrocarPergunta} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('diario.outraPergunta')}>
             <Icone nome="sincronizar-setas" cor={cores.icon.primary} />
           </Pressable>
         </View>
@@ -239,9 +246,16 @@ function Indice({
   onAbrirMomento: (em: number) => void;
 }) {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   const espacoBarra = useEspacoBarra();
   const hoje = new Date();
   const esteMes = mes.ano === hoje.getFullYear() && mes.mes === hoje.getMonth();
+  const dataMes = new Date(mes.ano, mes.mes, 1);
+  const nome = idioma === 'pt-BR' ? MESES[mes.mes] : formatos[idioma].mes.format(dataMes);
+  const mesFormatado = idioma === 'pt-BR' ? nomeMes(mes.mes) : nome;
+  const tituloMes = mes.ano === hoje.getFullYear() ? mesFormatado : idioma === 'pt-BR'
+    ? `${mesFormatado} de ${mes.ano}`
+    : formatos[idioma].mesAno.format(dataMes);
 
   const doMes = useMemo(
     () =>
@@ -263,10 +277,14 @@ function Indice({
     };
     for (const m of filtrados) {
       const n = diasAtras(m.em);
-      add(n === 0 ? 'Hoje' : n === 1 ? 'Ontem' : n < 7 ? 'Esta semana' : esteMes ? `Mais cedo em ${MESES[mes.mes]}` : nomeMes(mes.mes), m);
+      const rotulo = n === 0 ? t('comum.hoje')
+        : n === 1 ? t('comum.ontem')
+        : n < 7 ? t('comum.estaSemana')
+        : esteMes ? t('diario.maisCedo', { mes: nome }) : mesFormatado;
+      add(rotulo, m);
     }
     return g;
-  }, [filtrados, esteMes, mes.mes]);
+  }, [filtrados, esteMes, mesFormatado, nome, t]);
 
   const mudarMes = (delta: number) => {
     const d = new Date(mes.ano, mes.mes + delta, 1);
@@ -288,9 +306,9 @@ function Indice({
       </View>
 
       <View style={styles.mes}>
-        <Texto estilo="Títulos/Médio">{nomeMes(mes.mes)}{mes.ano !== hoje.getFullYear() ? ` de ${mes.ano}` : ''}</Texto>
+        <Texto estilo="Títulos/Médio">{tituloMes}</Texto>
         <View style={styles.setas}>
-          <Pressable onPress={() => mudarMes(-1)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Mês anterior">
+          <Pressable onPress={() => mudarMes(-1)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('diario.anterior')}>
             <ChevronEsquerda width={24} height={24} corTraco={cores.icon.primary} />
           </Pressable>
           <Pressable
@@ -298,7 +316,7 @@ function Indice({
             disabled={esteMes}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Próximo mês"
+            accessibilityLabel={t('diario.proximo')}
             accessibilityState={{ disabled: esteMes }}
           >
             <ChevronDireita width={24} height={24} corTraco={esteMes ? cores.text.disabled : cores.icon.primary} />
@@ -320,8 +338,8 @@ function Indice({
           <View style={styles.vazio}>
             <Texto estilo="Texto/Pequeno" cor={cores.text.tertiary} style={styles.centro}>
               {esteMes
-                ? 'Nenhum momento neste mês ainda. Que tal começar pela página de hoje?'
-                : `Nenhum momento em ${MESES[mes.mes]}.`}
+                ? t('diario.mesVazio')
+                : t('diario.semMomentosEm', { mes: nome })}
             </Texto>
           </View>
         )}

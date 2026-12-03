@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { Botao, CampoTexto, Folha, Icone, ItemFolha, Texto, useAviso } from '@/components';
 import { Fechar } from '@/components/diario/assets';
 import { GravandoAudio, PlayerAudio, useGravador } from '@/components/diario/Audio';
@@ -277,6 +278,7 @@ export default function NovoMomento() {
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.sunken }]} edges={['top', 'bottom', 'left', 'right']}>
+      <FundoGranulado contexto="diario" />
       <KeyboardAvoidingView style={styles.tela} behavior="padding">
         {/* Topo: Fechar, "Novo momento" e o horário */}
         <View style={styles.cabecalho}>
@@ -327,7 +329,7 @@ export default function NovoMomento() {
               (escrevendo || temConteudo || gravador.gravando) && styles.flex,
               {
                 backgroundColor: cores.vidro.base,
-                borderColor: escrevendo ? cores.vidro.indicador : cores.vidro.borda,
+                borderColor: escrevendo ? cores.border.focus : cores.border.default,
               },
             ]}
           >

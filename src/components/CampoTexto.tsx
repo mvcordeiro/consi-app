@@ -8,7 +8,7 @@ import { Texto } from './Texto';
 /**
  * Campo / Entrada de texto — componente do Design System (Átomos, nó 125:17).
  * Título opcional (Títulos/Pequeno), rótulo (Legenda/Pequena, text/secondary) sempre visível,
- * área de 40 px em bg/app-raised com borda border/subtle; em foco a borda vira border/focus (2 px),
+ * área de 40 px em bg/app-raised com borda border/default; em foco a borda vira border/focus (2 px),
  * em erro feedback/error com a mensagem embaixo.
  */
 type Props = Omit<TextInputProps, 'style'> & {
@@ -33,7 +33,7 @@ export function CampoTexto({ ref, rotulo, acessibilidade, titulo, erro, alturaMi
       ? { borderWidth: borderWidth.thin, borderColor: cores.feedback.error }
       : foco
         ? { borderWidth: borderWidth.thick, borderColor: cores.border.focus }
-        : { borderWidth: borderWidth.thin, borderColor: cores.vidro.borda };
+        : { borderWidth: borderWidth.thin, borderColor: cores.border.default };
   // O padding compensa a borda mais grossa do foco, para o texto não pular.
   const recuo = inset.sm - (borda.borderWidth - borderWidth.thin);
 
