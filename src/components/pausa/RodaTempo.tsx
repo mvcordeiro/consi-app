@@ -4,13 +4,13 @@ import { Animated, PanResponder, Platform, Pressable, StyleSheet, View, type Lay
 import { Texto } from '@/components/Texto';
 import { vibrar } from '@/components/hobbies/Arraste';
 import { useMovimentoReduzido } from '@/data/preferencias';
+import { useIdioma } from '@/i18n';
 import { radius, size, useTema } from '@/theme';
 
 const nativo = Platform.OS !== 'web';
 
 /** Os minutos da roda: de minuto em minuto no começo, depois em passos maiores. */
 export const MINUTOS_RODA = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 45, 60];
-export const rotuloMinutos = (min: number) => (min === 1 ? '1 minuto' : `${min} minutos`);
 
 /** Mesma geometria da roda de Hobbies (RodaHobbies, Figma 162:255): círculo à direita, valores pela borda. */
 const CIRCULO = 772;
@@ -30,6 +30,8 @@ const arco = (dy: number) => RAIO_ARCO - Math.sqrt(Math.max(0, RAIO_ARCO ** 2 - 
  */
 export function RodaTempo({ inicial, onMudar }: { inicial: number; onMudar: (minutos: number) => void }) {
   const { cores } = useTema();
+  const { t } = useIdioma();
+  const rotuloMinutos = (n: number) => t(n === 1 ? 'pausa.minuto' : 'pausa.minutos', { n });
   const reduzido = useMovimentoReduzido();
   const inicio = Math.max(0, MINUTOS_RODA.indexOf(inicial));
   const [area, setArea] = useState({ largura: 0, altura: 0 });
@@ -96,8 +98,8 @@ export function RodaTempo({ inicial, onMudar }: { inicial: number; onMudar: (min
       {...gesto.panHandlers}
       accessible
       accessibilityRole="adjustable"
-      accessibilityLabel="Duração no aplicativo"
-      accessibilityHint="Deslize para cima ou para baixo para mudar"
+      accessibilityLabel={t('pausa.duracao')}
+      accessibilityHint={t('pausa.deslize')}
       accessibilityValue={{ text: rotuloMinutos(MINUTOS_RODA[atual]) }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => {

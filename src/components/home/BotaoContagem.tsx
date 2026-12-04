@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
+import { useIdioma } from '@/i18n';
 import { borderWidth, radius, space, useTema } from '@/theme';
 
 import IconeEscrever from '../../../assets/home/icone-escrever.svg';
@@ -27,6 +28,7 @@ export function BotaoContagem({
   onFim: () => void;
 }) {
   const { cores } = useTema();
+  const { t } = useIdioma();
   const [restante] = useState(() => new Animated.Value(1));
   const [cor] = useState(() => new Animated.Value(0));
   const acabou = useRef(false);
@@ -63,8 +65,8 @@ export function BotaoContagem({
     <Pressable
       onPress={tocar}
       accessibilityRole="button"
-      accessibilityLabel="Quero explorar essa emoção"
-      accessibilityHint="Disponível por alguns segundos"
+      accessibilityLabel={t('home.explorarEmocao')}
+      accessibilityHint={t('home.explorarEmocaoDica')}
       style={[styles.botao, { borderColor: cores.vidro.borda, backgroundColor: cores.vidro.suave }]}
     >
       <Animated.View
@@ -85,7 +87,7 @@ export function BotaoContagem({
       <View style={styles.conteudo}>
         <IconeEscrever width={23.91} height={23.22} corTraco={cores.icon.primary} />
         <Texto estilo="Texto/Botões e rótulos" cor={cores.icon.primary}>
-          Quero explorar essa emoção
+          {t('home.explorarEmocao')}
         </Texto>
       </View>
     </Pressable>

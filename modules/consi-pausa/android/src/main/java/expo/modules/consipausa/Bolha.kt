@@ -77,6 +77,10 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
 
   val visivel get() = vista != null
 
+  fun atualizarIdioma() {
+    vista?.contentDescription = IdiomaNativo.contexto(context).getString(R.string.consi_pausa_tempo_app)
+  }
+
   private fun dp(v: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, context.resources.displayMetrics)
   private fun dpi(v: Float) = dp(v).toInt()
 
@@ -318,7 +322,7 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
         if (e == "faixa") marginStart = dpi(6f) else if (e != "bolha") topMargin = dpi(8f)
       },
     )
-    v.contentDescription = "Tempo no app"
+    v.contentDescription = IdiomaNativo.contexto(context).getString(R.string.consi_pausa_tempo_app)
 
     val tela = tamanhoTela()
     val p = WindowManager.LayoutParams(

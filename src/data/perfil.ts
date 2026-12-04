@@ -5,6 +5,9 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
 
+import { useIdioma } from '@/i18n';
+import { hobbyFormulario } from '@/i18n/hobbyFormulario';
+
 import { guardarArquivo, pastaAnexos } from './arquivos';
 import { gravarEstado, lerEstado } from './banco';
 
@@ -126,9 +129,10 @@ export const ehEu = (a: { usuario: string; iniciais: string }) => a.usuario === 
 export function useAutorExibido(nome?: string) {
   const handle = useHandle();
   const foto = useFotoPerfil();
+  const { idioma } = useIdioma();
   return <A extends { usuario: string; iniciais: string; foto?: unknown }>(a: A): A => {
     if (!ehEu(a)) return a;
-    const base = handle ? `@${handle}` : nome || 'Você';
+    const base = handle ? `@${handle}` : nome || hobbyFormulario[idioma].voce;
     const iniciais = (handle ?? nome ?? 'EU').replace(/[^a-zA-Z]/g, '').slice(0, 2).toUpperCase() || 'EU';
     return { ...a, usuario: base, iniciais, foto: foto ? { uri: foto } : a.foto };
   };

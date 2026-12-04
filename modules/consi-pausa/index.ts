@@ -22,6 +22,8 @@ export type AppDoAparelho = {
 };
 
 type ModuloConsiPausa = {
+  /** Sincroniza o idioma resolvido do app para notificações e serviços em segundo plano. */
+  definirIdioma?(idioma: 'pt-BR' | 'en' | 'es'): void;
   temAcessoUso(): boolean;
   podeSobrepor(): boolean;
   podeNotificar(): boolean;
@@ -52,6 +54,8 @@ type ModuloConsiPausa = {
   /** A partir do APK versionCode 12: */
   /** Lembrete diário de escrita (dias: bits de domingo = 0 a sábado = 6; perguntas em JSON). */
   definirLembreteDiario?(ligado: boolean, hora: number, minuto: number, dias: number, perguntas: string): void;
+  /** Atualiza o texto do lembrete sem reagendar o alarme. */
+  definirTextoLembreteDiario?(titulo: string, perguntas: string): void;
   /** A partir do APK com a 1.2.0: lembretes de atividades, JSON [{ id, titulo, quando, semanal }]. */
   definirLembretesAtividades?(lista: string): void;
   /** Tela inicial do celular (não a do Consi). */

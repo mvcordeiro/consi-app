@@ -1,10 +1,11 @@
 import { StyleSheet, View } from 'react-native';
 
 import type { Moderacao, StatusSugestao } from '@/data/nuvem/tipos';
+import { useIdioma } from '@/i18n';
 import { borderWidth, radius, space, useTema, type Cores } from '@/theme';
 
 import { Texto } from '../Texto';
-import { NOME_MODERACAO, NOME_STATUS } from './rotulos';
+import { ROTULOS_COMUNIDADE } from './rotulos';
 
 /** Cor do ponto de cada status: sempre um tom de feedback, que contrasta com os dois fundos. */
 function corStatus(c: Cores, s: StatusSugestao) {
@@ -45,12 +46,14 @@ export function Chip({ rotulo, cor }: { rotulo: string; cor?: string }) {
 
 export function ChipStatus({ status }: { status: StatusSugestao }) {
   const { cores } = useTema();
-  return <Chip rotulo={NOME_STATUS[status]} cor={corStatus(cores, status)} />;
+  const { idioma } = useIdioma();
+  return <Chip rotulo={ROTULOS_COMUNIDADE[idioma].status[status]} cor={corStatus(cores, status)} />;
 }
 
 export function ChipModeracao({ moderacao }: { moderacao: Moderacao }) {
   const { cores } = useTema();
-  return <Chip rotulo={NOME_MODERACAO[moderacao]} cor={corModeracao(cores, moderacao)} />;
+  const { idioma } = useIdioma();
+  return <Chip rotulo={ROTULOS_COMUNIDADE[idioma].moderacao[moderacao]} cor={corModeracao(cores, moderacao)} />;
 }
 
 const styles = StyleSheet.create({

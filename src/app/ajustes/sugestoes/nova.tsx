@@ -3,10 +3,12 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Botao, CampoTexto, Filtro, Texto, useAviso } from '@/components';
-import { CardSugestao, mensagemErro, NOME_CATEGORIA, TelaAjustes } from '@/components/comunidade';
+import { CardSugestao, mensagemErro, ROTULOS_COMUNIDADE, TelaAjustes } from '@/components/comunidade';
 import { buscarParecidas, enviarSugestao } from '@/data/nuvem/sugestoes';
 import { CATEGORIAS_SUGESTAO, LIMITES, type CategoriaSugestao, type Sugestao } from '@/data/nuvem/tipos';
+import { useIdioma } from '@/i18n';
 import { space, useTema } from '@/theme';
+import { TEXTOS_SUGESTOES } from '@/components/comunidade/textosSugestoes';
 
 /** Espera a pessoa parar de digitar antes de procurar parecidas. */
 const ESPERA_BUSCA = 500;
@@ -18,6 +20,8 @@ const ESPERA_BUSCA = 500;
  */
 export default function NovaSugestao() {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const textos = TEXTOS_SUGESTOES[idioma];
   const [aviso, mostrarAviso] = useAviso({ comBarra: false });
   const [titulo, setTitulo] = useState('');
   const [descricao, setDescricao] = useState('');
@@ -54,7 +58,7 @@ export default function NovaSugestao() {
       await enviarSugestao({ titulo: t, descricao: descricao.trim() || undefined, categoria });
       setEnviada(true);
     } catch (e) {
-      setErro(mensagemErro(e));
+      setErro(mensagemErro(e, idioma));
     } finally {
       setEnviando(false);
     }
@@ -62,9 +66,9 @@ export default function NovaSugestao() {
 
   if (enviada) {
     return (
-      <TelaAjustes titulo="Recebemos sua ideia" voltar="Sugestões" rodape={<Botao rotulo="Voltar para as sugestões" onPress={() => router.back()} />}>
+      <TelaAjustes titulo={textos.recebida} voltar={textos.sugestoes} rodape={<Botao rotulo={textos.voltar} onPress={() => router.back()} />}>
         <Texto cor={cores.text.secondary}>
-          Obrigado! Ela aparece para todos depois de revisada. Enquanto isso, você acompanha em Sugestões → Minhas.
+          {textos.obrigado}
         </Texto>
       </TelaAjustes>
     );
@@ -72,8 +76,8 @@ export default function NovaSugestao() {
 
   return (
     <TelaAjustes
-      titulo="Nova sugestão"
-      voltar="Sugestões"
+      titulo={textos.nova}
+      voltar={textos.sugestoes}
       aviso={aviso}
       rodape={
         <>
@@ -83,7 +87,7 @@ export default function NovaSugestao() {
             </Texto>
           ) : null}
           <Botao
-            rotulo={enviando ? 'Enviando…' : 'Enviar sugestão'}
+            rotulo={enviando ? textos.enviando : textos.enviar}
             onPress={enviar}
             estado={tituloValido && !enviando ? 'normal' : 'desabilitado'}
             disabled={!tituloValido || enviando}
@@ -92,26 +96,26 @@ export default function NovaSugestao() {
       }
     >
       <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
-        Conte o que você gostaria que o Consi fizesse. Sem dados pessoais: a sugestão fica pública depois de revisada.
+        {textos.novaIntro}
       </Texto>
 
       <CampoTexto
-        titulo="Título"
+        titulo={textos.titulo}
         rotulo={`${t.length}/${LIMITES.tituloMax}`}
-        placeholder="Ex.: Lembrete para beber água na pausa"
+        placeholder={textos.tituloExemplo}
         value={titulo}
         onChangeText={setTitulo}
         maxLength={LIMITES.tituloMax}
         returnKeyType="next"
-        acessibilidade="Título da sugestão"
-        erro={t.length > 0 && t.length < LIMITES.tituloMin ? `Use pelo menos ${LIMITES.tituloMin} caracteres.` : undefined}
+        acessibilidade={textos.tituloAcessivel}
+        erro={t.length > 0 && t.length < LIMITES.tituloMin ? textos.minimo(LIMITES.tituloMin) : undefined}
       />
 
       {mostrarParecidas ? (
         <View style={styles.bloco} accessibilityLiveRegion="polite">
-          <Texto estilo="Títulos/Pequeno">Já existe algo assim?</Texto>
+          <Texto estilo="Títulos/Pequeno">{textos.parecida}</Texto>
           <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
-            Se uma destas for a sua ideia, vote nela: ideias com mais votos sobem na fila.
+            {textos.parecidaIntro}
           </Texto>
           {parecidas.map((s) => (
             <CardSugestao
@@ -126,22 +130,22 @@ export default function NovaSugestao() {
       ) : null}
 
       <CampoTexto
-        titulo="Detalhes (opcional)"
+        titulo={textos.detalhes}
         rotulo={`${descricao.length}/${LIMITES.descricaoMax}`}
-        placeholder="Quando isso ajudaria? Como você imagina?"
+        placeholder={textos.detalhesExemplo}
         value={descricao}
         onChangeText={setDescricao}
         maxLength={LIMITES.descricaoMax}
         multiline
         alturaMinima={120}
-        acessibilidade="Detalhes da sugestão"
+        acessibilidade={textos.detalhesAcessivel}
       />
 
       <View style={styles.bloco}>
-        <Texto estilo="Títulos/Pequeno">Sobre qual parte do app?</Texto>
+        <Texto estilo="Títulos/Pequeno">{textos.parte}</Texto>
         <View style={styles.opcoes} accessibilityRole="radiogroup">
           {CATEGORIAS_SUGESTAO.map((c) => (
-            <Filtro key={c} rotulo={NOME_CATEGORIA[c]} ativo={categoria === c} onPress={() => setCategoria(categoria === c ? null : c)} />
+            <Filtro key={c} rotulo={ROTULOS_COMUNIDADE[idioma].categoria[c]} ativo={categoria === c} onPress={() => setCategoria(categoria === c ? null : c)} />
           ))}
         </View>
       </View>

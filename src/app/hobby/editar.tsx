@@ -10,6 +10,7 @@ import { IconeHobby } from '@/components/hobbies';
 import { hobbyInfo, type HobbyId } from '@/data/catalogo';
 import { useHobbies } from '@/data/hobbiesEstado';
 import { useIdioma } from '@/i18n';
+import { hobbyFormulario } from '@/i18n/hobbyFormulario';
 import { inset, radius, space, useTema } from '@/theme';
 
 /**
@@ -21,6 +22,7 @@ import { inset, radius, space, useTema } from '@/theme';
 export default function EditarHobbies() {
   const { cores } = useTema();
   const { idioma } = useIdioma();
+  const m = hobbyFormulario[idioma];
   const h = useHobbies();
   const [aviso, mostrarAviso] = useAviso({ comBarra: false });
   const [removendo, setRemovendo] = useState<HobbyId | null>(null);
@@ -32,11 +34,7 @@ export default function EditarHobbies() {
 
   const nome = ultimo ? hobbyInfo(ultimo, idioma).nome : '';
   const guardadas = h.atividades.filter((a) => a.hobby === ultimo).length;
-  const descricao =
-    `${nome} sai de Para você e de Suas atividades. ` +
-    (guardadas
-      ? `${guardadas === 1 ? 'A sua atividade fica guardada e volta' : `As suas ${guardadas} atividades ficam guardadas e voltam`} se você adicionar o hobby de novo.`
-      : 'Você pode adicionar o hobby de novo quando quiser.');
+  const descricao = m.descricaoRemover(nome, guardadas);
 
   const remover = () => {
     if (!removendo) return;
@@ -44,8 +42,8 @@ export default function EditarHobbies() {
     setRemovendo(null);
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     h.definirHobbies(antes.filter((x) => x !== removendo));
-    mostrarAviso(`${hobbyInfo(removendo, idioma).nome} saiu dos seus hobbies`, {
-      rotulo: 'Desfazer',
+    mostrarAviso(m.removido(hobbyInfo(removendo, idioma).nome), {
+      rotulo: m.desfazer,
       onPress: () => {
         LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
         h.definirHobbies(antes);
@@ -63,9 +61,9 @@ export default function EditarHobbies() {
       </View>
       <ScrollView contentContainerStyle={styles.conteudo}>
         <Aparecer style={styles.textos}>
-          <Texto estilo="Títulos/Grande">Seus hobbies</Texto>
+          <Texto estilo="Títulos/Grande">{m.seusHobbies}</Texto>
           <Texto estilo="Texto/Médio" cor={cores.text.secondary}>
-            Os hobbies que aparecem em Para você e em Suas atividades. Remova os que não fazem mais sentido ou explore novos.
+            {m.hobbiesDesc}
           </Texto>
         </Aparecer>
         <View style={styles.lista}>
@@ -79,7 +77,7 @@ export default function EditarHobbies() {
                   <Texto estilo="Texto/Médio">{hobbyInfo(hb, idioma).nome}</Texto>
                   {unico ? (
                     <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-                      Mantenha pelo menos um hobby
+                      {m.manterUm}
                     </Texto>
                   ) : null}
                 </View>
@@ -88,7 +86,7 @@ export default function EditarHobbies() {
                   disabled={unico}
                   hitSlop={8}
                   accessibilityRole="button"
-                  accessibilityLabel={`Remover ${hobbyInfo(hb, idioma).nome}`}
+                  accessibilityLabel={m.removerNome(hobbyInfo(hb, idioma).nome)}
                   accessibilityState={{ disabled: unico }}
                   style={({ pressed }) => [
                     styles.lixeira,
@@ -102,17 +100,17 @@ export default function EditarHobbies() {
           ))}
         </View>
         <Botao
-          rotulo="Explorar mais hobbies"
+          rotulo={m.explorar}
           estilo="secundario"
           icone={(cor) => <Icone nome="adicionar" tamanho={20} cor={cor} />}
           onPress={() => router.replace('/hobby/novo')}
         />
       </ScrollView>
 
-      <Folha visivel={!!removendo} onFechar={() => setRemovendo(null)} titulo={`Remover ${nome}?`} descricao={descricao}>
+      <Folha visivel={!!removendo} onFechar={() => setRemovendo(null)} titulo={`${m.removerNome(nome)}?`} descricao={descricao}>
         <View style={styles.botoes}>
-          <Botao rotulo="Remover" estado="erro" onPress={remover} />
-          <Botao rotulo="Cancelar" estilo="secundario" onPress={() => setRemovendo(null)} />
+          <Botao rotulo={m.remover} estado="erro" onPress={remover} />
+          <Botao rotulo={m.cancelar} estilo="secundario" onPress={() => setRemovendo(null)} />
         </View>
       </Folha>
       {aviso}

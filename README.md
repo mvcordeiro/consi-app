@@ -66,6 +66,10 @@ Cada escolha fica registrada só no seu celular e aparece depois em **Sua semana
 
 O app tem cinco abas: **Hobbies**, **Diário**, **Início**, **Social** e **Ajustes**. Dá para trocar de aba deslizando para os lados.
 
+Em **Ajustes → Idioma**, escolha português brasileiro, inglês, espanhol ou o idioma do aparelho.
+A tradução ainda está em andamento; alguns conteúdos e telas permanecem em português. A localização
+dos lembretes do Diário no Android exige uma versão instalada com o módulo nativo atualizado.
+
 ### Início
 
 A primeira coisa que você vê é a pergunta **"Como você está hoje?"**. Ao tocar no balão, aparecem as emoções, e você arrasta uma delas até a cabeça do bonequinho para fazer o seu check-in. Depois, se quiser, o Consi abre o Diário para você escrever sobre essa emoção.

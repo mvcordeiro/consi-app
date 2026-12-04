@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 
 import { ImpactoVibracao, vibrarImpacto } from '@/data/haptica';
+import { useIdioma } from '@/i18n';
 import { useTema } from '@/theme';
 
 import { Texto } from '../../Texto';
+import { textosInteracoes } from '../textosInteracoes';
 import { Casca, Convite, vibrar, type PropsMecanica } from './comum';
 
 const nativo = Platform.OS !== 'web';
@@ -25,6 +27,7 @@ const BOLHAS = [
  */
 export function EstourarBolhas({ onRevelar, hobbyPrevia, movimentoReduzido }: PropsMecanica) {
   const { cores } = useTema();
+  const texto = textosInteracoes[useIdioma().idioma];
   const [tam, setTam] = useState({ w: 0, h: 0 });
   const [estouradas, setEstouradas] = useState<number[]>([]);
   const fim = useRef(false);
@@ -59,8 +62,8 @@ export function EstourarBolhas({ onRevelar, hobbyPrevia, movimentoReduzido }: Pr
         onLayout={medir}
         accessible
         accessibilityRole="adjustable"
-        accessibilityLabel={`Bolhas cobrindo o drop. Toque nelas para estourar. Faltam ${restantes}`}
-        accessibilityActions={[{ name: 'activate', label: 'Revelar drop' }]}
+        accessibilityLabel={texto.bolhasAcessivel(restantes)}
+        accessibilityActions={[{ name: 'activate', label: texto.revelar }]}
         onAccessibilityAction={onRevelar}
       >
         {tam.w > 0
@@ -83,10 +86,10 @@ export function EstourarBolhas({ onRevelar, hobbyPrevia, movimentoReduzido }: Pr
       <View style={styles.rodape} pointerEvents="none">
         <Texto estilo="Texto/Botões e rótulos" cor={cores.text.secondary} style={styles.centro}>
           {restantes === BOLHAS.length
-            ? 'Estoure as bolhas para revelar'
+            ? texto.bolhas
             : restantes > 0
-              ? `Faltam ${restantes}`
-              : 'Pronto!'}
+              ? texto.faltam(restantes)
+              : texto.pronto}
         </Texto>
       </View>
     </Casca>

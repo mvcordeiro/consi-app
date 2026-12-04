@@ -8,10 +8,11 @@ import { Aparecer, TextoAnimado, fimDoTexto } from '@/components/animacao';
 import { BalaoEmocao } from '@/components/home/BalaoEmocao';
 import { BotaoContagem } from '@/components/home/BotaoContagem';
 import { emocaoPorId, emocoesDeHoje } from '@/data/emocoes';
+import { nomeDaEmocaoNoIdioma } from '@/data/nomesEmocoesTextos';
+import { useIdioma } from '@/i18n';
 import { space, useTema } from '@/theme';
 
 const nativo = Platform.OS !== 'web';
-const DESCRICAO = 'Registramos essa emoção para você.\nVocê pode editá-la depois se quiser.';
 
 /**
  * Emoção registrada (Figma 665:8886 → 665:9114). Abre com o clarão feedback/info,
@@ -20,10 +21,12 @@ const DESCRICAO = 'Registramos essa emoção para você.\nVocê pode editá-la d
  */
 export default function EmocaoRegistrada() {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const emocao = emocaoPorId(id);
   const [clarao] = useState(() => new Animated.Value(1));
-  const fimTexto = fimDoTexto(DESCRICAO, 500);
+  const descricao = t('home.emocaoRegistrada');
+  const fimTexto = fimDoTexto(descricao, 500);
 
   useEffect(() => {
     Animated.timing(clarao, {
@@ -42,8 +45,8 @@ export default function EmocaoRegistrada() {
       <FundoGranulado contexto="home" />
       <View style={styles.centro}>
         <View style={styles.textos}>
-          <TextoAnimado texto={emocao.nome} estilo="Títulos/Grande" atraso={300} />
-          <TextoAnimado texto={DESCRICAO} estilo="Texto/Médio" atraso={500} />
+          <TextoAnimado texto={nomeDaEmocaoNoIdioma(emocao, idioma)} estilo="Títulos/Grande" atraso={300} />
+          <TextoAnimado texto={descricao} estilo="Texto/Médio" atraso={500} />
         </View>
         <Aparecer atraso={400} escalaInicial={0.85} deslocamento={0} duracao={800}>
           <BalaoEmocao Svg={emocao.Svg} Textura={emocao.Textura} circulo={emocao.circulo} tamanho={144} />

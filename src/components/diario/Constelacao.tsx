@@ -3,12 +3,15 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { chaveDia, diaCurto, emocoesDoDia, plural, type Momento } from '@/data/momentos';
+import { useIdioma } from '@/i18n';
+import { formatos } from '@/i18n/formatos';
 import { borderWidth, spaceFixo as space, useTema } from '@/theme';
 
 import { Aparecer } from '../animacao';
 import { Botao } from '../Botao';
 import { Texto } from '../Texto';
 import { Premo } from './Premo';
+import { textosDiario } from './textos';
 
 /** Altura de cada dia na trilha (Figma 760:5986): com momentos ~170 px, sem registro ~90 px. */
 const ALTURA_CHEIO = 170;
@@ -64,6 +67,7 @@ export function Constelacao({
   onMaisDias?: () => void;
 }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
 
   const { lista, alturaTotal } = useMemo(() => {
     const porDia = new Map<string, Momento[]>();
@@ -117,7 +121,7 @@ export function Constelacao({
       </View>
       {onMaisDias ? (
         <View style={styles.mais}>
-          <Botao rotulo="Ver dias anteriores" estilo="secundario" onPress={onMaisDias} />
+          <Botao rotulo={textosDiario[idioma].anteriores} estilo="secundario" onPress={onMaisDias} />
         </View>
       ) : null}
     </View>
@@ -138,7 +142,11 @@ function DiaNaTrilha({
   onPress: () => void;
 }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const texto = textosDiario[idioma];
+  const data = idioma === 'pt-BR' ? diaCurto(dia.data) : formatos[idioma].diaDaSemana.format(dia.data);
   const cheio = dia.momentos.length > 0;
+  const quantidade = cheio ? (idioma === 'en' ? `${dia.momentos.length} ${dia.momentos.length === 1 ? 'moment' : 'moments'}` : plural(dia.momentos.length, 'momento', 'momentos')) : texto.semRegistro;
   // os dias mais antigos vão apagando (Figma: 100% hoje, 85%, 72%… até 50%)
   const opacidade = hoje ? 1 : Math.max(0.5, 1 - indice * 0.12);
   const [central, ...satelites] = dia.emocoes;
@@ -150,14 +158,14 @@ function DiaNaTrilha({
     <View style={styles.rotulo}>
       {hoje ? (
         <Texto estilo="Legenda/Pequena" cor={cores.text.secondary} style={styles.hoje}>
-          HOJE
+          {texto.hoje}
         </Texto>
       ) : null}
       <Texto estilo="Títulos/Pequeno" cor={cheio ? cores.text.primary : cores.text.tertiary}>
-        {diaCurto(dia.data)}
+        {data}
       </Texto>
       <Texto estilo="Texto/Pequeno" cor={cores.text.tertiary}>
-        {cheio ? plural(dia.momentos.length, 'momento', 'momentos') : 'sem registro'}
+        {quantidade}
       </Texto>
     </View>
   );
@@ -172,7 +180,7 @@ function DiaNaTrilha({
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={`${diaCurto(dia.data)}, ${cheio ? plural(dia.momentos.length, 'momento', 'momentos') : 'sem registro'}`}
+        accessibilityLabel={`${data}, ${quantidade}`}
         style={StyleSheet.absoluteFill}
       >
         <View

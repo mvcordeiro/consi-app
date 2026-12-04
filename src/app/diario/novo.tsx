@@ -29,20 +29,23 @@ import {
   adicionarMomento,
   atualizarMomento,
   carregarMomentos,
+  chaveMarcador,
   dataDaChave,
   diasAtras,
   hora,
   MARCADORES_SUGERIDOS,
-  MESES,
+  marcadoresUnicos,
+  nomeMarcador,
   momentoPorEm,
-  PERGUNTA_DA_EMOCAO,
-  plural,
-  resumoAnexos,
   useMomentos,
   type Anexo,
   type Destaque,
+  type Marcador,
   type Momento,
 } from '@/data/momentos';
+import { nomeDaEmocaoNoIdioma } from '@/data/nomesEmocoesTextos';
+import { useIdioma } from '@/i18n';
+import { diarioMensagens } from '@/i18n/diario';
 import { borderWidth, duration, easing, lineHeight, radius, space, useTema } from '@/theme';
 
 const curva = Easing.bezier(...easing.standard);
@@ -64,6 +67,7 @@ type Rascunho = { id: string | null; texto: string; destaques: Destaque[]; anexo
  */
 export default function NovoMomento() {
   const { cores } = useTema();
+  const { t, idioma } = useIdioma();
   const { width, height } = useWindowDimensions();
   // Figma: o carrossel começa a ~16% da altura (233 px numa tela de 917)
   const respiro = Math.max(24, Math.round(height * 0.16) - Math.max(0, 900 - height) / 3);
@@ -89,16 +93,17 @@ export default function NovoMomento() {
   const [destaques, setDestaques] = useState<Destaque[]>(existente?.destaques ?? []);
   const [anexos, setAnexos] = useState<Anexo[]>(existente?.anexos ?? []);
   // Marcadores (etiquetas): onde ou com quem a pessoa estava; os já usados aparecem como sugestão.
-  const [marcadores, setMarcadores] = useState<string[]>(existente?.marcadores ?? []);
+  const [marcadores, setMarcadores] = useState<Marcador[]>(existente?.marcadores ?? []);
   const [folhaMarcadores, setFolhaMarcadores] = useState(false);
   const [novoMarcador, setNovoMarcador] = useState('');
   const todos = useMomentos();
   const sugestoesMarcador = useMemo(
-    () => [...new Set([...todos.flatMap((m) => m.marcadores ?? []), ...MARCADORES_SUGERIDOS])],
+    () => marcadoresUnicos([...todos.flatMap((m) => m.marcadores ?? []), ...MARCADORES_SUGERIDOS]),
     [todos],
   );
-  const alternarMarcador = (m: string) =>
-    setMarcadores((l) => (l.includes(m) ? l.filter((x) => x !== m) : [...l, m]));
+  const alternarMarcador = (m: Marcador) =>
+    setMarcadores((l) => l.some((x) => chaveMarcador(x) === chaveMarcador(m))
+      ? l.filter((x) => chaveMarcador(x) !== chaveMarcador(m)) : [...l, m]);
   const criarMarcador = () => {
     const m = novoMarcador.trim();
     if (m && !marcadores.includes(m)) setMarcadores((l) => [...l, m]);
@@ -112,7 +117,8 @@ export default function NovoMomento() {
   const [pedirEmocao, setPedirEmocao] = useState(false);
   const [recolher] = useState(() => new Animated.Value(0));
 
-  const nomeEmocao = emocaoPorId(emocao)?.nome;
+  const emocaoAtual = emocaoPorId(emocao);
+  const nomeEmocao = emocaoAtual ? nomeDaEmocaoNoIdioma(emocaoAtual, idioma) : undefined;
   const temConteudo = !!texto.trim() || anexos.length > 0;
   const rascunhavel = !existente;
 
@@ -128,10 +134,10 @@ export default function NovoMomento() {
         setTexto(r.texto);
         setDestaques(r.destaques);
         setAnexos(r.anexos);
-        mostrarAviso('Seu rascunho voltou');
+        mostrarAviso(t('diario.rascunhoVoltou'));
       })
       .catch(() => {});
-  }, [rascunhavel, params.emocao, mostrarAviso]);
+  }, [rascunhavel, params.emocao, mostrarAviso, t]);
 
   // Grava o rascunho 600 ms depois da última mudança; "salvo" aparece quando o gravado é o atual.
   const versao = JSON.stringify({ id: emocao, texto, destaques, anexos } satisfies Rascunho);
@@ -173,8 +179,8 @@ export default function NovoMomento() {
   const gravarAudio = async () => {
     if (gravador.gravando) return;
     const r = await gravador.iniciar();
-    if (r === 'sem-permissao') mostrarAviso('Permita o microfone nos ajustes do celular para gravar.');
-    else if (r === 'erro') mostrarAviso('Não deu para gravar agora. Tente de novo.');
+    if (r === 'sem-permissao') mostrarAviso(t('diario.permissaoMicrofone'));
+    else if (r === 'erro') mostrarAviso(t('diario.erroGravacao'));
   };
   const pararAudio = async () => {
     const a = await gravador.parar();
@@ -268,13 +274,18 @@ export default function NovoMomento() {
   // ─── Tela ─────────────────────────────────────────────────────────────────
   const n = diasAtras(quando);
   const d = new Date(quando);
-  const horario = n === 0 ? hora(quando) : `${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)} · ${hora(quando)}`;
-  const placeholder =
-    params.pergunta ?? (emocao ? (PERGUNTA_DA_EMOCAO[emocao] ?? 'Como foi esse momento?') : 'Escreva o que quiser. A emoção pode vir depois.');
+  const horario = n === 0 ? hora(quando) : `${d.toLocaleDateString(idioma, { day: 'numeric', month: 'short' })} · ${hora(quando)}`;
+  const perguntas: Record<string, string> = diarioMensagens[idioma];
+  const placeholder = params.pergunta ?? (emocao ? perguntas[`diario.pergunta.${emocao}`] ?? t('diario.comoMomento') : t('diario.escrevaLivre'));
   // título (Títulos/Destaque) + dica, medidos pelos tokens, com respiro antes do campo
   const alturaTopo = respiro + ALTURA_CARROSSEL + space[20] + lineHeight['title-xl'] + space[16] + lineHeight['body-sm'] + space[24];
 
-  const resumo = resumoAnexos(anexos);
+  const quantidadeAudio = anexos.filter((a) => a.tipo === 'audio').length;
+  const quantidadeFoto = anexos.filter((a) => a.tipo === 'foto').length;
+  const resumo = [
+    quantidadeAudio ? t(quantidadeAudio === 1 ? 'diario.audioUm' : 'diario.audioOutros', { n: quantidadeAudio }) : '',
+    quantidadeFoto ? t(quantidadeFoto === 1 ? 'diario.fotoUm' : 'diario.fotoOutros', { n: quantidadeFoto }) : '',
+  ].filter(Boolean).join(' · ');
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.sunken }]} edges={['top', 'bottom', 'left', 'right']}>
@@ -282,11 +293,11 @@ export default function NovoMomento() {
       <KeyboardAvoidingView style={styles.tela} behavior="padding">
         {/* Topo: Fechar, "Novo momento" e o horário */}
         <View style={styles.cabecalho}>
-          <Pressable onPress={pedirParaSair} hitSlop={10} accessibilityRole="button" accessibilityLabel="Fechar" style={styles.lado}>
+          <Pressable onPress={pedirParaSair} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('comum.fechar')} style={styles.lado}>
             <Fechar width={24} height={24} corTraco={cores.icon.primary} />
           </Pressable>
           <Texto estilo="Texto/Botões e rótulos" style={styles.titulo}>
-            {existente || params.em ? 'Seu momento' : 'Novo momento'}
+            {t(existente || params.em ? 'diario.seuMomento' : 'diario.novoMomento')}
           </Texto>
           <View style={[styles.lado, styles.direita]}>
             <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} numberOfLines={1}>
@@ -309,11 +320,11 @@ export default function NovoMomento() {
           </View>
           <View style={styles.textos}>
             <Texto estilo="Títulos/Destaque" style={styles.centro}>
-              {nomeEmocao ?? 'Como você está?'}
+              {nomeEmocao ?? t('diario.comoEsta')}
             </Texto>
             {!nomeEmocao ? (
               <Texto estilo="Texto/Pequeno" cor={cores.text.tertiary} style={styles.centro}>
-                Deslize e toque na emoção que mais combina
+                {t('diario.deslizeEmocao')}
               </Texto>
             ) : null}
           </View>
@@ -351,8 +362,8 @@ export default function NovoMomento() {
 
             {escrevendo ? (
               <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.contagem}>
-                {plural(texto.length, 'caractere', 'caracteres')}
-                {rascunhavel && salvo && temConteudo ? ' · salvo' : ''}
+                {t(texto.length === 1 ? 'diario.caractereUm' : 'diario.caractereOutros', { n: texto.length })}
+                {rascunhavel && salvo && temConteudo ? ` · ${t('diario.salvo')}` : ''}
               </Texto>
             ) : (
               <View style={styles.rodapeCampo}>
@@ -374,15 +385,15 @@ export default function NovoMomento() {
                   </View>
                 ) : null}
                 <View style={styles.ferramentas}>
-                  <Pressable onPress={gravarAudio} hitSlop={8} accessibilityRole="button" accessibilityLabel="Gravar áudio">
+                  <Pressable onPress={gravarAudio} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('diario.gravarAudio')}>
                     <Icone nome="microfone" cor={cores.text.tertiary} />
                   </Pressable>
-                  <Pressable onPress={() => setFolhaFoto(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Adicionar foto">
+                  <Pressable onPress={() => setFolhaFoto(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('diario.adicionarFoto')}>
                     <Icone nome="camera" cor={cores.text.tertiary} />
                   </Pressable>
                   <View style={styles.flex} />
                   <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-                    {resumo || 'opcional'}
+                    {resumo || t('diario.opcional')}
                   </Texto>
                 </View>
               </View>
@@ -393,19 +404,19 @@ export default function NovoMomento() {
         {/* Rodapé: "Guardar momento", ou a barra sobre o teclado */}
         {escrevendo ? (
           <View style={[styles.barraTeclado, { backgroundColor: cores.bg.raised }]}>
-            <Pressable onPress={gravarAudio} hitSlop={8} accessibilityRole="button" accessibilityLabel="Gravar áudio">
+            <Pressable onPress={gravarAudio} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('diario.gravarAudio')}>
               <Icone nome="microfone" />
             </Pressable>
-            <Pressable onPress={() => setFolhaFoto(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Adicionar foto">
+            <Pressable onPress={() => setFolhaFoto(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('diario.adicionarFoto')}>
               <Icone nome="camera" />
             </Pressable>
-            <Pressable onPress={() => Keyboard.dismiss()} hitSlop={8} accessibilityRole="button" accessibilityLabel="Trocar emoção">
+            <Pressable onPress={() => Keyboard.dismiss()} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('diario.trocarEmocao')}>
               <Premo id={emocao} tamanho={30} />
             </Pressable>
             <View style={styles.flex} />
             <Pressable onPress={() => Keyboard.dismiss()} hitSlop={10} accessibilityRole="button">
               <Texto estilo="Texto/Botões e rótulos" cor={cores.text.accent}>
-                Pronto
+                {t('diario.pronto')}
               </Texto>
             </Pressable>
           </View>
@@ -415,13 +426,13 @@ export default function NovoMomento() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.marcadores}>
               {marcadores.map((m) => (
                 <Pressable
-                  key={m}
+                  key={chaveMarcador(m)}
                   onPress={() => alternarMarcador(m)}
                   accessibilityRole="button"
-                  accessibilityLabel={`Tirar o marcador ${m}`}
+                  accessibilityLabel={t('diario.tirarMarcador', { marcador: nomeMarcador(m, idioma) })}
                   style={[styles.chip, { backgroundColor: cores.bg.selected }]}
                 >
-                  <Texto estilo="Texto/Botões e rótulos">{m}  ×</Texto>
+                  <Texto estilo="Texto/Botões e rótulos">{nomeMarcador(m, idioma)}  ×</Texto>
                 </Pressable>
               ))}
               <Pressable
@@ -429,10 +440,10 @@ export default function NovoMomento() {
                 accessibilityRole="button"
                 style={[styles.chip, { backgroundColor: cores.vidro.base, borderColor: cores.vidro.borda, borderWidth: StyleSheet.hairlineWidth }]}
               >
-                <Texto estilo="Texto/Botões e rótulos">+ marcador</Texto>
+                <Texto estilo="Texto/Botões e rótulos">{t('diario.maisMarcador')}</Texto>
               </Pressable>
             </ScrollView>
-            <Botao rotulo="Guardar momento" disabled={!emocao && !temConteudo} onPress={() => guardar()} />
+            <Botao rotulo={t('diario.guardar')} disabled={!emocao && !temConteudo} onPress={() => guardar()} />
           </View>
         )}
       </KeyboardAvoidingView>
@@ -442,15 +453,15 @@ export default function NovoMomento() {
       <Folha
         visivel={folhaMarcadores}
         onFechar={() => setFolhaMarcadores(false)}
-        titulo="Marcadores"
-        descricao="Marque onde ou com quem você estava."
+        titulo={t('diario.marcadores')}
+        descricao={t('diario.marcadoresDescricao')}
       >
         <View style={styles.sugestoes}>
-          {[...new Set([...marcadores, ...sugestoesMarcador])].map((m) => {
-            const ativo = marcadores.includes(m);
+          {marcadoresUnicos([...marcadores, ...sugestoesMarcador]).map((m) => {
+            const ativo = marcadores.some((x) => chaveMarcador(x) === chaveMarcador(m));
             return (
               <Pressable
-                key={m}
+                key={chaveMarcador(m)}
                 onPress={() => alternarMarcador(m)}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: ativo }}
@@ -459,7 +470,7 @@ export default function NovoMomento() {
                   { backgroundColor: ativo ? cores.bg.selected : cores.vidro.base, borderColor: ativo ? cores.vidro.borda : 'transparent' },
                 ]}
               >
-                <Texto estilo="Texto/Botões e rótulos">{m}</Texto>
+                <Texto estilo="Texto/Botões e rótulos">{nomeMarcador(m, idioma)}</Texto>
               </Pressable>
             );
           })}
@@ -468,35 +479,35 @@ export default function NovoMomento() {
           value={novoMarcador}
           onChangeText={setNovoMarcador}
           onSubmitEditing={criarMarcador}
-          placeholder="Criar marcador"
-          acessibilidade="Criar marcador"
+          placeholder={t('diario.criarMarcador')}
+          acessibilidade={t('diario.criarMarcador')}
           returnKeyType="done"
           maxLength={24}
         />
-        <Botao rotulo="Pronto" onPress={() => {
+        <Botao rotulo={t('diario.pronto')} onPress={() => {
           criarMarcador();
           setFolhaMarcadores(false);
         }} />
       </Folha>
 
-      <Folha visivel={folhaFoto} onFechar={() => setFolhaFoto(false)} titulo="Adicionar foto">
+      <Folha visivel={folhaFoto} onFechar={() => setFolhaFoto(false)} titulo={t('diario.adicionarFoto')}>
         <View>
-          <ItemFolha rotulo="Tirar foto" icone={(c) => <Icone nome="camera" cor={c} />} onPress={() => adicionarFoto('camera')} />
-          <ItemFolha rotulo="Escolher da galeria" icone={(c) => <Icone nome="inserir-imagem" cor={c} />} onPress={() => adicionarFoto('galeria')} />
+          <ItemFolha rotulo={t('diario.tirarFoto')} icone={(c) => <Icone nome="camera" cor={c} />} onPress={() => adicionarFoto('camera')} />
+          <ItemFolha rotulo={t('diario.escolherGaleria')} icone={(c) => <Icone nome="inserir-imagem" cor={c} />} onPress={() => adicionarFoto('galeria')} />
         </View>
       </Folha>
 
       <Folha
         visivel={sair}
         onFechar={() => setSair(false)}
-        titulo="Sair sem guardar?"
-        descricao="O rascunho fica neste aparelho e volta quando você abrir um novo momento."
+        titulo={t('diario.sairPergunta')}
+        descricao={t('diario.rascunhoDescricao')}
       >
         <View style={styles.botoesSair}>
-          <Botao rotulo="Continuar escrevendo" onPress={() => setSair(false)} />
-          <Botao rotulo="Descartar rascunho" estilo="secundario" estado="erro" onPress={descartar} />
+          <Botao rotulo={t('diario.continuarEscrevendo')} onPress={() => setSair(false)} />
+          <Botao rotulo={t('diario.descartarRascunho')} estilo="secundario" estado="erro" onPress={descartar} />
           <Botao
-            rotulo="Sair e guardar depois"
+            rotulo={t('diario.sairDepois')}
             estilo="secundario"
             apagado
             onPress={() => {
@@ -511,8 +522,8 @@ export default function NovoMomento() {
       <Folha
         visivel={pedirEmocao}
         onFechar={() => setPedirEmocao(false)}
-        titulo="Como você estava?"
-        descricao="Escolha a emoção que mais combina para guardar o momento."
+        titulo={t('diario.comoEstava')}
+        descricao={t('diario.escolhaEmocao')}
       >
         <View style={styles.grade}>
           {emocoes.map((e) => (
@@ -523,12 +534,12 @@ export default function NovoMomento() {
                 guardar(e.id);
               }}
               accessibilityRole="button"
-              accessibilityLabel={e.nome}
+              accessibilityLabel={nomeDaEmocaoNoIdioma(e, idioma)}
               style={({ pressed }) => [styles.opcao, { backgroundColor: cores.bg.sunken, opacity: pressed ? 0.8 : 1 }]}
             >
               <Premo id={e.id} tamanho={36} />
               <Texto estilo="Legenda/Pequena" numberOfLines={1}>
-                {e.nome}
+                {nomeDaEmocaoNoIdioma(e, idioma)}
               </Texto>
             </Pressable>
           ))}

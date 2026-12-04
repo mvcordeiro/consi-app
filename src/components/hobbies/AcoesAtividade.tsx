@@ -6,6 +6,8 @@ import type { AtividadeMinha } from '@/data/catalogo';
 import { vibrarSelecao } from '@/data/haptica';
 import { useHobbies } from '@/data/hobbiesEstado';
 import { pedirNotificacoes } from '@/data/vigia';
+import { useIdioma, type Idioma } from '@/i18n';
+import { hobbyDetalheMensagens } from '@/i18n/hobbyDetalhe';
 import { borderWidth, radius, space, useTema } from '@/theme';
 
 import { Alternancia } from '../Alternancia';
@@ -31,20 +33,19 @@ export const irPara = {
   editarAtividade: (id: string) => router.push({ pathname: '/hobby/criar', params: { id } }),
 };
 
-const DIAS_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const HORARIOS = ['08:00', '12:30', '18:00', '20:00', '21:30'];
 /** "Toda segunda", "Todo sábado": o rótulo do lembrete semanal. */
-const NOMES_DIAS_ROTULO = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
-const todo = (dia: number) => `${dia === 0 || dia === 6 ? 'Todo' : 'Toda'} ${NOMES_DIAS_ROTULO[dia]}`;
+const todo = (dia: number, idioma: Idioma) => `${hobbyDetalheMensagens[idioma].todo[dia]} ${hobbyDetalheMensagens[idioma].dias[dia]}`;
 
 /** Próximos 7 dias: "Hoje", "Amanhã" e depois "Sáb 22". */
-function proximosDias() {
+function proximosDias(idioma: Idioma) {
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
   return Array.from({ length: 7 }, (_, i) => {
     const d = new Date(hoje);
     d.setDate(hoje.getDate() + i);
-    const rotulo = i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : `${DIAS_SEMANA[d.getDay()]} ${d.getDate()}`;
+    const m = hobbyDetalheMensagens[idioma];
+    const rotulo = i === 0 ? m.hoje : i === 1 ? m.amanha : `${new Intl.DateTimeFormat(idioma, { weekday: 'short' }).format(d)} ${d.getDate()}`;
     return { rotulo, data: d };
   });
 }
@@ -63,6 +64,8 @@ export function useAcoesAtividade(opcoes?: {
   abrirAgenda: (a: AtividadeMinha) => void;
 } {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const m = hobbyDetalheMensagens[idioma];
   const h = useHobbies();
   const [menu, setMenu] = useState<AtividadeMinha | null>(null);
   const [apagando, setApagando] = useState<AtividadeMinha | null>(null);
@@ -71,7 +74,7 @@ export function useAcoesAtividade(opcoes?: {
   const [ultimo, setUltimo] = useState<AtividadeMinha | null>(null);
   const [dia, setDia] = useState(1);
   const [hora, setHora] = useState('20:00');
-  const [dias] = useState(proximosDias);
+  const dias = proximosDias(idioma);
   const [semanal, setSemanal] = useState(false);
 
   const abrirMenu = (a: AtividadeMinha) => {
@@ -106,7 +109,7 @@ export function useAcoesAtividade(opcoes?: {
     const [hh, mm] = hora.split(':').map(Number);
     const d = new Date(dias[dia].data);
     d.setHours(hh, mm);
-    const rotulo = semanal ? `${todo(d.getDay())} · ${hora}` : `${dias[dia].rotulo} · ${hora}`;
+    const rotulo = semanal ? `${todo(d.getDay(), idioma)} · ${hora}` : `${dias[dia].rotulo} · ${hora}`;
     h.agendar(agendando.id, { quando: d.getTime(), rotulo, semanal });
     void pedirNotificacoes();
     setAgendando(null);
@@ -120,39 +123,39 @@ export function useAcoesAtividade(opcoes?: {
       <Folha visivel={!!menu} onFechar={() => setMenu(null)} titulo={ultimo?.titulo}>
         <View>
           <ItemFolha
-            rotulo="Ver detalhes"
+            rotulo={m.verDetalhes}
             icone={(cor) => <Icone nome="olho" cor={cor} />}
             onPress={() => ultimo && depoisDoMenu(() => irPara.detalhe(ultimo.id))}
           />
           {ultimo?.permissoes.comentarios ? (
             <ItemFolha
-              rotulo="Abrir conversa"
+              rotulo={m.abrirConversa}
               icone={(cor) => <Icone nome="conversa" cor={cor} />}
               onPress={() => ultimo && depoisDoMenu(() => irPara.conversa(ultimo.id))}
             />
           ) : null}
           {ultimo && h.podeEditar(ultimo) ? (
             <ItemFolha
-              rotulo={ultimo.criadaPorMim ? 'Editar' : 'Editar (remix)'}
+              rotulo={ultimo.criadaPorMim ? m.editar : m.editarRemix}
               icone={(cor) => <Icone nome="lapis" cor={cor} />}
               onPress={() => depoisDoMenu(() => irPara.editarAtividade(ultimo.id))}
             />
           ) : null}
           <ItemFolha
-            rotulo="Compartilhar"
+            rotulo={m.compartilhar}
             icone={(cor) => <Icone nome="compartilhar" cor={cor} />}
             onPress={() => ultimo && depoisDoMenu(() => irPara.compartilhar(ultimo.id))}
           />
           {ativo ? (
             <ItemFolha
-              rotulo={ultimo?.lembrete ? `Na agenda · ${ultimo.lembrete.rotulo}` : 'Adicionar à agenda'}
+              rotulo={ultimo?.lembrete ? `${m.naAgenda} · ${ultimo.lembrete.rotulo}` : m.adicionarAgenda}
               icone={(cor) => <Icone nome="calendario" cor={cor} />}
               onPress={() => ultimo && depoisDoMenu(() => abrirAgenda(ultimo))}
             />
           ) : null}
           {ativo ? (
             <ItemFolha
-              rotulo="Apagar atividade"
+              rotulo={m.apagarAtividade}
               destrutivo
               icone={(cor) => <Icone nome="lixeira" cor={cor} />}
               onPress={() => ultimo && depoisDoMenu(() => setApagando(ultimo))}
@@ -164,16 +167,16 @@ export function useAcoesAtividade(opcoes?: {
       <Folha
         visivel={!!apagando}
         onFechar={() => setApagando(null)}
-        titulo="Apagar esta atividade?"
-        descricao="Ela sai da sua lista, junto com a conversa. Essa ação não pode ser desfeita."
+        titulo={m.confirmarApagar}
+        descricao={m.apagarDescricao}
       >
         <View style={styles.botoes}>
-          <Botao rotulo="Apagar" estado="erro" onPress={confirmar} />
-          <Botao rotulo="Cancelar" estilo="secundario" onPress={() => setApagando(null)} />
+          <Botao rotulo={m.apagar} estado="erro" onPress={confirmar} />
+          <Botao rotulo={m.cancelar} estilo="secundario" onPress={() => setApagando(null)} />
         </View>
       </Folha>
 
-      <Folha visivel={!!agendando} onFechar={() => setAgendando(null)} titulo="Adicionar à agenda" descricao={ultimo?.titulo}>
+      <Folha visivel={!!agendando} onFechar={() => setAgendando(null)} titulo={m.adicionarAgenda} descricao={ultimo?.titulo}>
         <View style={styles.agenda}>
           {/* Resumo: dia e horário lidos juntos, atualiza a cada toque. */}
           <View
@@ -184,16 +187,16 @@ export function useAcoesAtividade(opcoes?: {
             <Icone nome="calendario" />
             <View style={styles.flex}>
               <Texto estilo="Legenda/Pequena" cor={cores.text.secondary}>
-                LEMBRETE EM
+                {m.lembreteEm}
               </Texto>
               <Texto estilo="Títulos/Pequeno">
-                {semanal ? `${todo(dias[dia].data.getDay())} · ${hora}` : `${dias[dia].rotulo} · ${hora}`}
+                {semanal ? `${todo(dias[dia].data.getDay(), idioma)} · ${hora}` : `${dias[dia].rotulo} · ${hora}`}
               </Texto>
             </View>
           </View>
           <View style={styles.grupo}>
             <Texto estilo="Legenda/Pequena" cor={cores.text.secondary}>
-              DIA
+              {m.dia}
             </Texto>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
               {dias.map((d, i) => (
@@ -203,7 +206,7 @@ export function useAcoesAtividade(opcoes?: {
           </View>
           <View style={styles.grupo}>
             <Texto estilo="Legenda/Pequena" cor={cores.text.secondary}>
-              HORÁRIO
+              {m.horario}
             </Texto>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
               {HORARIOS.map((t) => (
@@ -219,31 +222,31 @@ export function useAcoesAtividade(opcoes?: {
           </View>
           <View style={styles.linhaRepetir}>
             <View style={styles.flex}>
-              <Texto estilo="Texto/Botões e rótulos">Repetir toda semana</Texto>
+              <Texto estilo="Texto/Botões e rótulos">{m.repetir}</Texto>
               <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-                {`${todo(dias[dia].data.getDay())}, no mesmo horário.`}
+                {`${todo(dias[dia].data.getDay(), idioma)}, ${m.mesmoHorario}`}
               </Texto>
             </View>
-            <Alternancia ligado={semanal} onMudar={setSemanal} rotulo="Repetir toda semana" />
+            <Alternancia ligado={semanal} onMudar={setSemanal} rotulo={m.repetir} />
           </View>
           {/* Sincronização: ainda não configurada (pedido de 18/11/2026, Google Agenda depois). */}
           <View style={[styles.sincronizar, { borderColor: cores.border.subtle }]}>
             <Icone nome="calendario" />
             <View style={styles.flex}>
-              <Texto estilo="Texto/Botões e rótulos">Google Agenda</Texto>
+              <Texto estilo="Texto/Botões e rótulos">{m.googleAgenda}</Texto>
               <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-                Em breve: o lembrete vai direto para a sua agenda.
+                {m.emBreve}
               </Texto>
             </View>
             <View style={styles.desligado} pointerEvents="none">
-              <Alternancia ligado={false} onMudar={() => {}} rotulo="Sincronizar com o Google Agenda (em breve)" />
+              <Alternancia ligado={false} onMudar={() => {}} rotulo={m.sincronizar} />
             </View>
           </View>
           <View style={styles.botoes}>
-            <Botao rotulo="Adicionar lembrete" corRotulo={cores.text['on-primary']} onPress={agendar} />
+            <Botao rotulo={m.adicionarLembrete} corRotulo={cores.text['on-primary']} onPress={agendar} />
             {agendando?.lembrete ? (
               <Botao
-                rotulo="Tirar da agenda"
+                rotulo={m.tirarAgenda}
                 estilo="secundario"
                 onPress={() => {
                   h.agendar(agendando.id, null);

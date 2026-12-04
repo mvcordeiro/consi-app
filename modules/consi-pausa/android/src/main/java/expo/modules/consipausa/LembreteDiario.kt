@@ -56,13 +56,13 @@ internal object LembreteDiario {
   }
 
   /** A pergunta da vez: uma diferente a cada lembrete. */
-  fun pergunta(p: Preferencias): String {
+  fun pergunta(context: Context, p: Preferencias): String {
     val lista = try {
       JSONArray(p.diarioPerguntas).let { a -> List(a.length()) { a.getString(it) } }
     } catch (_: Exception) {
       emptyList()
     }
-    if (lista.isEmpty()) return "Como foi o seu dia até aqui?"
+    if (lista.isEmpty()) return IdiomaNativo.contexto(context).getString(R.string.consi_pausa_diario_pergunta)
     return lista[p.proximaPerguntaDiario(lista.size)]
   }
 }
@@ -73,7 +73,7 @@ class LembreteDiarioReceiver : BroadcastReceiver() {
     if (intent.action != LembreteDiario.ACAO) return
     val p = Preferencias(context)
     if (!p.diarioLigado) return
-    Notificacoes.lembreteDiario(context, LembreteDiario.pergunta(p))
+    Notificacoes.lembreteDiario(context, LembreteDiario.pergunta(context, p))
     LembreteDiario.agendar(context)
   }
 }

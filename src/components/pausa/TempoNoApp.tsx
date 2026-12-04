@@ -2,13 +2,12 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { vibrarSucesso } from '@/data/haptica';
+import { useIdioma } from '@/i18n';
 import { space } from '@/theme';
 
 import { Aparecer, TextoAnimado, fimDoTexto } from '../animacao';
 import { Botao } from '../Botao';
-import { RodaTempo, rotuloMinutos } from './RodaTempo';
-
-const TITULO = 'Quanto tempo você precisa?';
+import { RodaTempo } from './RodaTempo';
 /** Valor em que a roda começa. */
 const INICIAL = 5;
 
@@ -18,9 +17,12 @@ const INICIAL = 5;
  * escolhido por extenso e um "Sair" discreto. Confirmar segue para o app; "Sair" desiste.
  */
 export function TempoNoApp({ onEscolher, onSair }: { onEscolher: (minutos: number) => void; onSair: () => void }) {
+  const { t } = useIdioma();
+  const titulo = t('pausa.tempoTitulo');
   const [minutos, setMinutos] = useState(INICIAL);
   const [confirmado, setConfirmado] = useState(false);
-  const fimTitulo = fimDoTexto(TITULO, 150);
+  const tempo = t(minutos === 1 ? 'pausa.minuto' : 'pausa.minutos', { n: minutos });
+  const fimTitulo = fimDoTexto(titulo, 150);
 
   const confirmar = () => {
     if (confirmado) return;
@@ -32,18 +34,18 @@ export function TempoNoApp({ onEscolher, onSair }: { onEscolher: (minutos: numbe
   return (
     <View style={styles.tela}>
       <View style={styles.titulo}>
-        <TextoAnimado texto={TITULO} estilo="Títulos/Grande" atraso={150} />
+        <TextoAnimado texto={titulo} estilo="Títulos/Grande" atraso={150} />
       </View>
       <Aparecer atraso={fimTitulo} deslocamento={0} style={styles.roda}>
         <RodaTempo inicial={INICIAL} onMudar={setMinutos} />
       </Aparecer>
       <Aparecer atraso={fimTitulo + 200} style={styles.rodape}>
         <Botao
-          rotulo={`Usar por ${rotuloMinutos(minutos)}`}
-          accessibilityLabel={`Abrir o aplicativo por ${rotuloMinutos(minutos)}`}
+          rotulo={t('pausa.usarPor', { tempo })}
+          accessibilityLabel={t('pausa.abrirPor', { tempo })}
           onPress={confirmar}
         />
-        <Botao rotulo="Sair" estilo="secundario" apagado onPress={onSair} />
+        <Botao rotulo={t('pausa.sair')} estilo="secundario" apagado onPress={onSair} />
       </Aparecer>
     </View>
   );

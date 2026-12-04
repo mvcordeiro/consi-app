@@ -6,28 +6,13 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Botao, Icone, Texto, type NomeIcone } from '@/components';
 import { TelaAjustes } from '@/components/ajustes';
+import { useIdioma } from '@/i18n';
 import { borderWidth, radius, space, tipografia, useTema } from '@/theme';
 
 const REPOSITORIO =
   (Constants.expoConfig?.extra as { sobre?: { repositorio?: string } } | undefined)?.sobre?.repositorio ??
   'https://github.com/mvcordeiro/consi-app';
 
-/** As perguntas do pedido, com a palavra-chave em destaque na tela. */
-const PERGUNTAS: { chave: string; resto: string }[] = [
-  { chave: 'O que sai do celular:', resto: 'quais dados são enviados, para onde vão e quem consegue ler.' },
-  { chave: 'O que fica no aparelho:', resto: 'se o diário, as emoções, os hobbies e os anexos ficam só no celular e criptografados.' },
-  { chave: 'Permissões:', resto: 'para que serve cada permissão do Android que o app pede.' },
-  { chave: 'Anúncios e rastreamento:', resto: 'se há anúncios, rastreadores ou envio escondido de dados.' },
-  { chave: 'Servidor:', resto: 'se as regras do servidor (pasta supabase/migrations) impedem que outras pessoas leiam o que eu mando.' },
-];
-
-/** O mesmo pedido, em texto puro, para colar na IA. */
-const PEDIDO_PARA_IA = [
-  `Analise o código do app Consi, que está aberto em ${REPOSITORIO}.`,
-  'Quero entender, em linguagem simples, sem jargão:',
-  ...PERGUNTAS.map((p, i) => `${i + 1}. ${p.chave} ${p.resto}`),
-  'Para cada resposta, mostre o trecho do código que comprova.',
-].join('\n');
 
 /**
  * Ajustes → Privacidade e dados → Como o Consi cuida de você (issue #17). Linguagem simples,
@@ -36,57 +21,59 @@ const PEDIDO_PARA_IA = [
  * que ainda pode melhorar e, no fim, o pedido pronto para a pessoa colar na IA dela.
  */
 export default function Seguranca() {
+  const { t } = useIdioma();
+  const perguntas = [
+    { chave: t('seguranca.pergunta1'), resto: t('seguranca.resposta1') },
+    { chave: t('seguranca.pergunta2'), resto: t('seguranca.resposta2') },
+    { chave: t('seguranca.pergunta3'), resto: t('seguranca.resposta3') },
+    { chave: t('seguranca.pergunta4'), resto: t('seguranca.resposta4') },
+    { chave: t('seguranca.pergunta5'), resto: t('seguranca.resposta5') },
+  ];
+  const pedido = [t('seguranca.analise', { repositorio: REPOSITORIO }), t('seguranca.entender'), ...perguntas.map((p, i) => `${i + 1}. ${p.chave} ${p.resto}`), t('seguranca.comprova')].join('\n');
   const { cores } = useTema();
   const [copiado, setCopiado] = useState(false);
 
   return (
-    <TelaAjustes titulo="Como o Consi cuida de você" voltar="Privacidade">
-      {/* Em poucas palavras */}
+    <TelaAjustes titulo={t('ajustes.cuida')} voltar={t('ajustes.privacidade')}>
       <View style={styles.resumo}>
-        <CartaoResumo icone="cadeado" titulo="No seu celular" texto="Diário e emoções ficam aqui, criptografados." />
-        <CartaoResumo icone="olho" titulo="Só você lê" texto="Sem conta, sem senha, sem anúncio." />
-        <CartaoResumo icone="programacao" titulo="Código aberto" texto="Qualquer pessoa pode conferir." />
+        <CartaoResumo icone="cadeado" titulo={t('seguranca.celular')} texto={t('seguranca.celularDesc')} />
+        <CartaoResumo icone="olho" titulo={t('seguranca.soVoce')} texto={t('seguranca.soVoceDesc')} />
+        <CartaoResumo icone="programacao" titulo={t('seguranca.aberto')} texto={t('seguranca.abertoDesc')} />
       </View>
 
-      <Secao icone="lampada" titulo="Como o Consi foi feito">
+      <Secao icone="lampada" titulo={t('seguranca.comoFeito')}>
+        <Paragrafo>{t('seguranca.comoFeitoDesc')}</Paragrafo>
         <Paragrafo>
-          O Consi é pensado, desenhado e decidido por uma pessoa. O código é escrito com a ajuda do{' '}
-          <Forte>Claude, uma inteligência artificial da Anthropic</Forte>, e cada mudança é revisada e testada antes de chegar
-          até você.
-        </Paragrafo>
-        <Paragrafo>
-          Usar IA para programar não quer dizer que existe IA dentro do app.{' '}
-          <Forte>O Consi não manda nada do que você escreve, sente ou usa para nenhuma inteligência artificial.</Forte>
+          {t('seguranca.iaFora')}{' '}
+          <Forte>{t('seguranca.iaPrivacidade')}</Forte>
         </Paragrafo>
       </Secao>
 
-      <Secao icone="caderno" titulo="O que fica e o que sai">
-        <Paragrafo>Quase tudo fica no celular. Só algumas partes usam a internet, e nenhuma pede o seu nome ou e-mail: o app usa um código aleatório no lugar de uma conta.</Paragrafo>
-        <Caixa tom="sucesso" icone="cadeado" titulo="Fica no seu celular, criptografado">
-          <Item>Diário, check-ins de emoção e momentos</Item>
-          <Item>Fotos, áudios e vídeos anexados</Item>
-          <Item>Hobbies, atividades privadas e suas atualizações</Item>
-          <Item>Grupos de apps, pausas e preferências</Item>
-          <Item>A sua foto de perfil</Item>
+      <Secao icone="caderno" titulo={t('seguranca.ficaSai')}>
+        <Paragrafo>{t('seguranca.ficaSaiDesc')}</Paragrafo>
+        <Caixa tom="sucesso" icone="cadeado" titulo={t('seguranca.fica')}>
+          <Item>{t('seguranca.fica1')}</Item>
+          <Item>{t('seguranca.fica2')}</Item>
+          <Item>{t('seguranca.fica3')}</Item>
+          <Item>{t('seguranca.fica4')}</Item>
+          <Item>{t('seguranca.fica5')}</Item>
         </Caixa>
-        <Caixa tom="info" icone="rede-mundial" titulo="Sai do celular, só se você usar">
-          <Item rotulo="Sugestões e votos">o texto da ideia e os votos. Depois de aprovada, a sugestão fica visível para quem usa o Consi, sem mostrar quem enviou.</Item>
-          <Item rotulo="Atividades para a comunidade">quando você escolhe publicar, o título, o texto, os minutos e o hobby. Ela aparece na hora para quem tem o mesmo hobby, com o seu @ só se você deixar mostrar o autor (sem @, um apelido como “Capivara Alegre”). Fotos e capa não vão.</Item>
-          <Item rotulo="Feedback">o texto, o print se você anexar, a versão do app e o modelo do celular. Só quem administra o Consi lê.</Item>
-          <Item rotulo="Seu @">só o @, para ninguém usar o mesmo.</Item>
-          <Item rotulo="Dados de uso do piloto">avisos como “abriu o app” ou “registrou um momento”, com um código aleatório deste celular. Nunca o texto, nem os nomes dos seus apps ou hobbies. Dá para desligar em Privacidade e dados.</Item>
-          <Item rotulo="Atualizações">ao abrir, o app confere se há versão nova; no piloto, também a hora do servidor.</Item>
+        <Caixa tom="info" icone="rede-mundial" titulo={t('seguranca.sai')}>
+          <Item rotulo={t('seguranca.sai1')}>{t('seguranca.sai1Desc')}</Item>
+          <Item rotulo={t('seguranca.sai2')}>{t('seguranca.sai2Desc')}</Item>
+          <Item rotulo="Feedback">{t('seguranca.sai3Desc')}</Item>
+          <Item rotulo={t('seguranca.sai4')}>{t('seguranca.sai4Desc')}</Item>
+          <Item rotulo={t('ajustes.dadosPiloto')}>{t('seguranca.sai5Desc')}</Item>
+          <Item rotulo={t('seguranca.sai6')}>{t('seguranca.sai6Desc')}</Item>
         </Caixa>
         <Paragrafo>
-          Criptografado quer dizer embaralhado: sem a chave, os arquivos não podem ser lidos. As chaves ficam no armazenamento
-          seguro do próprio Android, onde outros apps não chegam. No servidor, cada pessoa só mexe no que é dela, e o que é
-          privado só quem administra o Consi consegue ler.
+          {t('seguranca.criptografia')}
         </Paragrafo>
       </Secao>
 
-      <Secao icone="excluir" titulo="O que o Consi nunca faz">
+      <Secao icone="excluir" titulo={t('seguranca.nunca')}>
         <View style={styles.chips}>
-          {['Mostrar anúncios', 'Vender dados', 'Rastrear você', 'Ler outros apps', 'Mandar o diário para uma IA'].map((c) => (
+          {[t('seguranca.nunca1'), t('seguranca.nunca2'), t('seguranca.nunca3'), t('seguranca.nunca4'), t('seguranca.nunca5')].map((c) => (
             <View key={c} style={[styles.chip, { backgroundColor: cores.bg['error-subtle'] }]}>
               <Icone nome="excluir" tamanho={14} cor={cores.text.primary} />
               <Texto estilo="Texto/Botões e rótulos">{c}</Texto>
@@ -95,53 +82,48 @@ export default function Seguranca() {
         </View>
       </Secao>
 
-      <Secao icone="engrenagem" titulo="Por que o app pede permissões">
-        <Permissao icone="relogio" nome="Acesso de uso" porque="Para saber qual app você está abrindo e mostrar a pausa antes dele. O Consi sabe quais apps você abre e quando, mas não o que tem dentro deles. Isso fica no celular." />
-        <Permissao icone="texto-quadrado" nome="Sobrepor a outros apps" porque="Para a pausa aparecer por cima do app que você abriu." />
-        <Permissao icone="calendario" nome="Notificações" porque="Para os lembretes que você escolher e o aviso de que a pausa está ativa." />
-        <Permissao icone="microfone" nome="Microfone e câmera" porque="Só quando você toca para gravar um áudio ou tirar uma foto." />
-        <Permissao icone="sincronizar-setas" nome="Iniciar com o celular" porque="Para os lembretes continuarem marcados depois de reiniciar." />
-        <Permissao icone="cadeado" nome="Digital ou rosto" porque="Só se você ligar na trava do Diário. Quem confere é o Android; o Consi só recebe se é você ou não." />
+      <Secao icone="engrenagem" titulo={t('seguranca.permissoes')}>
+        <Permissao icone="relogio" nome={t('seguranca.permissao1')} porque={t('seguranca.permissao1Desc')} />
+        <Permissao icone="texto-quadrado" nome={t('seguranca.permissao2')} porque={t('seguranca.permissao2Desc')} />
+        <Permissao icone="calendario" nome={t('seguranca.permissao3')} porque={t('seguranca.permissao3Desc')} />
+        <Permissao icone="microfone" nome={t('seguranca.permissao4')} porque={t('seguranca.permissao4Desc')} />
+        <Permissao icone="sincronizar-setas" nome={t('seguranca.permissao5')} porque={t('seguranca.permissao5Desc')} />
+        <Permissao icone="cadeado" nome={t('seguranca.permissao6')} porque={t('seguranca.permissao6Desc')} />
       </Secao>
 
-      <Secao icone="selo" titulo="Revisão de segurança">
+      <Secao icone="selo" titulo={t('seguranca.revisao')}>
         <View style={[styles.selo, { backgroundColor: cores.bg['success-subtle'] }]}>
           <Icone nome="selo" cor={cores.text.primary} />
           <Texto estilo="Texto/Botões e rótulos" style={styles.flex}>
-            Nenhum problema encontrado
+            {t('seguranca.nenhumProblema')}
           </Texto>
         </View>
         <Paragrafo>
-          Ainda essa semana revisamos o app inteiro em busca de falhas: as bibliotecas que ele usa, o código, as regras do
-          servidor, a criptografia no celular e as permissões do Android.
+          {t('seguranca.revisaoDesc')}
         </Paragrafo>
       </Secao>
 
-      <Secao icone="lampada" titulo="O que ainda pode melhorar">
+      <Secao icone="lampada" titulo={t('seguranca.melhorar')}>
         <View style={[styles.nota, { borderColor: cores.border.subtle }]}>
-          <Item>Os widgets da tela inicial mostram as emoções da semana mesmo com o Diário trancado, nunca o que você escreveu.</Item>
-          <Item>Um PIN curto é mais fraco que o bloqueio do celular: mantenha o celular com senha.</Item>
-          <Item>Sem nenhum bloqueio no celular, um PIN esquecido não tem como ser recuperado pelo app.</Item>
+          <Item>{t('seguranca.melhorar1')}</Item>
+          <Item>{t('seguranca.melhorar2')}</Item>
+          <Item>{t('seguranca.melhorar3')}</Item>
         </View>
       </Secao>
 
       {/* Confira você mesmo */}
-      <Secao icone="area-transferencia" titulo="Confira você mesmo">
+      <Secao icone="area-transferencia" titulo={t('seguranca.confira')}>
         <Paragrafo>
-          Não precisa entender de programação. Copie o pedido abaixo e cole na inteligência artificial que você usa (ChatGPT,
-          Claude, Gemini ou outra). Ela lê o código aberto do Consi e responde, em palavras simples, se tudo o que está aqui é
-          verdade.
+          {t('seguranca.confiraDesc')}
         </Paragrafo>
         <View style={[styles.pedido, { backgroundColor: cores.bg.raised, borderColor: cores.border.subtle }]}>
           <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-            PEDIDO PARA A SUA IA
+            {t('seguranca.pedidoTitulo')}
           </Texto>
-          <Texto estilo="Texto/Médio">
-            Analise o código do app Consi, que está aberto em <Forte>{REPOSITORIO.replace('https://', '')}</Forte>.
-          </Texto>
-          <Texto estilo="Texto/Médio">Quero entender, em linguagem simples, sem jargão:</Texto>
+          <Texto estilo="Texto/Médio">{t('seguranca.analise', { repositorio: REPOSITORIO.replace('https://', '') })}</Texto>
+          <Texto estilo="Texto/Médio">{t('seguranca.entender')}</Texto>
           <View style={styles.perguntas}>
-            {PERGUNTAS.map((p, i) => (
+            {perguntas.map((p, i) => (
               <View key={p.chave} style={styles.pergunta}>
                 <View style={[styles.numero, { backgroundColor: cores.vidro.base }]}>
                   <Texto estilo="Legenda/Pequena">{String(i + 1)}</Texto>
@@ -152,17 +134,17 @@ export default function Seguranca() {
               </View>
             ))}
           </View>
-          <Texto estilo="Texto/Médio">Para cada resposta, mostre o trecho do código que comprova.</Texto>
+          <Texto estilo="Texto/Médio">{t('seguranca.comprova')}</Texto>
         </View>
         <Botao
-          rotulo={copiado ? 'Pedido copiado' : 'Copiar pedido para a sua IA'}
+          rotulo={copiado ? t('seguranca.copiado') : t('seguranca.copiar')}
           estado={copiado ? 'sucesso' : 'normal'}
           onPress={async () => {
-            await Clipboard.setStringAsync(PEDIDO_PARA_IA);
+            await Clipboard.setStringAsync(pedido);
             setCopiado(true);
           }}
         />
-        <Botao rotulo="Ver o código do Consi" estilo="secundario" onPress={() => void Linking.openURL(REPOSITORIO)} />
+        <Botao rotulo={t('seguranca.verCodigo')} estilo="secundario" onPress={() => void Linking.openURL(REPOSITORIO)} />
       </Secao>
     </TelaAjustes>
   );

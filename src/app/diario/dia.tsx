@@ -30,15 +30,17 @@ import {
   acharTermo,
   apagarMomento,
   chaveDia,
+  chaveMarcador,
   dataDaChave,
-  diaLongo,
   hora,
   emocoesDoDia,
-  plural,
+  nomeMarcador,
   restaurarMomento,
   useMomentos,
   type Momento,
 } from '@/data/momentos';
+import { nomeDaEmocaoNoIdioma } from '@/data/nomesEmocoesTextos';
+import { useIdioma } from '@/i18n';
 import { borderWidth, duration, radius, space, tipografia, useTema } from '@/theme';
 import { OrigemReflexao } from '@/components/diario/OrigemReflexao';
 
@@ -60,6 +62,8 @@ const TOPO_FOLHA = 380 / 917;
  */
 export default function DiaAberto() {
   const { cores } = useTema();
+  const { t, idioma } = useIdioma();
+  const nomeEmocao = (id: string | null) => { const e = emocaoPorId(id); return e ? nomeDaEmocaoNoIdioma(e, idioma) : ''; };
   const { height } = useWindowDimensions();
   const { top, bottom } = useSafeAreaInsets();
   // `reflexao`: veio de uma Reflexão da Home (mostra a origem na folha).
@@ -68,7 +72,7 @@ export default function DiaAberto() {
   const todos = useMomentos();
   const [aviso, mostrarAviso] = useAviso({ comBarra: false });
   // voltando de uma entrada apagada na edição: "Momento apagado" com o desfazer
-  useAvisoPendente((a) => mostrarAviso(a.titulo, a.desfazer ? { rotulo: 'Desfazer', onPress: a.desfazer } : undefined));
+  useAvisoPendente((a) => mostrarAviso(a.titulo, a.desfazer ? { rotulo: t('diario.desfazer'), onPress: a.desfazer } : undefined));
 
   const [arrastando, setArrastando] = useState(false);
   const [busca, setBusca] = useState<string | null>(null);
@@ -81,8 +85,8 @@ export default function DiaAberto() {
     ? momentos.filter(
         (m) =>
           (m.texto && acharTermo(m.texto, busca)) ||
-          acharTermo(emocaoPorId(m.id)?.nome ?? '', busca) ||
-          m.marcadores?.some((x) => acharTermo(x, busca)),
+          acharTermo(nomeEmocao(m.id), busca) ||
+          m.marcadores?.some((x) => acharTermo(nomeMarcador(x, idioma), busca)),
       )
     : momentos;
 
@@ -109,7 +113,7 @@ export default function DiaAberto() {
   const apagar = (m: Momento) => {
     LayoutAnimation.configureNext(LayoutAnimation.create(duration.slow, 'easeInEaseOut', 'opacity'));
     apagarMomento(m.em);
-    mostrarAviso('Momento apagado', { rotulo: 'Desfazer', onPress: () => restaurarMomento(m) });
+    mostrarAviso(t('diario.apagado'), { rotulo: t('diario.desfazer'), onPress: () => restaurarMomento(m) });
   };
 
   return (
@@ -117,11 +121,11 @@ export default function DiaAberto() {
       <FundoGranulado contexto="diario" />
       {/* Topo: voltar e a data */}
       <View style={[styles.cabecalho, { paddingTop: top + space[12] }]}>
-        <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel="Voltar" style={styles.voltar}>
+        <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('comum.voltar')} style={styles.voltar}>
           <ChevronEsquerda width={24} height={24} corTraco={cores.icon.primary} />
         </Pressable>
         <Texto estilo="Texto/Botões e rótulos" style={styles.titulo}>
-          {diaLongo(dia)}
+          {dia.toLocaleDateString(idioma, { weekday: 'long', day: 'numeric', month: 'long' })}
         </Texto>
         <View style={styles.voltar} />
       </View>
@@ -145,8 +149,8 @@ export default function DiaAberto() {
         </View>
         <Texto estilo="Texto/Pequeno" cor={cores.text.tertiary} style={styles.resumo}>
           {momentos.length
-            ? `${plural(momentos.length, 'momento', 'momentos')} · mais sentida: ${emocaoPorId(principal)?.nome}`
-            : 'Nenhum momento neste dia'}
+            ? t('diario.resumoDia', { momentos: t(momentos.length === 1 ? 'diario.momentoUm' : 'diario.momentoOutros', { n: momentos.length }), emocao: nomeEmocao(principal) })
+            : t('diario.nenhumDia')}
         </Texto>
       </View>
 
@@ -155,13 +159,13 @@ export default function DiaAberto() {
         <View {...gesto.panHandlers} style={styles.puxador}>
           <View style={[styles.alca, { backgroundColor: cores.text.tertiary }]} />
           <View style={styles.cabecalhoFolha}>
-            <Texto estilo="Títulos/Médio">Momentos do dia</Texto>
+            <Texto estilo="Títulos/Médio">{t('diario.momentosDia')}</Texto>
             {momentos.length ? (
               <Pressable
                 onPress={() => setBusca((b) => (b === null ? '' : null))}
                 hitSlop={10}
                 accessibilityRole="button"
-                accessibilityLabel={busca === null ? 'Buscar neste dia' : 'Fechar busca'}
+                accessibilityLabel={t(busca === null ? 'diario.buscarDia' : 'diario.fecharBusca')}
               >
                 <IconeLupa width={22.6} height={24} corTraco={busca === null ? cores.icon.primary : cores.text.accent} />
               </Pressable>
@@ -176,7 +180,7 @@ export default function DiaAberto() {
               autoFocus
               value={busca}
               onChangeText={setBusca}
-              placeholder="Buscar neste dia"
+              placeholder={t('diario.buscarDia')}
               placeholderTextColor={cores.text.tertiary}
               selectionColor={cores.tinta.primary.default}
               style={[tipografia['Texto/Pequeno'], styles.entradaBusca, { color: cores.text.primary }]}
@@ -203,17 +207,17 @@ export default function DiaAberto() {
           ))}
           {busca && !visiveis.length ? (
             <Texto estilo="Texto/Pequeno" cor={cores.text.tertiary} style={styles.nada}>
-              Nada encontrado neste dia.
+              {t('diario.nadaDia')}
             </Texto>
           ) : null}
           {!momentos.length ? (
             <Texto estilo="Texto/Pequeno" cor={cores.text.tertiary} style={styles.nada}>
-              Você não registrou nada neste dia. Ainda dá tempo de lembrar como foi.
+              {t('diario.diaVazio')}
             </Texto>
           ) : null}
           <View style={styles.adicionar}>
             <Botao
-              rotulo="Adicionar momento a este dia"
+              rotulo={t('diario.adicionarDia')}
               estilo="secundario"
               onPress={() => router.push({ pathname: '/diario/novo', params: { data: chaveDia(dia) } })}
             />
@@ -245,6 +249,8 @@ function LinhaMomento({
   onFoto: (uri: string) => void;
 }) {
   const { cores } = useTema();
+  const { t, idioma } = useIdioma();
+  const emocao = emocaoPorId(momento.id);
   const { width } = useWindowDimensions();
   const { pan, handlers, progressoEsq } = useArrasteLateral({
     limiar: 110,
@@ -266,20 +272,20 @@ function LinhaMomento({
         pointerEvents="none"
         style={[styles.excluir, { backgroundColor: cores.bg['error-subtle'], opacity: progressoEsq }]}
       >
-        <Texto estilo="Texto/Médio">Excluir</Texto>
+        <Texto estilo="Texto/Médio">{t('diario.excluir')}</Texto>
         <Texto estilo="Legenda/Pequena" cor={cores.text.secondary}>
-          solte para apagar
+          {t('diario.solteApagar')}
         </Texto>
       </Animated.View>
       <Animated.View {...handlers} style={{ transform: [{ translateX: x }] }}>
-        <Pressable onPress={onAbrir} accessibilityRole="button" accessibilityHint="Toque para abrir, arraste para a esquerda para apagar"
-          accessibilityActions={[{ name: 'apagar', label: 'Apagar momento' }]}
+        <Pressable onPress={onAbrir} accessibilityRole="button" accessibilityHint={t('diario.abrirArrastar')}
+          accessibilityActions={[{ name: 'apagar', label: t('diario.apagar') }]}
           onAccessibilityAction={(e) => e.nativeEvent.actionName === 'apagar' && onApagar()}
           style={[styles.momento, { backgroundColor: cores.bg.raised }]}>
           <Premo id={momento.id} tamanho={40} />
           <View style={styles.textos}>
             <View style={styles.topoMomento}>
-              <Texto estilo="Títulos/Pequeno">{emocaoPorId(momento.id)?.nome}</Texto>
+              <Texto estilo="Títulos/Pequeno">{emocao ? nomeDaEmocaoNoIdioma(emocao, idioma) : ''}</Texto>
               <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
                 {hora(momento.em)}
               </Texto>
@@ -288,7 +294,7 @@ function LinhaMomento({
               <TextoComDestaques texto={momento.texto} destaques={momento.destaques} />
             ) : (
               <Texto estilo="Texto/Pequeno" cor={cores.text.tertiary}>
-                Sem texto. Toque para escrever sobre esse momento.
+                {t('diario.semTexto')}
               </Texto>
             )}
             {audios.map((a, i) => (
@@ -306,7 +312,7 @@ function LinhaMomento({
             {momento.marcadores?.length ? (
               <View style={styles.marcadores}>
                 {momento.marcadores.map((m) => (
-                  <Etiqueta key={m} rotulo={m} fundo={cores.vidro.base} />
+                  <Etiqueta key={chaveMarcador(m)} rotulo={nomeMarcador(m, idioma)} fundo={cores.vidro.base} />
                 ))}
               </View>
             ) : null}

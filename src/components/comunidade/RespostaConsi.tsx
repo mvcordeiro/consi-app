@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { useIdioma } from '@/i18n';
 import { borderWidth, radius, space, useTema } from '@/theme';
 
 import SimboloConsi from '../../../assets/marca/assinatura-simbolo.svg';
@@ -9,8 +10,10 @@ import { Texto } from '../Texto';
  * A resposta oficial como uma mensagem: avatar redondo com o logo do Consi, nome e balão.
  * `titulo` muda o nome em cima do balão (ex.: "Motivo", numa sugestão não publicada).
  */
-export function RespostaConsi({ texto, titulo = 'Consi respondeu' }: { texto: string; titulo?: string }) {
+export function RespostaConsi({ texto, titulo }: { texto: string; titulo?: string }) {
   const { cores } = useTema();
+  const { t } = useIdioma();
+  titulo ??= t('comunidade.respostaConsi');
   return (
     <View style={styles.linha} accessible accessibilityLabel={`${titulo}: ${texto}`}>
       <View style={[styles.avatar, { backgroundColor: cores.vidro.ativo }]}>

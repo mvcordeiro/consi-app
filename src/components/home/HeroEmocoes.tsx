@@ -21,7 +21,7 @@ import {
   principais,
   useNomesEmocoes,
   emocoesDeHoje,
-  quandoFoi,
+  horaMinuto,
   salvarEmocao,
   type Emocao,
   type RegistroEmocao,
@@ -40,6 +40,7 @@ import { useModoImersivo } from '../ModoImersivo';
 import { Texto } from '../Texto';
 import { espalharLugares, EscolhaEmocoes, type LugarArco } from './BalaoArrastavel';
 import { BalaoEmocao } from './BalaoEmocao';
+import { textosInteracoes } from './textosInteracoes';
 
 const nativo = Platform.OS !== 'web';
 const SAUDACAO_PADRAO: Saudacao = { modelo: 'Olá{, nome}!\nComo você está hoje?' };
@@ -87,6 +88,7 @@ type Props = {
 export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onArrastando, onEscolher }: Props) {
   const { cores } = useTema();
   const { idioma, t } = useIdioma();
+  const texto = textosInteracoes[idioma];
   useNomesEmocoes();
   const { width } = useWindowDimensions();
   const { top, bottom } = useSafeAreaInsets();
@@ -241,6 +243,10 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
   const visiveis = comEmocao.slice(0, verTodas ? ETIQUETAS_EXPANDIDAS : ETIQUETAS_VISIVEIS);
   // quantas o "•••" revela (no máximo até completar 5)
   const escondidas = Math.min(comEmocao.length, ETIQUETAS_EXPANDIDAS) - ETIQUETAS_VISIVEIS;
+  const tempoDoRegistro = (em: number) => {
+    const minutos = Math.floor((agora - em) / 60000);
+    return minutos < 1 ? texto.agora : minutos < 60 ? texto.minutos(minutos) : texto.hora(horaMinuto(em));
+  };
   const fundoEtiqueta = cores.vidro.base;
   const fundoUltima = cores.vidro.ativo;
 
@@ -299,7 +305,7 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
                 atraso={i < ETIQUETAS_VISIVEIS ? fimSubtitulo + i * 90 : (i - ETIQUETAS_VISIVEIS) * 70}
               >
               <Etiqueta
-                rotulo={`${nomeDaEmocaoNoIdioma(e, idioma)} · ${quandoFoi(r.em, agora)}`}
+                rotulo={`${nomeDaEmocaoNoIdioma(e, idioma)} · ${tempoDoRegistro(r.em)}`}
                 fundo={i === 0 ? fundoUltima : fundoEtiqueta}
                 iconeNode={
                   <BalaoEmocao Svg={e.Svg} Textura={e.Textura} circulo={e.circulo} tamanho={15} flutuar={false} />

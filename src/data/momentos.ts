@@ -11,6 +11,7 @@ import { useSyncExternalStore } from 'react';
 import { gravarEstado, lerEstado, lerMomentos, sincronizarMomentos } from './banco';
 import { idEmocaoAtual } from './nomesEmocoes';
 import { registrar } from './piloto';
+import type { Idioma } from '@/i18n';
 
 export type Anexo =
   | { tipo: 'audio'; uri: string; /** segundos */ duracao: number }
@@ -32,7 +33,7 @@ export type Momento = {
   em: number;
   texto?: string;
   destaques?: Destaque[];
-  marcadores?: string[];
+  marcadores?: Marcador[];
   anexos?: Anexo[];
   origem?: OrigemMomento;
   /** A pergunta ("prompt") da Página de hoje que a pessoa respondeu. */
@@ -43,8 +44,35 @@ export type Momento = {
 
 export const MARCADOR_PAUSA = 'Depois de uma pausa';
 
-/** Marcadores sugeridos na folha "+ marcador" (além dos que a pessoa já usou). */
-export const MARCADORES_SUGERIDOS = ['Trabalho', 'Casa', 'Família', 'Amigos', 'Estudo', 'Ônibus', 'Antes de dormir', MARCADOR_PAUSA];
+/** Strings antigas e marcadores criados pela pessoa permanecem literais. */
+export type Marcador = string | { tipo: 'sugerido'; id: IdMarcador };
+export type IdMarcador = 'trabalho' | 'casa' | 'familia' | 'amigos' | 'estudo' | 'onibus' | 'antesDormir' | 'pausa';
+
+const NOMES_MARCADORES: Record<IdMarcador, Record<Idioma, string>> = {
+  trabalho: { 'pt-BR': 'Trabalho', en: 'Work', es: 'Trabajo' },
+  casa: { 'pt-BR': 'Casa', en: 'Home', es: 'Casa' },
+  familia: { 'pt-BR': 'Família', en: 'Family', es: 'Familia' },
+  amigos: { 'pt-BR': 'Amigos', en: 'Friends', es: 'Amigos' },
+  estudo: { 'pt-BR': 'Estudo', en: 'Study', es: 'Estudio' },
+  onibus: { 'pt-BR': 'Ônibus', en: 'Bus', es: 'Autobús' },
+  antesDormir: { 'pt-BR': 'Antes de dormir', en: 'Before bed', es: 'Antes de dormir' },
+  pausa: { 'pt-BR': MARCADOR_PAUSA, en: 'After a break', es: 'Después de una pausa' },
+};
+
+export const MARCADORES_SUGERIDOS: Marcador[] = (Object.keys(NOMES_MARCADORES) as IdMarcador[])
+  .map((id) => ({ tipo: 'sugerido', id }));
+
+export function chaveMarcador(m: Marcador): string {
+  return JSON.stringify(typeof m === 'string' ? ['literal', m] : [m.tipo, m.id]);
+}
+
+export function nomeMarcador(m: Marcador, idioma: Idioma): string {
+  return typeof m === 'string' ? m : NOMES_MARCADORES[m.id]?.[idioma] ?? m.id;
+}
+
+export function marcadoresUnicos(marcadores: Marcador[]): Marcador[] {
+  return [...new Map(marcadores.map((m) => [chaveMarcador(m), m])).values()];
+}
 
 const CHAVE_SEMENTE = 'consi:diario:exemplos';
 

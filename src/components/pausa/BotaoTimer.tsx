@@ -3,6 +3,7 @@ import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleSheet, V
 
 import { vibrarImpacto, vibrarSucesso } from '@/data/haptica';
 import { useMovimentoReduzido } from '@/data/preferencias';
+import { useIdioma } from '@/i18n';
 import { borderWidth, duration, radius, space, useTema } from '@/theme';
 
 import { Icone } from '../Icone';
@@ -31,6 +32,7 @@ type Props = {
  */
 export function BotaoTimer({ duracaoMs, variante, onContinuar }: Props) {
   const { cores } = useTema();
+  const { t } = useIdioma();
   const reduzido = useMovimentoReduzido();
   const [largura, setLargura] = useState(0);
   const [progresso] = useState(() => new Animated.Value(0));
@@ -42,9 +44,9 @@ export function BotaoTimer({ duracaoMs, variante, onContinuar }: Props) {
   // Leitor de tela: avisa quando o pressionamento completa (só na virada).
   const estavaPronto = useRef(pronto);
   useEffect(() => {
-    if (pronto && !estavaPronto.current) AccessibilityInfo.announceForAccessibility('Pronto, abrindo o aplicativo');
+    if (pronto && !estavaPronto.current) AccessibilityInfo.announceForAccessibility(t('pausa.pronto'));
     estavaPronto.current = pronto;
-  }, [pronto]);
+  }, [pronto, t]);
 
   const parar = () => {
     if (estado.current.tique) clearInterval(estado.current.tique);
@@ -95,7 +97,8 @@ export function BotaoTimer({ duracaoMs, variante, onContinuar }: Props) {
   };
 
   const segundos = segurando ? restantes : Math.ceil(duracaoMs / 1000);
-  const rotulo = variante === 'continuar' ? 'Segure para continuar' : 'Segure para abrir o aplicativo';
+  const rotulo = t(variante === 'continuar' ? 'pausa.segureContinuar' : 'pausa.segureAbrir');
+  const tempo = (n: number) => t(n === 1 ? 'pausa.segundo' : 'pausa.segundos', { n });
   const principal = variante === 'continuar';
 
   return (
@@ -104,8 +107,8 @@ export function BotaoTimer({ duracaoMs, variante, onContinuar }: Props) {
       onPressOut={soltar}
       accessibilityRole="button"
       accessibilityLabel={rotulo}
-      accessibilityHint={`Toque duas vezes e mantenha pressionado por ${Math.ceil(duracaoMs / 1000)} segundos`}
-      accessibilityValue={{ text: `${segundos} segundos` }}
+      accessibilityHint={t('pausa.segureInstrucao', { tempo: tempo(Math.ceil(duracaoMs / 1000)) })}
+      accessibilityValue={{ text: tempo(segundos) }}
       accessibilityState={{ busy: segurando }}
       onLayout={(e) => setLargura(e.nativeEvent.layout.width)}
       style={[styles.botao, { borderColor: cores.vidro.borda }]}

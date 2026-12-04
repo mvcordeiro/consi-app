@@ -20,8 +20,18 @@ internal data class Regra(
  * O que o vigia precisa saber mesmo com o app fechado: se está ligado, as regras de cada app
  * e até quando cada app está liberado depois de uma pausa.
  */
-internal class Preferencias(context: Context) {
+internal class Preferencias(private val context: Context) {
   private val prefs = context.applicationContext.getSharedPreferences("consi_pausa", Context.MODE_PRIVATE)
+
+  var idioma: String
+    get() = prefs.getString("idioma", null) ?: when (java.util.Locale.getDefault().language) {
+      "en" -> "en"
+      "es" -> "es"
+      else -> "pt-BR"
+    }
+    set(valor) = prefs.edit().putString("idioma", valor).apply()
+
+  private fun texto(id: Int) = IdiomaNativo.contexto(context).getString(id)
 
   var ativa: Boolean
     get() = prefs.getBoolean("ativa", false)
@@ -55,11 +65,11 @@ internal class Preferencias(context: Context) {
     set(valor) = prefs.edit().putLong("convite-em", valor).apply()
 
   var conviteTitulo: String
-    get() = prefs.getString("convite-titulo", "Como foi sua semana com o Consi?") ?: "Como foi sua semana com o Consi?"
+    get() = prefs.getString("convite-titulo", null) ?: texto(R.string.consi_pausa_piloto_titulo)
     set(valor) = prefs.edit().putString("convite-titulo", valor).apply()
 
   var conviteTexto: String
-    get() = prefs.getString("convite-texto", "Conta como foi. Leva uns 6 minutos.") ?: "Conta como foi. Leva uns 6 minutos."
+    get() = prefs.getString("convite-texto", null) ?: texto(R.string.consi_pausa_piloto_texto)
     set(valor) = prefs.edit().putString("convite-texto", valor).apply()
 
   /** Lembrete diário de escrita (LembreteDiario.kt): ligado, horário, dias (bit 0 = domingo) e as perguntas (JSON). */
@@ -82,6 +92,10 @@ internal class Preferencias(context: Context) {
   var diarioPerguntas: String
     get() = prefs.getString("diario-perguntas", "[]") ?: "[]"
     set(valor) = prefs.edit().putString("diario-perguntas", valor).apply()
+
+  var diarioTitulo: String
+    get() = prefs.getString("diario-titulo", null) ?: texto(R.string.consi_pausa_diario_titulo)
+    set(valor) = prefs.edit().putString("diario-titulo", valor).apply()
 
   fun proximaPerguntaDiario(total: Int): Int {
     val i = prefs.getInt("diario-pergunta", 0).mod(total)

@@ -27,7 +27,9 @@ import { RodaHobbies } from '@/components/pausa/RodaHobbies';
 import { TempoNoApp } from '@/components/pausa/TempoNoApp';
 import { hobbyInfo, type HobbyId } from '@/data/catalogo';
 import { BalaoVazio, principais, salvarEmocao, type Emocao } from '@/data/emocoes';
+import { nomeDaEmocaoNoIdioma } from '@/data/nomesEmocoesTextos';
 import { sortearFrase } from '@/data/frases';
+import { localizarFrase } from '@/data/frasesTraducoes';
 import { useGrupos } from '@/data/gruposHome';
 import { useHobbies } from '@/data/hobbiesEstado';
 import {
@@ -47,6 +49,7 @@ import { registrarAbertura } from '@/data/aberturasFrequentes';
 import { appPorId } from '@/data/apps';
 import { respostasSalvas } from '@/data/onboarding';
 import { seguirParaOApp } from '@/data/vigia';
+import { useIdioma } from '@/i18n';
 import { duration, easing, spaceFixo as space, useTema } from '@/theme';
 
 import IconeEscrever from '../../assets/home/icone-escrever.svg';
@@ -64,7 +67,6 @@ const ALTURA_INSTRUCAO = 64;
 const ESCALA_PERGUNTA = 161 / 84;
 /** Opacidade das emoções enquanto outra está sendo levada até a cabeça (Figma 642:7494). */
 const OPACIDADE_FUNDO = 0.2;
-const DESCRICAO_EMOCAO = 'Registramos essa emoção para você.\nVocê pode editá-la depois se quiser.';
 
 /**
  * - pausa: a mensagem, o "?" flutuando e o timer de continuar (Figma 638:4351 → 638:4480)
@@ -77,12 +79,6 @@ const DESCRICAO_EMOCAO = 'Registramos essa emoção para você.\nVocê pode edit
  */
 type Etapa = 'pausa' | 'checkin' | 'emocao' | 'naoAbri' | 'tempo' | 'hobbies' | 'bloqueado';
 
-/** O que o leitor de tela fala quando a pausa muda de etapa (a tela troca sem navegar). */
-const ANUNCIO_ETAPA: Partial<Record<Etapa, string>> = {
-  checkin: 'Check-in: escolha uma emoção',
-  tempo: 'Quanto tempo você precisa?',
-  hobbies: 'Escolha um hobby',
-};
 /** De onde o check-in foi aberto: do "?" da pausa ou da tela de "não abri". */
 type Origem = 'pausa' | 'naoAbri';
 
@@ -96,6 +92,7 @@ type Origem = 'pausa' | 'naoAbri';
  */
 export default function Pausa() {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   const params = useLocalSearchParams<{ grupo?: string; app?: string; origem?: string; bloqueado?: string }>();
   const doVigia = params.origem === 'vigia' && !!params.app;
   const grupos = useGrupos();
@@ -103,7 +100,8 @@ export default function Pausa() {
   // "Frases filosóficas": uma frase sorteada por pausa (do período do grupo), no lugar da
   // mensagem. Depende do período porque os grupos gravados chegam depois da primeira renderização.
   const periodo = grupo.periodoFilosofico ?? null;
-  const frase = useMemo(() => sortearFrase(periodo), [periodo]);
+  const fraseOriginal = useMemo(() => sortearFrase(periodo), [periodo]);
+  const frase = localizarFrase(fraseOriginal, idioma);
   // A pessoa já estava usando o app (o tempo liberado acabou, ou "Cuidar tempo"): a saída
   // positiva vira "parar por aqui", em vez de "não abrir".
   const [depoisDeUsar, setDepoisDeUsar] = useState(false);
@@ -125,7 +123,7 @@ export default function Pausa() {
       if (!avisar || !vivo) return;
       const { nome } = await respostasSalvas().catch(() => ({ nome: '' }));
       if (!vivo) return;
-      setAbreMuito({ nome, app: appPorId(params.app!)?.nome ?? 'esse aplicativo' });
+      setAbreMuito({ nome, app: appPorId(params.app!)?.nome ?? '' });
       registrar('pausa_abre_muito', { via: doVigia ? 'vigia' : 'manual' });
     });
     return () => {
@@ -142,9 +140,11 @@ export default function Pausa() {
 
   const [etapa, setEtapa] = useState<Etapa>(doVigia && params.bloqueado === '1' ? 'bloqueado' : 'pausa');
   useEffect(() => {
-    const anuncio = ANUNCIO_ETAPA[etapa];
+    const anuncio = etapa === 'checkin' ? t('pausa.checkinAnuncio')
+      : etapa === 'tempo' ? t('pausa.tempoTitulo')
+      : etapa === 'hobbies' ? t('pausa.hobbiesAnuncio') : null;
     if (anuncio) AccessibilityInfo.announceForAccessibility(anuncio);
-  }, [etapa]);
+  }, [etapa, t]);
   const [origem, setOrigem] = useState<Origem>('pausa');
   const [jaFezCheckin, setJaFezCheckin] = useState(false);
   const [lugares, setLugares] = useState<LugarArco[]>([]);
@@ -202,7 +202,7 @@ export default function Pausa() {
   const escreverNoDiario = () => {
     gravarDesfecho('diario');
     return abreMuito
-      ? router.push({ pathname: '/diario/novo', params: { pergunta: `Por que tenho aberto tanto o ${abreMuito.app}?` } })
+      ? router.push({ pathname: '/diario/novo', params: { pergunta: t('pausa.perguntaDiario', { app: abreMuito.app || t('pausa.esseApp') }) } })
       : router.push('/diario/novo');
   };
   // Abre o momento do check-in no Diário para escrever (por cima da pausa, como o Diário).
@@ -379,7 +379,7 @@ export default function Pausa() {
               style={StyleSheet.absoluteFill}
               onPress={aberto && !soltou ? fecharCheckin : undefined}
               accessibilityRole="button"
-              accessibilityLabel="Fechar a escolha de emoção"
+              accessibilityLabel={t('home.fecharEscolhaEmocao')}
             />
           ) : null}
 
@@ -392,14 +392,14 @@ export default function Pausa() {
               <Animated.View style={{ opacity: titulo }}>
                 <Texto estilo="Títulos/Médio" style={styles.textoCentro}>
                   {abreMuito
-                    ? `${abreMuito.nome ? `${abreMuito.nome}, p` : 'P'}ercebemos que você abre bastante o ${abreMuito.app}.`
+                    ? t(abreMuito.nome ? 'pausa.abreMuitoNome' : 'pausa.abreMuito', { nome: abreMuito.nome, app: abreMuito.app || t('pausa.esseApp') })
                     : grupo.mensagemFilosofica
                       ? frase.texto
                       : grupo.mensagem}
                 </Texto>
                 {abreMuito ? (
                   <Texto estilo="Texto/Médio" cor={cores.text.secondary} style={[styles.textoCentro, styles.autor]}>
-                    Que tal escrever sobre isso ou explorar alguma atividade?
+                    {t('pausa.convite')}
                   </Texto>
                 ) : grupo.mensagemFilosofica ? (
                   <Texto estilo="Texto/Pequeno" cor={cores.text.secondary} style={[styles.textoCentro, styles.autor]}>
@@ -424,7 +424,7 @@ export default function Pausa() {
                   onPress={() => abrirCheckin('pausa')}
                   hitSlop={16}
                   accessibilityRole="button"
-                  accessibilityLabel="Fazer um check-in de como você está"
+                  accessibilityLabel={t('pausa.checkin')}
                 >
                   <BalaoEmocao Svg={BalaoVazio} />
                 </Pressable>
@@ -446,7 +446,7 @@ export default function Pausa() {
                   },
                 ]}
               >
-                <Texto estilo="Títulos/Pequeno">Leve a emoção até aqui</Texto>
+                <Texto estilo="Títulos/Pequeno">{t('home.levarEmocao')}</Texto>
                 <Texto estilo="Títulos/Pequeno">↓</Texto>
               </Animated.View>
               <View style={[styles.pessoa, { top: topoPessoa, left: (width - PESSOA.largura) / 2 }]}>
@@ -464,7 +464,7 @@ export default function Pausa() {
             >
               <View style={styles.pilha}>
                 <Botao
-                  rotulo={depoisDeUsar ? 'Acho que já foi o suficiente' : 'Dessa vez não abro'}
+                  rotulo={t(depoisDeUsar ? 'pausa.suficiente' : 'pausa.naoAbro')}
                   corRotulo={cores.icon.primary}
                   icone={(cor) => <Icone nome="rosto-positivo" cor={cor} />}
                   onPress={naoAbro}
@@ -474,7 +474,7 @@ export default function Pausa() {
               <View style={styles.dupla}>
                 <View style={styles.metade}>
                   <Botao
-                    rotulo={abreMuito ? 'Atividades' : 'Hobbies'}
+                    rotulo={t(abreMuito ? 'pausa.atividades' : 'pausa.hobbies')}
                     corRotulo={cores.icon.primary}
                     icone={(cor) => <Icone nome="dado-peao" cor={cor} />}
                     onPress={abrirHobbies}
@@ -482,7 +482,7 @@ export default function Pausa() {
                 </View>
                 <View style={styles.metade}>
                   <Botao
-                    rotulo={abreMuito ? 'Escrever' : 'Diário'}
+                    rotulo={t(abreMuito ? 'pausa.escrever' : 'pausa.diario')}
                     corRotulo={cores.icon.primary}
                     icone={(cor) => <Icone nome="livro-marcador" cor={cor} />}
                     onPress={escreverNoDiario}
@@ -519,7 +519,7 @@ export default function Pausa() {
             origem === 'pausa' ? (
               <View style={styles.pilha}>
                 <Botao
-                  rotulo="Quero explorar essa emoção"
+                  rotulo={t('pausa.explorarEmocao')}
                   corRotulo={cores.icon.primary}
                   icone={(cor) => <IconeEscrever width={23.91} height={23.22} corTraco={cor} />}
                   onPress={explorarEmocao}
@@ -530,7 +530,7 @@ export default function Pausa() {
               <View style={styles.pilha}>
                 {/* a contagem só começa quando a tela já apareceu inteira */}
                 <BotaoContagem inicio={apareceu} onPress={explorarEmocao} onFim={sumir} />
-                <Botao rotulo="Sair" estilo="secundario" apagado onPress={sumir} />
+                <Botao rotulo={t('pausa.sair')} estilo="secundario" apagado onPress={sumir} />
               </View>
             )
           }
@@ -561,13 +561,13 @@ export default function Pausa() {
           <RodaHobbies hobbies={hobbies} inicial={inicioRoda} escolhido={hobbyRoda} onMudar={setHobbyEscolhido} />
           <View pointerEvents="box-none" style={[styles.rodapeRoda, { paddingBottom: bottom + space[40] }]}>
             <Botao
-              rotulo="Quero explorar esse hobby"
+              rotulo={t('pausa.explorarHobby')}
               corRotulo={cores.icon.primary}
               icone={(cor) => <Icone nome={hobbyInfo(hobbyRoda).icone} cor={cor} />}
               onPress={explorarHobby}
             />
             {/* saída discreta de volta para a pausa (o Figma não tem; no iPhone não há voltar do sistema) */}
-            <Botao rotulo="Voltar" estilo="secundario" apagado onPress={() => setEtapa('pausa')} />
+            <Botao rotulo={t('pausa.voltar')} estilo="secundario" apagado onPress={() => setEtapa('pausa')} />
           </View>
         </Aparecer>
       ) : null}
@@ -584,9 +584,11 @@ const DURACAO_RODAPE = 900;
  */
 function EmocaoRegistrada({ emocao, rodape }: { emocao: Emocao; rodape: (apareceu: number) => ReactNode }) {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   const { top, bottom } = useSafeAreaInsets();
   const [clarao] = useState(() => new Animated.Value(1));
-  const fimTexto = fimDoTexto(DESCRICAO_EMOCAO, 500);
+  const descricao = t('pausa.emocaoRegistrada');
+  const fimTexto = fimDoTexto(descricao, 500);
 
   useEffect(() => {
     Animated.timing(clarao, {
@@ -602,8 +604,8 @@ function EmocaoRegistrada({ emocao, rodape }: { emocao: Emocao; rodape: (aparece
     <View style={[styles.cheia, { paddingTop: top }]}>
       <View style={styles.centroEmocao}>
         <View style={styles.textosEmocao}>
-          <TextoAnimado texto={emocao.nome} estilo="Títulos/Grande" atraso={300} />
-          <TextoAnimado texto={DESCRICAO_EMOCAO} estilo="Texto/Médio" atraso={500} />
+          <TextoAnimado texto={nomeDaEmocaoNoIdioma(emocao, idioma)} estilo="Títulos/Grande" atraso={300} />
+          <TextoAnimado texto={descricao} estilo="Texto/Médio" atraso={500} />
         </View>
         <Aparecer atraso={400} escalaInicial={0.85} deslocamento={0} duracao={800}>
           <BalaoEmocao Svg={emocao.Svg} Textura={emocao.Textura} circulo={emocao.circulo} tamanho={144} />

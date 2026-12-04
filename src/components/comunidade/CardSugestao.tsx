@@ -1,12 +1,13 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Placar, Sugestao, ValorVoto } from '@/data/nuvem/tipos';
+import { useIdioma } from '@/i18n';
 import { space, useTema } from '@/theme';
 
 import { Texto } from '../Texto';
 import { BotoesVoto } from './BotoesVoto';
 import { ChipModeracao, ChipStatus } from './Chips';
-import { NOME_CATEGORIA, NOME_MODERACAO, NOME_STATUS, quando } from './rotulos';
+import { ROTULOS_COMUNIDADE, quando } from './rotulos';
 
 /**
  * Uma sugestão na lista, direto no fundo: título (até 2 linhas); embaixo, o chip de estado e
@@ -28,8 +29,10 @@ export function CardSugestao({
   extra?: string;
 }) {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
+  const rotulos = ROTULOS_COMUNIDADE[idioma];
   const publicada = sugestao.moderacao === 'publicada';
-  const meta = [sugestao.categoria ? NOME_CATEGORIA[sugestao.categoria] : null, quando(sugestao.criadaEm), sugestao.minha ? 'sua' : null]
+  const meta = [sugestao.categoria ? rotulos.categoria[sugestao.categoria] : null, quando(sugestao.criadaEm, idioma), sugestao.minha ? t('comunidade.sua') : null]
     .filter(Boolean)
     .join(' · ');
 
@@ -39,8 +42,8 @@ export function CardSugestao({
         onPress={onAbrir}
         style={({ pressed }) => [styles.texto, pressed && { opacity: 0.7 }]}
         accessibilityRole="button"
-        accessibilityLabel={`${sugestao.titulo}. ${publicada ? NOME_STATUS[sugestao.status] : NOME_MODERACAO[sugestao.moderacao]}. ${meta}`}
-        accessibilityHint="Abre os detalhes"
+        accessibilityLabel={`${sugestao.titulo}. ${publicada ? rotulos.status[sugestao.status] : rotulos.moderacao[sugestao.moderacao]}. ${meta}`}
+        accessibilityHint={t('comunidade.abrirDetalhes')}
       >
         <Texto estilo="Títulos/Pequeno" numberOfLines={2}>
           {sugestao.titulo}

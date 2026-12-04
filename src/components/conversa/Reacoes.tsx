@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, Modal, Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { reacaoPorId, reacoes, type ReacaoId } from '@/data/catalogo';
+import { useIdioma } from '@/i18n';
 import { elevacaoPorModo, radius, space, useTema } from '@/theme';
 
 import { vibrar } from '../hobbies/Arraste';
 import { Icone } from '../Icone';
 import { Texto } from '../Texto';
+import { TEXTOS_CONVERSA } from './textos';
 
 const nativo = Platform.OS !== 'web';
 const LARGURA_PAINEL = 6 * 48 + 2 * space[8];
@@ -29,6 +31,8 @@ export function PainelReacoes({
   onFechar: () => void;
 }) {
   const { cores, modo } = useTema();
+  const { idioma } = useIdioma();
+  const textos = TEXTOS_CONVERSA[idioma];
   const { width, height } = useWindowDimensions();
   const [entrada] = useState(() => reacoes.map(() => new Animated.Value(0)));
   const [painel] = useState(() => new Animated.Value(0));
@@ -56,7 +60,7 @@ export function PainelReacoes({
 
   return (
     <Modal transparent visible animationType="none" onRequestClose={onFechar} statusBarTranslucent>
-      <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: cores.bg.scrim, opacity: 0.4 }]} onPress={onFechar} accessibilityRole="button" accessibilityLabel="Fechar reações" />
+      <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: cores.bg.scrim, opacity: 0.4 }]} onPress={onFechar} accessibilityRole="button" accessibilityLabel={textos.fecharReacoes} />
       <Animated.View
         style={[
           styles.painel,
@@ -93,7 +97,7 @@ export function PainelReacoes({
                   onEscolher(escolhida ? null : r.id);
                 }}
                 accessibilityRole="button"
-                accessibilityLabel={r.rotulo}
+                accessibilityLabel={textos.reacoes[r.id]}
                 accessibilityState={{ selected: escolhida }}
                 style={({ pressed }) => [
                   styles.reacao,
@@ -122,6 +126,7 @@ export function ChipsReacoes({
   onAlternar: (r: ReacaoId) => void;
 }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
   const itens = (Object.keys(contagem) as ReacaoId[]).filter((r) => (contagem[r] ?? 0) > 0);
   if (!itens.length) return null;
   return (
@@ -133,7 +138,7 @@ export function ChipsReacoes({
             key={r}
             onPress={() => onAlternar(r)}
             accessibilityRole="button"
-            accessibilityLabel={`${reacaoPorId[r].rotulo}, ${contagem[r]}`}
+            accessibilityLabel={`${TEXTOS_CONVERSA[idioma].reacoes[r]}, ${contagem[r]}`}
             accessibilityState={{ selected: minhaEsta }}
             style={[
               styles.chip,

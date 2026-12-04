@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { emocaoPorId } from '@/data/emocoes';
 import type { Reflexao } from '@/data/reflexoes';
+import { useIdioma } from '@/i18n';
 import { radius, space, useTema, type Cores } from '@/theme';
 
 import { Botao } from '../Botao';
@@ -10,6 +11,7 @@ import { Filtro } from '../Filtro';
 import { Icone } from '../Icone';
 import { Texto } from '../Texto';
 import { BalaoEmocao } from './BalaoEmocao';
+import { opcaoReflexao } from './reflexoesTextos';
 
 /** Cores das partes da barra de emoções, na ordem das mais registradas (DS: amarelo, rosa, sálvia, azul). */
 const corDaParte = (c: Cores, i: number) => [c.feedback.warning, c.feedback.error, c.decor.sage, c.decor.accent][i] ?? c.border.default;
@@ -58,6 +60,7 @@ export function CardReflexao({
 
 function Painel({ r, onResponder }: { r: Reflexao; onResponder: (opcao: string) => void }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
   const painel = [styles.painel, { backgroundColor: cores.vidro.suave }];
   switch (r.tipo) {
     case 'numero':
@@ -176,9 +179,9 @@ function Painel({ r, onResponder }: { r: Reflexao; onResponder: (opcao: string) 
     case 'pergunta':
       return (
         <View style={styles.textos}>
-          <View style={styles.opcoes} accessibilityLabel="Escolha uma ou mais opções">
+          <View style={styles.opcoes} accessibilityLabel={idioma === 'en' ? 'Choose one or more options' : idioma === 'es' ? 'Elige una o más opciones' : 'Escolha uma ou mais opções'}>
             {r.opcoes.map((o) => (
-              <Filtro key={o} rotulo={o} ativo={r.escolhidas.includes(o)} onPress={() => onResponder(o)} />
+              <Filtro key={o} rotulo={opcaoReflexao(o, idioma)} ativo={r.escolhidas.includes(o)} onPress={() => onResponder(o)} />
             ))}
           </View>
           {/* Resposta dada: confirma na hora, para o toque não parecer sem efeito. */}
@@ -186,7 +189,7 @@ function Painel({ r, onResponder }: { r: Reflexao; onResponder: (opcao: string) 
             <View style={[styles.confirmacao, { backgroundColor: cores.bg['success-subtle'] }]} accessibilityLiveRegion="polite">
               <Icone nome="selo" tamanho={18} cor={cores.feedback.success} />
               <Texto estilo="Texto/Pequeno" style={styles.flex}>
-                {`Resposta guardada: ${r.escolhidas.join(', ')}. Ela volta como reflexão nos próximos dias.`}
+                {idioma === 'en' ? `Answer saved: ${r.escolhidas.map((o) => opcaoReflexao(o, idioma)).join(', ')}. It will return as a reflection in the coming days.` : idioma === 'es' ? `Respuesta guardada: ${r.escolhidas.map((o) => opcaoReflexao(o, idioma)).join(', ')}. Volverá como reflexión en los próximos días.` : `Resposta guardada: ${r.escolhidas.join(', ')}. Ela volta como reflexão nos próximos dias.`}
               </Texto>
             </View>
           ) : null}

@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
+import { useIdioma } from '@/i18n';
 import { tempo, useTema } from '@/theme';
 
 import { Texto } from '../../Texto';
 import { IconeHobbies } from '../assets';
+import { textosInteracoes } from '../textosInteracoes';
 import { Cabeca, Casca, vibrar, type PropsMecanica } from './comum';
 
 /** Tempo segurando até revelar: curto o bastante para não cansar. */
@@ -21,6 +23,7 @@ const VOLTA = 2 * Math.PI * RAIO;
  */
 export function Segurar({ onRevelar }: PropsMecanica) {
   const { cores } = useTema();
+  const texto = textosInteracoes[useIdioma().idioma];
   const [p] = useState(() => new Animated.Value(0));
   const [segurando, setSegurando] = useState(false);
   // O anel lê o progresso do listener (um Circle animado direto avisa "collapsable" no web).
@@ -78,16 +81,16 @@ export function Segurar({ onRevelar }: PropsMecanica) {
 
   return (
     <Casca>
-      <Cabeca instrucao="Segure o botão até o anel completar para descobrir seu drop." />
+      <Cabeca instrucao={texto.segurarInstrucao} />
       <View style={styles.area}>
         <Pressable
           onPressIn={comecar}
           onPressOut={soltar}
           hitSlop={16}
           accessibilityRole="button"
-          accessibilityLabel="Segure para revelar o drop"
-          accessibilityHint="Ou toque duas vezes com o leitor de tela para revelar direto"
-          accessibilityActions={[{ name: 'activate', label: 'Revelar drop' }]}
+          accessibilityLabel={texto.segurarAcessivel}
+          accessibilityHint={texto.segurarDica}
+          accessibilityActions={[{ name: 'activate', label: texto.revelar }]}
           onAccessibilityAction={onRevelar}
         >
           <Animated.View style={[styles.botao, { transform: [{ scale: escala }] }]}>
@@ -113,7 +116,7 @@ export function Segurar({ onRevelar }: PropsMecanica) {
           </Animated.View>
         </Pressable>
         <Texto estilo="Texto/Botões e rótulos" cor={cores.text.secondary}>
-          {segurando ? 'Continue segurando…' : 'Segure para revelar'}
+          {segurando ? texto.continue : texto.segurar}
         </Texto>
       </View>
     </Casca>

@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, PanResponder, Platform, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 
+import { useIdioma } from '@/i18n';
 import { borderWidth, easing, radius, spaceFixo as space, useTema } from '@/theme';
 
+import { textosInteracoes } from '../textosInteracoes';
 import { Cabeca, Casca, Convite, vibrar, type PropsMecanica } from './comum';
 
 const nativo = Platform.OS !== 'web';
@@ -16,6 +18,7 @@ const LIMIAR = 0.35;
  */
 export function PuxarTampa({ onRevelar, onArrastando, hobbyPrevia, movimentoReduzido }: PropsMecanica) {
   const { cores } = useTema();
+  const texto = textosInteracoes[useIdioma().idioma];
   const [y] = useState(() => new Animated.Value(0));
   const [convite] = useState(() => new Animated.Value(0));
   const [altura, setAltura] = useState(0);
@@ -95,7 +98,7 @@ export function PuxarTampa({ onRevelar, onArrastando, hobbyPrevia, movimentoRedu
         ]}
       >
         <Animated.View style={[styles.conteudoTampa, { opacity: sombra }]}>
-          <Cabeca instrucao="Puxe a tampa para cima e descubra uma atividade feita para o seu momento." />
+          <Cabeca instrucao={texto.tampaInstrucao} />
         </Animated.View>
         {/* Faixa larga na base, só com o pegador: é ela que pega o gesto, para não brigar com a rolagem. */}
         <View
@@ -104,8 +107,8 @@ export function PuxarTampa({ onRevelar, onArrastando, hobbyPrevia, movimentoRedu
           style={styles.aba}
           accessible
           accessibilityRole="adjustable"
-          accessibilityLabel="Puxe a tampa para cima para revelar"
-          accessibilityActions={[{ name: 'activate', label: 'Revelar drop' }]}
+          accessibilityLabel={texto.tampaAcessivel}
+          accessibilityActions={[{ name: 'activate', label: texto.revelar }]}
           onAccessibilityAction={onRevelar}
         >
           <View style={[styles.pegador, { backgroundColor: cores.border.focus }]} />

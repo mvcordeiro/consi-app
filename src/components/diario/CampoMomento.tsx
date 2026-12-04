@@ -3,9 +3,11 @@ import { useState, type ReactNode, type Ref } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
 
 import type { Destaque } from '@/data/momentos';
+import { useIdioma } from '@/i18n';
 import { tipografia, useTema, type EstiloDeTexto } from '@/theme';
 
 import { Texto } from '../Texto';
+import { textosDiario } from './textos';
 
 /** Ajusta os destaques depois de uma edição do texto (o trecho mudado fica entre o começo e o fim em comum). */
 export function ajustarDestaques(antes: string, depois: string, destaques: Destaque[]): Destaque[] {
@@ -112,6 +114,8 @@ export function CampoMomento({
   minimo?: number;
 }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const trad = textosDiario[idioma];
   const [sel, setSel] = useState({ start: 0, end: 0 });
   const [menu, setMenu] = useState(false);
 
@@ -146,9 +150,9 @@ export function CampoMomento({
       {temSelecao ? (
         <View style={[styles.menu, { backgroundColor: cores.bg.inverse }]}>
           {[
-            [jaDestacado ? 'Tirar destaque' : 'Destacar', destacar],
-            ['Copiar', copiar],
-            ['Apagar', apagar],
+            [jaDestacado ? trad.tirarDestaque : trad.destacar, destacar],
+            [trad.copiar, copiar],
+            [trad.apagar, apagar],
           ].map(([rotulo, f], i) => (
             <Pressable
               key={rotulo as string}
@@ -183,7 +187,7 @@ export function CampoMomento({
           setSel(s);
           setMenu(s.end > s.start);
         }}
-        accessibilityLabel="Texto do momento"
+        accessibilityLabel={trad.textoMomento}
         style={[tipografia['Texto/Grande'], styles.entrada, cheio && styles.cheio, { color: cores.text.primary, minHeight: minimo }]}
         // na web o campo não aceita trechos com estilo: mostra o texto puro
         value={Platform.OS === 'web' ? texto : undefined}

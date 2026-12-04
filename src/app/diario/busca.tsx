@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -10,7 +10,9 @@ import { FiltroDiario } from '@/components/diario/Indice';
 import { Premo } from '@/components/diario/Premo';
 import { IconeLupa } from '@/components/home/assets';
 import { emocaoPorId } from '@/data/emocoes';
-import { acharTermo, chaveDia, DIAS_CURTOS, hora, nomeMes, plural, useMomentos, type Momento } from '@/data/momentos';
+import { acharTermo, chaveDia, chaveMarcador, hora, marcadoresUnicos, nomeMarcador, useMomentos, type Momento } from '@/data/momentos';
+import { nomeDaEmocaoNoIdioma } from '@/data/nomesEmocoesTextos';
+import { useIdioma } from '@/i18n';
 import { borderWidth, radius, space, tipografia, useTema } from '@/theme';
 
 type Pagina = { chave: string; data: Date; doDia: Momento[]; achado: Momento };
@@ -35,6 +37,8 @@ function trechoComTermo(texto: string, termo: string) {
  */
 export default function Busca() {
   const { cores } = useTema();
+  const { t: traduzir, idioma } = useIdioma();
+  const nomeEmocao = useCallback((id: string) => { const e = emocaoPorId(id); return e ? nomeDaEmocaoNoIdioma(e, idioma) : id; }, [idioma]);
   const todos = useMomentos();
   const [termo, setTermo] = useState('');
   const t = termo.trim();
@@ -46,14 +50,14 @@ export default function Busca() {
     const out: Pagina[] = [];
     for (const [chave, doDia] of porDia) {
       const achado = doDia.find(
-        (m) => (m.texto && acharTermo(m.texto, t)) || acharTermo(emocaoPorId(m.id)?.nome ?? '', t) || m.marcadores?.some((x) => acharTermo(x, t)),
+        (m) => (m.texto && acharTermo(m.texto, t)) || acharTermo(nomeEmocao(m.id), t) || m.marcadores?.some((x) => acharTermo(nomeMarcador(x, idioma), t)),
       );
       if (achado) out.push({ chave, data: new Date(achado.em), doDia, achado });
     }
     return out.sort((a, b) => b.achado.em - a.achado.em);
-  }, [todos, t]);
+  }, [todos, t, nomeEmocao, idioma]);
 
-  const marcadores = useMemo(() => [...new Set(todos.flatMap((m) => m.marcadores ?? []))].slice(0, 8), [todos]);
+  const marcadores = useMemo(() => marcadoresUnicos(todos.flatMap((m) => m.marcadores ?? [])).slice(0, 8), [todos]);
   const emocoesUsadas = useMemo(() => [...new Set(todos.map((m) => m.id))].slice(0, 8), [todos]);
 
   return (
@@ -66,18 +70,18 @@ export default function Busca() {
             autoFocus
             value={termo}
             onChangeText={setTermo}
-            placeholder="Buscar palavras, pessoas, lugares"
+            placeholder={traduzir('diario.buscarPlaceholder')}
             placeholderTextColor={cores.text.tertiary}
             selectionColor={cores.tinta.primary.default}
             cursorColor={cores.tinta.secondary.default}
             returnKeyType="search"
-            accessibilityLabel="Buscar no diário"
+            accessibilityLabel={traduzir('diario.buscar')}
             style={[tipografia['Texto/Pequeno'], styles.entrada, { color: cores.text.primary }]}
           />
         </View>
         <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button">
           <Texto estilo="Texto/Botões e rótulos" cor={cores.text.accent}>
-            Cancelar
+            {traduzir('diario.cancelar')}
           </Texto>
         </Pressable>
       </View>
@@ -86,7 +90,7 @@ export default function Busca() {
         {t ? (
           <>
             <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.contagem}>
-              {paginas.length ? `${plural(paginas.length, 'página', 'páginas')} com “${t}”` : `Nada encontrado para “${t}”`}
+              {paginas.length ? traduzir(paginas.length === 1 ? 'diario.paginasUm' : 'diario.paginasOutros', { n: paginas.length, termo: t }) : traduzir('diario.nadaBusca', { termo: t })}
             </Texto>
             <Aparecer key={t} deslocamento={4} duracao={300}>
               {paginas.map((p, i) => {
@@ -95,7 +99,7 @@ export default function Busca() {
                   <Fragment key={p.chave}>
                     {novoMes ? (
                       <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.mes}>
-                        {nomeMes(p.data.getMonth())}
+                        {p.data.toLocaleDateString(idioma, { month: 'long' })}
                       </Texto>
                     ) : null}
                     <ResultadoBusca pagina={p} termo={t} />
@@ -109,11 +113,11 @@ export default function Busca() {
             {marcadores.length ? (
               <View style={styles.grupo}>
                 <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-                  Seus marcadores
+                  {traduzir('diario.seusMarcadores')}
                 </Texto>
                 <View style={styles.chips}>
                   {marcadores.map((m) => (
-                    <FiltroDiario key={m} rotulo={m} ativo={false} onPress={() => setTermo(m)} />
+                    <FiltroDiario key={chaveMarcador(m)} rotulo={nomeMarcador(m, idioma)} ativo={false} onPress={() => setTermo(nomeMarcador(m, idioma))} />
                   ))}
                 </View>
               </View>
@@ -121,11 +125,11 @@ export default function Busca() {
             {emocoesUsadas.length ? (
               <View style={styles.grupo}>
                 <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-                  Emoções que você registrou
+                  {traduzir('diario.emocoesRegistradas')}
                 </Texto>
                 <View style={styles.chips}>
                   {emocoesUsadas.map((id) => (
-                    <FiltroDiario key={id} rotulo={emocaoPorId(id)?.nome ?? id} ativo={false} onPress={() => setTermo(emocaoPorId(id)?.nome ?? id)} />
+                    <FiltroDiario key={id} rotulo={nomeEmocao(id)} ativo={false} onPress={() => setTermo(nomeEmocao(id))} />
                   ))}
                 </View>
               </View>
@@ -139,8 +143,11 @@ export default function Busca() {
 
 function ResultadoBusca({ pagina, termo }: { pagina: Pagina; termo: string }) {
   const { cores } = useTema();
+  const { t, idioma } = useIdioma();
   const { data, doDia, achado } = pagina;
-  const textoBase = achado.texto && acharTermo(achado.texto, termo) ? achado.texto : (achado.texto ?? emocaoPorId(achado.id)?.nome ?? '');
+  const emocao = emocaoPorId(achado.id);
+  const marcadorEncontrado = achado.marcadores?.map((m) => nomeMarcador(m, idioma)).find((m) => acharTermo(m, termo));
+  const textoBase = achado.texto && acharTermo(achado.texto, termo) ? achado.texto : (marcadorEncontrado ?? achado.texto ?? (emocao ? nomeDaEmocaoNoIdioma(emocao, idioma) : ''));
   const tr = trechoComTermo(textoBase, termo);
   const emocoesDoDia = [...new Set(doDia.map((m) => m.id))].slice(0, 3);
 
@@ -153,7 +160,7 @@ function ResultadoBusca({ pagina, termo }: { pagina: Pagina; termo: string }) {
       <View style={styles.data}>
         <Texto estilo="Títulos/Grande">{data.getDate()}</Texto>
         <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.semana}>
-          {DIAS_CURTOS[data.getDay()].toUpperCase()}
+          {data.toLocaleDateString(idioma, { weekday: 'short' }).toUpperCase()}
         </Texto>
       </View>
       <View style={styles.textos}>
@@ -163,7 +170,7 @@ function ResultadoBusca({ pagina, termo }: { pagina: Pagina; termo: string }) {
           {tr.depois}
         </Texto>
         <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-          {plural(doDia.length, 'momento', 'momentos')} · {hora(achado.em)}
+          {t(doDia.length === 1 ? 'diario.momentoUm' : 'diario.momentoOutros', { n: doDia.length })} · {hora(achado.em)}
         </Texto>
       </View>
       <View style={styles.emocoes}>

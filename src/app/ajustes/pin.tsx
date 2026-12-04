@@ -6,6 +6,7 @@ import { Botao, Texto } from '@/components';
 import { TelaAjustes } from '@/components/ajustes';
 import { PontosPin, TecladoPin } from '@/components/diario/TecladoPin';
 import { definirPin, PIN_MAX, PIN_MIN } from '@/data/travaDiario';
+import { useIdioma } from '@/i18n';
 import { space, useTema } from '@/theme';
 
 /**
@@ -14,6 +15,7 @@ import { space, useTema } from '@/theme';
  * volta ao passo 1. Também é o destino do "Esqueci o PIN", depois do bloqueio do celular.
  */
 export default function DefinirPin() {
+  const { t } = useIdioma();
   const { cores } = useTema();
   const [primeiro, setPrimeiro] = useState<string | null>(null);
   const [pin, setPin] = useState('');
@@ -28,7 +30,7 @@ export default function DefinirPin() {
       return;
     }
     if (pin !== primeiro) {
-      setErro('Os dois PINs ficaram diferentes. Escolha o PIN de novo e repita igual.');
+      setErro(t('ajustes.pinDiferente'));
       setPrimeiro(null);
       setPin('');
       return;
@@ -39,24 +41,24 @@ export default function DefinirPin() {
 
   return (
     <TelaAjustes
-      titulo={confirmando ? 'Confirme o PIN' : 'Escolha um PIN'}
-      voltar="Voltar"
+      titulo={confirmando ? t('ajustes.pinConfirme') : t('ajustes.pinEscolha')}
+      voltar={t('comum.voltar')}
       rodape={
         <Botao
-          rotulo={confirmando ? 'Confirmar PIN' : 'Continuar'}
+          rotulo={confirmando ? t('ajustes.pinConfirmar') : t('comum.continuar')}
           onPress={() => void continuar()}
           estado={pin.length >= PIN_MIN ? 'normal' : 'desabilitado'}
         />
       }
     >
       <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-        {confirmando ? 'PASSO 2 DE 2' : 'PASSO 1 DE 2'}
+        {confirmando ? t('ajustes.passo2') : t('ajustes.passo1')}
       </Texto>
       <Texto cor={erro ? cores.feedback.error : cores.text.secondary} accessibilityLiveRegion="polite">
         {erro ??
           (confirmando
-            ? 'Digite o mesmo PIN mais uma vez, para ter certeza de que você lembra dele.'
-            : `Escolha de ${PIN_MIN} a ${PIN_MAX} números e toque em Continuar. Depois você vai digitar de novo para confirmar. Ele fica só neste celular; se esquecer, o bloqueio do celular abre o Diário.`)}
+            ? t('ajustes.pinRepita')
+            : t('ajustes.pinInstrucao', { min: PIN_MIN, max: PIN_MAX }))}
       </Texto>
       <View style={styles.pin}>
         <PontosPin quantos={pin.length} />

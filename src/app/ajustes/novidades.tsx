@@ -3,10 +3,11 @@ import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Texto } from '@/components';
-import { Carregando, dataLonga, FalhaNuvem, NOME_ITEM, TelaAjustes, useCarregar, Vazio } from '@/components/comunidade';
+import { Carregando, dataLonga, FalhaNuvem, TelaAjustes, useCarregar, Vazio } from '@/components/comunidade';
 import { listarNovidades, marcarNovidadesVistas } from '@/data/nuvem/novidades';
 import type { TipoItemVersao, Versao } from '@/data/nuvem/tipos';
 import { useIdioma } from '@/i18n';
+import { traduzirNovidade } from '@/i18n/novidades';
 import { space, useTema } from '@/theme';
 
 const ORDEM_ITENS: TipoItemVersao[] = ['novo', 'melhoria', 'correcao'];
@@ -17,6 +18,7 @@ const ORDEM_ITENS: TipoItemVersao[] = ['novo', 'melhoria', 'correcao'];
  * o que apaga o ponto de "novo" em Ajustes.
  */
 export default function Novidades() {
+  const { t } = useIdioma();
   const { cores } = useTema();
   const { dados, erro, carregando, tentarDeNovo } = useCarregar(() => listarNovidades(), []);
 
@@ -25,15 +27,15 @@ export default function Novidades() {
   }, [dados]);
 
   let corpo;
-  if (carregando) corpo = <Carregando rotulo="Carregando novidades" />;
+  if (carregando) corpo = <Carregando rotulo={t('ajustes.carregandoNovidades')} />;
   else if (erro || !dados) corpo = <FalhaNuvem erro={erro} onTentar={tentarDeNovo} />;
-  else if (!dados.versoes.length) corpo = <Vazio titulo="Nenhuma novidade ainda" descricao="Quando sair uma versão nova, o que mudou aparece aqui." />;
+  else if (!dados.versoes.length) corpo = <Vazio titulo={t('ajustes.semNovidades')} descricao={t('ajustes.semNovidadesDesc')} />;
   else
     corpo = (
       <>
         {dados.origem === 'cache' ? (
           <Texto estilo="Texto/Pequeno" cor={cores.text.secondary} accessibilityLiveRegion="polite">
-            Sem conexão: mostrando a última lista salva.
+            {t('ajustes.novidadesOffline')}
           </Texto>
         ) : null}
         {dados.versoes.map((v, i) => (
@@ -42,7 +44,7 @@ export default function Novidades() {
       </>
     );
 
-  return <TelaAjustes titulo="Novidades" voltar="Comunidade">{corpo}</TelaAjustes>;
+  return <TelaAjustes titulo={t('ajustes.novidades')} voltar={t('ajustes.comunidade')}>{corpo}</TelaAjustes>;
 }
 
 function CartaoVersao({ versao, maisNova }: { versao: Versao; maisNova: boolean }) {
@@ -52,7 +54,7 @@ function CartaoVersao({ versao, maisNova }: { versao: Versao; maisNova: boolean 
     <View style={[styles.cartao, !maisNova && { marginTop: space[8] }]} accessible={false}>
       <View>
         <Texto estilo="Títulos/Pequeno" accessibilityRole="header">
-          {versao.titulo ? `${versao.titulo} · ${versao.versao}` : t('ajustes.versao', { versao: versao.versao })}
+          {versao.titulo ? `${traduzirNovidade(idioma, versao.versao, versao.titulo)} · ${versao.versao}` : t('ajustes.versao', { versao: versao.versao })}
         </Texto>
         <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
           {`${maisNova ? `${t('ajustes.versaoAtual')} · ` : ''}${dataLonga(versao.data, idioma)}`}
@@ -64,12 +66,12 @@ function CartaoVersao({ versao, maisNova }: { versao: Versao; maisNova: boolean 
         if (!itens.length) return null;
         return (
           <View key={tipo} style={styles.grupo}>
-            <Texto estilo="Texto/Botões e rótulos">{NOME_ITEM[tipo]}</Texto>
+            <Texto estilo="Texto/Botões e rótulos">{t(tipo === 'novo' ? 'ajustes.itemNovo' : tipo === 'melhoria' ? 'ajustes.itemMelhoria' : 'ajustes.itemCorrecao')}</Texto>
             {itens.map((item, i) => (
               <View key={i} style={styles.item}>
                 <Texto cor={cores.text.secondary}>•</Texto>
                 <Texto estilo="Texto/Pequeno" cor={cores.text.secondary} style={styles.flex}>
-                  {item.texto}
+                  {traduzirNovidade(idioma, versao.versao, item.texto)}
                 </Texto>
               </View>
             ))}
@@ -79,7 +81,7 @@ function CartaoVersao({ versao, maisNova }: { versao: Versao; maisNova: boolean 
 
       {versao.sugestoes.length ? (
         <View style={[styles.grupo, styles.ideias, { borderTopColor: cores.border.subtle }]}>
-          <Texto estilo="Texto/Botões e rótulos">Ideias da comunidade</Texto>
+          <Texto estilo="Texto/Botões e rótulos">{t('ajustes.ideiasComunidade')}</Texto>
           {versao.sugestoes.map((s) => (
             <Pressable
               key={s.id}

@@ -1,5 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { useIdioma } from '@/i18n';
+import { perfilSecao } from '@/i18n/perfilSecao';
 import { space, useTema } from '@/theme';
 
 import ChevronDireita from '../../assets/home/chevron-direita.svg';
@@ -20,6 +22,7 @@ type Props = {
 /** Cabeçalho de seção: título (Títulos/Médio) e subtítulo (Texto/Pequeno, text/secondary). */
 export function CabecalhoSecao({ titulo, subtitulo, onVerTudo, espacado }: Props) {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   return (
     <View style={styles.coluna}>
       <View style={[styles.linha, espacado && styles.titulo]}>
@@ -31,11 +34,11 @@ export function CabecalhoSecao({ titulo, subtitulo, onVerTudo, espacado }: Props
             onPress={onVerTudo}
             hitSlop={12}
             accessibilityRole="button"
-            accessibilityLabel={`Ver tudo de ${titulo}`}
+            accessibilityLabel={perfilSecao[idioma].verTudoDe(titulo)}
             style={styles.verTudo}
           >
             <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-              Ver tudo
+              {t('hobbies.verTudo')}
             </Texto>
             <ChevronDireita width={12} height={12} corTraco={cores.text.tertiary} />
           </Pressable>

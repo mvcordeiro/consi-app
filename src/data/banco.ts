@@ -17,6 +17,7 @@ import * as SQLite from 'expo-sqlite';
 import { Platform } from 'react-native';
 
 import { apagarAnexos, guardarArquivo } from './arquivos';
+import type { Marcador } from './momentos';
 
 const NOME = 'consi.db';
 const CHAVE_SEGURA = 'consi.banco.chave';
@@ -166,7 +167,7 @@ export type MomentoGravado = {
   em: number;
   texto?: string;
   destaques?: { inicio: number; fim: number }[];
-  marcadores?: string[];
+  marcadores?: Marcador[];
   anexos?: AnexoGravado[];
   origem?: 'home' | 'pausa' | 'diario' | 'hobby' | 'widget';
   editadoEm?: number;
@@ -203,7 +204,7 @@ export async function lerMomentos(): Promise<MomentoGravado[]> {
     if (l.texto != null) m.texto = l.texto;
     const d = json<MomentoGravado['destaques']>(l.destaques);
     if (d) m.destaques = d;
-    const mk = json<string[]>(l.marcadores);
+    const mk = json<MomentoGravado['marcadores']>(l.marcadores);
     if (mk) m.marcadores = mk;
     const an = porMomento.get(l.em);
     if (an) m.anexos = an;

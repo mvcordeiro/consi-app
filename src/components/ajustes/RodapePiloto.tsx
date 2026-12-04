@@ -13,6 +13,8 @@ import {
   registrar,
 } from '@/data/piloto';
 import { radius, space, useTema } from '@/theme';
+import { useIdioma } from '@/i18n';
+import { textoAjustes } from './textosLocais';
 
 import { Icone } from '../Icone';
 import { Texto } from '../Texto';
@@ -27,6 +29,8 @@ type Estado = { dia: number; pronto: boolean; respondeu: boolean; formulario: st
  */
 export function RodapePiloto() {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const tr = (texto: Parameters<typeof textoAjustes>[1]) => textoAjustes(idioma, texto);
   const [e, setE] = useState<Estado | null>(null);
 
   useFocusEffect(
@@ -56,11 +60,11 @@ export function RodapePiloto() {
   };
 
   return (
-    <View style={styles.rodape} accessible={!e.pronto || e.respondeu} accessibilityLabel={rotuloAcessivel(e)}>
+    <View style={styles.rodape} accessible={!e.pronto || e.respondeu} accessibilityLabel={e.respondeu ? tr('Piloto concluído. Obrigado por participar.') : e.pronto ? tr('Piloto: os 3 dias terminaram.') : idioma === 'en' ? `Pilot test: day ${e.dia} of ${DIAS_DO_PILOTO}. The form opens after the third day.` : idioma === 'es' ? `Prueba piloto: día ${e.dia} de ${DIAS_DO_PILOTO}. El formulario se abre después del tercer día.` : `Piloto de teste: dia ${e.dia} de ${DIAS_DO_PILOTO}. O formulário abre depois do terceiro dia.`}>
       <View style={styles.linha}>
         <Icone nome={e.respondeu ? 'selo' : 'calendario'} tamanho={14} cor={cores.text.tertiary} />
         <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-          {e.respondeu ? 'Piloto concluído · obrigado' : `Piloto · ${e.dia}/${DIAS_DO_PILOTO}`}
+          {e.respondeu ? tr('Piloto concluído · obrigado') : `${idioma === 'en' ? 'Pilot' : 'Piloto'} · ${e.dia}/${DIAS_DO_PILOTO}`}
         </Texto>
         {e.respondeu ? null : (
           <View style={styles.pontos}>
@@ -83,33 +87,28 @@ export function RodapePiloto() {
             onPress={abrir}
             hitSlop={8}
             accessibilityRole="link"
-            accessibilityLabel="Avaliar o piloto"
+            accessibilityLabel={tr('Avaliar o piloto')}
             style={({ pressed }) => [styles.link, { borderColor: cores.vidro.borda, opacity: pressed ? 0.7 : 1 }]}
           >
             <Icone nome="lista-tarefas" tamanho={14} cor={cores.text.primary} />
-            <Texto estilo="Legenda/Pequena">Avaliar o piloto</Texto>
+            <Texto estilo="Legenda/Pequena">{tr('Avaliar o piloto')}</Texto>
           </Pressable>
           <Pressable onPress={jaRespondi} hitSlop={8} accessibilityRole="button">
             <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-              Já respondi
+              {tr('Já respondi')}
             </Texto>
           </Pressable>
         </View>
       ) : null}
       {e.pronto && !e.respondeu ? (
         <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-          Código {e.codigo}
+          {idioma === 'en' ? 'Code' : 'Código'} {e.codigo}
         </Texto>
       ) : null}
     </View>
   );
 }
 
-function rotuloAcessivel(e: Estado) {
-  if (e.respondeu) return 'Piloto concluído. Obrigado por participar.';
-  if (e.pronto) return 'Piloto: os 3 dias terminaram.';
-  return `Piloto de teste: dia ${e.dia} de ${DIAS_DO_PILOTO}. O formulário abre depois do terceiro dia.`;
-}
 
 const styles = StyleSheet.create({
   rodape: { alignItems: 'center', gap: space[8], paddingTop: space[40], paddingBottom: space[8] },

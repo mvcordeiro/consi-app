@@ -7,6 +7,7 @@ import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { CabecalhoVoltar, Filtro, Texto, useAviso } from '@/components';
 import { Aparecer } from '@/components/animacao';
 import { CardAtividade, IconeHobby, irPara, useAcoesAtividade } from '@/components/hobbies';
+import { textosAtividades } from '@/components/hobbies/textosAtividades';
 import { hobbyInfo } from '@/data/catalogo';
 import { useIdioma } from '@/i18n';
 import { useHobbies } from '@/data/hobbiesEstado';
@@ -19,13 +20,14 @@ import { inset, space, useTema } from '@/theme';
  */
 export default function TodasAtividades() {
   const { cores } = useTema();
-  const { idioma } = useIdioma();
+  const { idioma, t } = useIdioma();
+  const textos = textosAtividades[idioma];
   const params = useLocalSearchParams<{ hobby?: Hobby }>();
   const h = useHobbies();
   const [hobby, setHobby] = useState<Hobby>(params.hobby ?? h.hobbies[0]);
   const [aviso, mostrarAviso] = useAviso({ comBarra: false });
   const [arrastando, setArrastando] = useState(false);
-  const acoes = useAcoesAtividade({ aoApagar: () => mostrarAviso('Atividade apagada') });
+  const acoes = useAcoesAtividade({ aoApagar: () => mostrarAviso(t('hobbies.apagada')) });
 
   const doHobby = h.atividades.filter((a) => a.hobby === hobby);
   const andamento = doHobby.filter((a) => a.status === 'andamento');
@@ -50,7 +52,7 @@ export default function TodasAtividades() {
               onArrastarApagar={() => {
                 LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
                 h.apagar(a.id);
-                mostrarAviso('Atividade apagada', { rotulo: 'Desfazer', onPress: h.desfazerApagar });
+                mostrarAviso(t('hobbies.apagada'), { rotulo: t('hobbies.desfazer'), onPress: h.desfazerApagar });
               }}
               onAtualizacoes={() => irPara.atualizacoes(a.id)}
               onFinalizar={() => irPara.finalizar(a.id)}
@@ -69,7 +71,7 @@ export default function TodasAtividades() {
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'left', 'right']}>
       <FundoGranulado contexto="hobbies" />
       <View style={styles.margemTopo}>
-        <CabecalhoVoltar rotulo="Suas atividades" />
+        <CabecalhoVoltar rotulo={t('hobbies.suasAtividades')} />
       </View>
       <ScrollView scrollEnabled={!arrastando} contentContainerStyle={styles.conteudo} showsVerticalScrollIndicator={false}>
         <ScrollView
@@ -89,8 +91,8 @@ export default function TodasAtividades() {
           ))}
         </ScrollView>
         <View key={hobby} style={styles.secoes}>
-          {secao('Em andamento', andamento, 'Nada em andamento. Aceite uma sugestão em Para você.')}
-          {secao('Concluídas', concluidas, 'Quando você finalizar uma atividade, ela aparece aqui.')}
+          {secao(textos.andamento, andamento, textos.vazioAndamento)}
+          {secao(textos.concluidas, concluidas, textos.vazioConcluidas)}
         </View>
       </ScrollView>
       {acoes.folhas}

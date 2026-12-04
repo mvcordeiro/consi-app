@@ -83,7 +83,7 @@ export function BotoesVoto({
       onMudar({ ...placar, meuVoto: novo });
     } catch (e) {
       onMudar(antes);
-      onErro(mensagemErro(e));
+      onErro(mensagemErro(e, idioma));
     } finally {
       setOcupado(false);
     }

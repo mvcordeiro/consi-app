@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { conferirPin, destravarComAparelho, useTravaDiario } from '@/data/travaDiario';
+import { useIdioma } from '@/i18n';
 import { space, useTema } from '@/theme';
 import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 
@@ -11,6 +12,7 @@ import { Botao } from '../Botao';
 import { Icone } from '../Icone';
 import { Texto } from '../Texto';
 import { PontosPin, TecladoPin } from './TecladoPin';
+import { textosDiario } from './textos';
 
 /** Depois de tantos erros seguidos, o teclado espera ESPERA_MS. */
 const ERROS_ATE_ESPERAR = 5;
@@ -31,6 +33,8 @@ export function ProtegerDiario({ children }: { children: ReactNode }) {
 
 function TelaTrancada({ biometria, tamanho }: { biometria: boolean; tamanho: number }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const texto = textosDiario[idioma];
   const [pin, setPin] = useState('');
   const [erro, setErro] = useState(false);
   const [agora, setAgora] = useState(() => Date.now());
@@ -85,10 +89,10 @@ function TelaTrancada({ biometria, tamanho }: { biometria: boolean; tamanho: num
       <View style={styles.topo}>
         <Icone nome="cadeado" tamanho={32} />
         <Texto estilo="Títulos/Grande" style={styles.centro}>
-          Seu Diário está trancado
+          {texto.trancado}
         </Texto>
         <Texto cor={erro ? cores.feedback.error : cores.text.secondary} style={styles.centro} accessibilityLiveRegion="polite">
-          {esperando ? 'Muitas tentativas. Espere 30 segundos.' : erro ? 'PIN errado. Tente de novo.' : 'Digite o seu PIN.'}
+          {esperando ? texto.tentativas : erro ? texto.pinErrado : texto.digitePin}
         </Texto>
         <PontosPin quantos={pin.length} erro={erro} />
       </View>
@@ -96,9 +100,9 @@ function TelaTrancada({ biometria, tamanho }: { biometria: boolean; tamanho: num
         pin={pin}
         onMudar={(p) => void mudar(p)}
         desabilitado={esperando}
-        extra={biometria ? { icone: 'cadeado', rotulo: 'Usar biometria', onPress: () => void destravarComAparelho() } : undefined}
+        extra={biometria ? { icone: 'cadeado', rotulo: texto.biometria, onPress: () => void destravarComAparelho() } : undefined}
       />
-      <Botao rotulo="Esqueci o PIN" estilo="secundario" onPress={() => void esqueci()} />
+      <Botao rotulo={texto.esqueci} estilo="secundario" onPress={() => void esqueci()} />
     </SafeAreaView>
   );
 }

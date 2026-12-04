@@ -10,18 +10,12 @@ import {
   enviarFeedback,
   infoDoAparelho,
   LIMITES_FEEDBACK,
-  NOME_TIPO_FEEDBACK,
   TIPOS_FEEDBACK,
   type TipoFeedback,
 } from '@/data/nuvem/feedback';
+import { useIdioma } from '@/i18n';
 import { radius, space, useTema } from '@/theme';
 
-function mensagem(e: unknown) {
-  if (ehErroNuvem(e, 'offline')) return 'Sem conexão. Confira a internet e tente de novo.';
-  if (ehErroNuvem(e, 'limite-diario')) return 'Você já mandou 5 feedbacks hoje. Volte amanhã para mandar mais.';
-  if (ehErroNuvem(e, 'nao-configurada')) return 'O feedback ainda não está disponível nesta versão.';
-  return 'Algo deu errado do nosso lado. Tente de novo em instantes.';
-}
 
 /**
  * Ajustes → Mandar feedback (issue #16). Privado: só a equipe lê, ao contrário das Sugestões.
@@ -29,6 +23,7 @@ function mensagem(e: unknown) {
  * versão do app e o aparelho que vão junto.
  */
 export default function Feedback() {
+  const { t: traduzir } = useIdioma();
   const { cores } = useTema();
   const [tipo, setTipo] = useState<TipoFeedback>('bug');
   const [texto, setTexto] = useState('');
@@ -54,7 +49,7 @@ export default function Feedback() {
       await enviarFeedback({ tipo, texto: t, print });
       setEnviado(true);
     } catch (e) {
-      setErro(mensagem(e));
+      setErro(traduzir(ehErroNuvem(e, 'offline') ? 'ajustes.feedbackOffline' : ehErroNuvem(e, 'limite-diario') ? 'ajustes.feedbackLimite' : ehErroNuvem(e, 'nao-configurada') ? 'ajustes.feedbackIndisponivel' : 'ajustes.feedbackErro'));
     } finally {
       setEnviando(false);
     }
@@ -62,16 +57,16 @@ export default function Feedback() {
 
   if (enviado) {
     return (
-      <TelaAjustes titulo="Recebemos seu feedback" voltar="Ajustes" rodape={<Botao rotulo="Voltar" onPress={() => router.back()} />}>
-        <Texto cor={cores.text.secondary}>Obrigado por contar. A equipe do Consi lê cada um, com calma.</Texto>
+      <TelaAjustes titulo={traduzir('ajustes.feedbackRecebido')} voltar={traduzir('abas.ajustes')} rodape={<Botao rotulo={traduzir('comum.voltar')} onPress={() => router.back()} />}>
+        <Texto cor={cores.text.secondary}>{traduzir('ajustes.feedbackObrigado')}</Texto>
       </TelaAjustes>
     );
   }
 
   return (
     <TelaAjustes
-      titulo="Mandar feedback"
-      voltar="Ajustes"
+      titulo={traduzir('ajustes.feedback')}
+      voltar={traduzir('abas.ajustes')}
       rodape={
         <>
           {erro ? (
@@ -80,7 +75,7 @@ export default function Feedback() {
             </Texto>
           ) : null}
           <Botao
-            rotulo={enviando ? 'Enviando…' : 'Enviar feedback'}
+            rotulo={enviando ? traduzir('ajustes.enviando') : traduzir('ajustes.enviarFeedback')}
             onPress={enviar}
             estado={valido && !enviando ? 'normal' : 'desabilitado'}
             disabled={!valido || enviando}
@@ -89,50 +84,49 @@ export default function Feedback() {
       }
     >
       <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
-        Só a equipe do Consi lê. Para ideias que outras pessoas podem votar, use Comunidade → Sugestões.
+        {traduzir('ajustes.feedbackDescPrivado')}
       </Texto>
 
       <View style={styles.bloco}>
-        <Texto estilo="Títulos/Pequeno">Sobre o quê?</Texto>
+        <Texto estilo="Títulos/Pequeno">{traduzir('ajustes.feedbackSobre')}</Texto>
         <View style={styles.opcoes} accessibilityRole="radiogroup">
           {TIPOS_FEEDBACK.map((x) => (
-            <Filtro key={x} rotulo={NOME_TIPO_FEEDBACK[x]} ativo={tipo === x} onPress={() => setTipo(x)} />
+            <Filtro key={x} rotulo={traduzir(x === 'bug' ? 'ajustes.feedbackBug' : x === 'ideia' ? 'ajustes.feedbackIdeia' : x === 'elogio' ? 'ajustes.feedbackElogio' : 'ajustes.feedbackOutro')} ativo={tipo === x} onPress={() => setTipo(x)} />
           ))}
         </View>
       </View>
 
       <CampoTexto
-        titulo="Conte pra gente"
+        titulo={traduzir('ajustes.feedbackConte')}
         rotulo={`${texto.length}/${LIMITES_FEEDBACK.textoMax}`}
-        placeholder={tipo === 'bug' ? 'O que aconteceu? O que você estava fazendo?' : 'Escreva do seu jeito.'}
+        placeholder={traduzir(tipo === 'bug' ? 'ajustes.feedbackPlaceholderBug' : 'ajustes.feedbackPlaceholder')}
         value={texto}
         onChangeText={setTexto}
         maxLength={LIMITES_FEEDBACK.textoMax}
         multiline
         alturaMinima={140}
-        acessibilidade="Texto do feedback"
+        acessibilidade={traduzir('ajustes.feedbackTexto')}
       />
 
       <View style={styles.bloco}>
-        <Texto estilo="Títulos/Pequeno">Print (opcional)</Texto>
+        <Texto estilo="Títulos/Pequeno">{traduzir('ajustes.feedbackPrint')}</Texto>
         {print ? (
           <View style={styles.bloco}>
             <Image
               source={{ uri: print }}
               style={[styles.print, { backgroundColor: cores.bg.raised }]}
               resizeMode="contain"
-              accessibilityLabel="Print anexado"
+              accessibilityLabel={traduzir('ajustes.feedbackPrintAnexado')}
             />
-            <Botao rotulo="Tirar o print" estilo="secundario" onPress={() => setPrint(null)} />
+            <Botao rotulo={traduzir('ajustes.feedbackRemoverPrint')} estilo="secundario" onPress={() => setPrint(null)} />
           </View>
         ) : (
-          <Botao rotulo="Escolher da galeria" estilo="secundario" onPress={escolherPrint} />
+          <Botao rotulo={traduzir('ajustes.feedbackGaleria')} estilo="secundario" onPress={escolherPrint} />
         )}
       </View>
 
       <Texto estilo="Texto/Pequeno" cor={cores.text.tertiary}>
-        Vai junto: Consi {info.versao ?? ''} · {info.sistema}
-        {info.aparelho ? ` · ${info.aparelho}` : ''}. Nada do seu diário, hobbies ou pausas.
+        {traduzir('ajustes.feedbackInfo', { versao: info.versao ?? '', sistema: info.sistema, aparelho: info.aparelho ? ` · ${info.aparelho}` : '' })}
       </Texto>
     </TelaAjustes>
   );

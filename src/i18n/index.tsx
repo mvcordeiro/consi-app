@@ -2,7 +2,11 @@ import { useLocales } from 'expo-localization';
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 
+import { ConsiPausa } from '../../modules/consi-pausa';
+import { atualizarIdiomaLembreteDiario } from '@/data/lembreteDiario';
+import { atualizarIdiomaConvitePiloto } from '@/data/piloto';
 import { definirPreferencias, usePreferencias } from '@/data/preferencias';
+import { definirIdiomaTrava } from '@/data/travaDiario';
 
 import { idiomaDosLocales, traduzir, type Idioma, type PreferenciaIdioma } from './mensagens';
 
@@ -42,6 +46,13 @@ export function IdiomaProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     document.documentElement.lang = idioma;
+  }, [idioma]);
+
+  useEffect(() => {
+    atualizarIdiomaLembreteDiario(idioma);
+    atualizarIdiomaConvitePiloto(idioma);
+    definirIdiomaTrava(idioma);
+    ConsiPausa?.definirIdioma?.(idioma);
   }, [idioma]);
 
   return <Contexto value={valor}>{children}</Contexto>;

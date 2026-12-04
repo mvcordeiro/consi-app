@@ -90,6 +90,37 @@ internal object Widgets {
 
   private fun prefs(c: Context) = c.getSharedPreferences("consi_widgets", Context.MODE_PRIVATE)
 
+  private fun idioma(c: Context): String {
+    val salvo = json(c, "idioma")?.optString("idioma")
+    if (salvo == "pt-BR" || salvo == "en" || salvo == "es") return salvo
+    val config = c.resources.configuration
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+      val locales = config.locales
+      for (i in 0 until locales.size()) {
+        when (locales[i].language) {
+          "pt" -> return "pt-BR"
+          "en" -> return "en"
+          "es" -> return "es"
+        }
+      }
+    } else {
+      @Suppress("DEPRECATION")
+      when (config.locale.language) {
+        "pt" -> return "pt-BR"
+        "en" -> return "en"
+        "es" -> return "es"
+      }
+    }
+    return "pt-BR"
+  }
+
+  private fun texto(c: Context, pt: String, en: String, es: String): String =
+    when (idioma(c)) {
+      "en" -> en
+      "es" -> es
+      else -> pt
+    }
+
   // ─── Dados ──────────────────────────────────────────────────────────────
   /** Um registro de hoje para as etiquetas: a emoção e a hora ("10:12"). */
   data class Registro(val id: String, val hora: String)
@@ -112,12 +143,49 @@ internal object Widgets {
   /** Nomes escolhidos pela pessoa (Ajustes → Nomes das emoções), por id; vêm junto com o dia. */
   private var nomes: Map<String, String> = emptyMap()
 
-  /** O nome que a pessoa vê no app. */
-  private fun nome(e: Emocao) = nomes[e.id] ?: e.nome
+  /** Nomes sincronizados têm prioridade, inclusive quando foram escritos pela pessoa. */
+  private fun nome(c: Context, e: Emocao): String = nomes[e.id] ?: when (idioma(c)) {
+    "en" -> when (e.id) {
+      "satisfeito" -> "Satisfied"
+      "alegria" -> "Joy"
+      "tristeza" -> "Sadness"
+      "vergonha" -> "Shame"
+      "orgulho" -> "Pride"
+      "admiracao" -> "Admiration"
+      "medo" -> "Fear"
+      "repulsa" -> "Disgust"
+      "tedio" -> "Boredom"
+      "fascinacao" -> "Fascination"
+      "raiva" -> "Anger"
+      "desprezo" -> "Contempt"
+      "esperanca" -> "Hope"
+      "desejo" -> "Desire"
+      else -> e.nome
+    }
+    "es" -> when (e.id) {
+      "satisfeito" -> "Satisfecho"
+      "alegria" -> "Alegría"
+      "tristeza" -> "Tristeza"
+      "vergonha" -> "Vergüenza"
+      "orgulho" -> "Orgullo"
+      "admiracao" -> "Admiración"
+      "medo" -> "Miedo"
+      "repulsa" -> "Repulsión"
+      "tedio" -> "Aburrimiento"
+      "fascinacao" -> "Fascinación"
+      "raiva" -> "Rabia"
+      "desprezo" -> "Desprecio"
+      "esperanca" -> "Esperanza"
+      "desejo" -> "Deseo"
+      else -> e.nome
+    }
+    else -> e.nome
+  }
 
   fun lerDia(c: Context): Dia {
-    val j = json(c, DADOS_DIA) ?: return Dia(emptyList(), 0)
-    nomes = j.optJSONObject("nomes")?.let { o -> o.keys().asSequence().associateWith { o.optString(it) }.filterValues { it.isNotEmpty() } } ?: emptyMap()
+    val j = json(c, DADOS_DIA)
+    nomes = j?.optJSONObject("nomes")?.let { o -> o.keys().asSequence().associateWith { o.optString(it) }.filterValues { it.isNotEmpty() } } ?: emptyMap()
+    if (j == null) return Dia(emptyList(), 0)
     if (j.optString("dia") != hoje()) return Dia(emptyList(), 0)
     val lista = j.optJSONArray("emocoes") ?: JSONArray()
     val ids = (0 until lista.length()).map { lista.optString(it) }.filter { emocaoPorId(it) != null }
@@ -268,18 +336,18 @@ internal object Widgets {
   }
 
   // ─── Seu dia e atalhos ──────────────────────────────────────────────────
-  private fun resumo(d: Dia) = when (d.total) {
-    0 -> "Como você está?"
-    1 -> "1 registro hoje"
-    else -> "${d.total} registros hoje"
+  private fun resumo(c: Context, d: Dia) = when (d.total) {
+    0 -> texto(c, "Como você está?", "How are you?", "¿Cómo estás?")
+    1 -> texto(c, "1 registro hoje", "1 entry today", "1 registro hoy")
+    else -> texto(c, "${d.total} registros hoje", "${d.total} entries today", "${d.total} registros hoy")
   }
 
-  private fun nuvem(v: RemoteViews, d: Dia) {
+  private fun nuvem(c: Context, v: RemoteViews, d: Dia) {
     val vazio = d.emocoes.isEmpty()
     v.setViewVisibility(R.id.nuvem, if (vazio) View.GONE else View.VISIBLE)
     v.setViewVisibility(R.id.vazio, if (vazio) View.VISIBLE else View.GONE)
     if (vazio) {
-      v.setContentDescription(R.id.vazio, "Nenhuma emoção registrada hoje")
+      v.setContentDescription(R.id.vazio, texto(c, "Nenhuma emoção registrada hoje", "No emotions recorded today", "Ninguna emoción registrada hoy"))
       return
     }
     NUVEM.forEachIndexed { i, vista ->
@@ -291,7 +359,7 @@ internal object Widgets {
         v.setViewVisibility(vista, View.VISIBLE)
       }
     }
-    v.setContentDescription(R.id.nuvem, "Hoje: " + d.emocoes.mapNotNull { emocaoPorId(it)?.let(::nome) }.joinToString(", "))
+    v.setContentDescription(R.id.nuvem, texto(c, "Hoje: ", "Today: ", "Hoy: ") + d.emocoes.mapNotNull { emocaoPorId(it)?.let { e -> nome(c, e) } }.joinToString(", "))
   }
 
   /** Tocar no dia: o Diário; sem registros, o novo momento para escrever. */
@@ -302,8 +370,9 @@ internal object Widgets {
   private fun pequeno(c: Context, id: Int): RemoteViews {
     val d = lerDia(c)
     val v = RemoteViews(c.packageName, R.layout.consi_widget_pequeno)
-    nuvem(v, d)
-    v.setTextViewText(R.id.resumo, resumo(d))
+    nuvem(c, v, d)
+    v.setTextViewText(R.id.resumo, resumo(c, d))
+    v.setTextViewText(R.id.dica, texto(c, "Toque para escrever", "Tap to write", "Toca para escribir"))
     v.setViewVisibility(R.id.dica, if (d.total == 0) View.VISIBLE else View.GONE)
     tocarNoDia(c, v, d, id)
     return v
@@ -320,9 +389,21 @@ internal object Widgets {
     }
     val v = RemoteViews(c.packageName, layout)
     if (layout == R.layout.consi_widget_medio || layout == R.layout.consi_widget_medio_dia_icones) {
-      nuvem(v, d)
-      v.setTextViewText(R.id.resumo, resumo(d))
+      nuvem(c, v, d)
+      v.setTextViewText(R.id.resumo, resumo(c, d))
       tocarNoDia(c, v, d, id)
+    }
+    val registrar = texto(c, "Registrar emoção", "Record emotion", "Registrar emoción")
+    val escrever = texto(c, "Escrever no Diário", "Write in Diary", "Escribir en el Diario")
+    val explorar = texto(c, "Explorar atividades", "Explore activities", "Explorar actividades")
+    if (layout == R.layout.consi_widget_medio || layout == R.layout.consi_widget_medio_texto) {
+      v.setTextViewText(R.id.acao_registrar_rotulo, registrar)
+      v.setTextViewText(R.id.acao_escrever_rotulo, escrever)
+      v.setTextViewText(R.id.acao_atividades_rotulo, explorar)
+    } else {
+      v.setContentDescription(R.id.acao_registrar, registrar)
+      v.setContentDescription(R.id.acao_escrever, escrever)
+      v.setContentDescription(R.id.acao_atividades, explorar)
     }
     v.setOnClickPendingIntent(R.id.acao_registrar, abrir(c, "consi://registrar", codigo(id, 2)))
     v.setOnClickPendingIntent(R.id.acao_escrever, abrir(c, "consi://diario/novo", codigo(id, 3)))
@@ -333,6 +414,14 @@ internal object Widgets {
   // ─── Check-in ───────────────────────────────────────────────────────────
   private fun grande(c: Context, id: Int, t: SizeF): RemoteViews {
     val v = RemoteViews(c.packageName, R.layout.consi_widget_grande)
+    v.setTextViewText(R.id.inicio_titulo, texto(c, "Como você está?", "How are you?", "¿Cómo estás?"))
+    v.setTextViewText(R.id.inicio_dica, texto(c, "Toque no balão para registrar", "Tap the balloon to record", "Toca el globo para registrar"))
+    v.setContentDescription(R.id.inicio_balao, texto(c, "Registrar uma emoção", "Record an emotion", "Registrar una emoción"))
+    v.setTextViewText(R.id.escolha_titulo, texto(c, "Como você está agora?", "How are you feeling now?", "¿Cómo te sientes ahora?"))
+    v.setContentDescription(R.id.fechar, texto(c, "Voltar", "Back", "Volver"))
+    v.setTextViewText(R.id.confirmar_pergunta, texto(c, "Registrar essa emoção agora?", "Record this emotion now?", "¿Registrar esta emoción ahora?"))
+    v.setTextViewText(R.id.confirmar_voltar_rotulo, texto(c, "Escolher outra", "Choose another", "Elegir otra"))
+    v.setTextViewText(R.id.confirmar_sim_rotulo, texto(c, "Registrar", "Record", "Registrar"))
     val e = estado(c, id)
     val escolhida = if (e.startsWith("confirmar:")) emocaoPorId(e.removePrefix("confirmar:")) else null
     val tela = when {
@@ -356,7 +445,7 @@ internal object Widgets {
           } else {
             v.setViewVisibility(vista, View.VISIBLE)
             v.setImageViewResource(balao, emo.balao)
-            v.setTextViewText(texto, "${nome(emo)} · às ${r.hora}")
+            v.setTextViewText(texto, "${nome(c, emo)} · ${texto(c, "às", "at", "a las")} ${r.hora}")
             v.setOnClickPendingIntent(vista, abrir(c, "consi://diario", codigo(id, 20 + i)))
           }
         }
@@ -378,7 +467,7 @@ internal object Widgets {
         ESCOLHA.forEachIndexed { i, vista ->
           val emo = EMOCOES[i]
           v.setImageViewResource(vista, emo.balao)
-          v.setContentDescription(vista, nome(emo))
+          v.setContentDescription(vista, nome(c, emo))
           v.setOnClickPendingIntent(vista, acao(c, id, ACAO_EMOCAO, emo.id, codigo(id, 40 + i)))
         }
       }
@@ -386,8 +475,8 @@ internal object Widgets {
         lerDia(c) // carrega os nomes escolhidos
         val emo = escolhida!!
         v.setImageViewResource(R.id.confirmar_balao, emo.balao)
-        v.setContentDescription(R.id.confirmar_balao, nome(emo))
-        v.setTextViewText(R.id.confirmar_nome, nome(emo))
+        v.setContentDescription(R.id.confirmar_balao, nome(c, emo))
+        v.setTextViewText(R.id.confirmar_nome, nome(c, emo))
         // Nome e pergunta (~48 dp) e os botões com a margem (60 dp).
         val lado = (altura - 48f - 60f).coerceIn(48f, 112f)
         medir(v, R.id.confirmar_balao, lado, lado)
@@ -424,26 +513,29 @@ internal object Widgets {
   }
 
   // ─── Suas atividades ────────────────────────────────────────────────────
-  private fun detalhe(a: Atividade) = listOf(a.hobby, duracao(a.minutos)).filter { it.isNotEmpty() }.joinToString(" · ")
+  private fun detalhe(c: Context, a: Atividade) = listOf(a.hobby, duracao(c, a.minutos)).filter { it.isNotEmpty() }.joinToString(" · ")
 
   /** Mesmos limites de src/data/duracao.ts: sem número, só o rótulo. */
-  private fun duracao(minutos: Int) = when {
+  private fun duracao(c: Context, minutos: Int) = when {
     minutos <= 0 -> ""
-    minutos <= 5 -> "Num instante"
-    minutos <= 15 -> "É rápido"
-    minutos <= 30 -> "Leva um tempinho"
-    minutos <= 60 -> "Pede um tempo com calma"
-    minutos <= 120 -> "Pode demorar"
-    else -> "Para um dia sem pressa"
+    minutos <= 5 -> texto(c, "Num instante", "In a moment", "En un instante")
+    minutos <= 15 -> texto(c, "É rápido", "Quick", "Es rápido")
+    minutos <= 30 -> texto(c, "Leva um tempinho", "Takes a little time", "Lleva un ratito")
+    minutos <= 60 -> texto(c, "Pede um tempo com calma", "Take your time", "Requiere tiempo con calma")
+    minutos <= 120 -> texto(c, "Pode demorar", "May take a while", "Puede llevar tiempo")
+    else -> texto(c, "Para um dia sem pressa", "For an unhurried day", "Para un día sin prisa")
   }
 
   private fun atividades(c: Context, id: Int, t: SizeF): RemoteViews {
     val v = RemoteViews(c.packageName, R.layout.consi_widget_atividades)
+    v.setTextViewText(R.id.atividades_titulo, texto(c, "Suas atividades", "Your activities", "Tus actividades"))
+    v.setTextViewText(R.id.atividades_vazio_texto, texto(c, "Nenhuma atividade em andamento", "No activities in progress", "Ninguna actividad en curso"))
+    v.setTextViewText(R.id.atividades_explorar_rotulo, texto(c, "Explorar atividades", "Explore activities", "Explorar actividades"))
     val (lista, total) = lerAtividades(c)
     // Título (~24 dp) + linhas de 64 dp (56 + 8 de espaço), dentro do padding de 16 dp.
     val cabem = ((t.height - 32f - 24f) / 64f).toInt().coerceIn(1, ATIVIDADES.size)
     v.setOnClickPendingIntent(R.id.atividades_topo, abrir(c, "consi://hobbies", codigo(id, 1)))
-    v.setTextViewText(R.id.atividades_total, if (total > 0) "$total em andamento" else "")
+    v.setTextViewText(R.id.atividades_total, if (total > 0) texto(c, "$total em andamento", "$total in progress", "$total en curso") else "")
     v.setViewVisibility(R.id.atividades_vazio, if (lista.isEmpty()) View.VISIBLE else View.GONE)
     v.setOnClickPendingIntent(R.id.atividades_explorar, abrir(c, "consi://hobbies", codigo(id, 2)))
     ATIVIDADES.forEachIndexed { i, (linha, titulo, detalhe) ->
@@ -453,7 +545,7 @@ internal object Widgets {
       } else {
         v.setViewVisibility(linha, View.VISIBLE)
         v.setTextViewText(titulo, a.titulo)
-        v.setTextViewText(detalhe, detalhe(a))
+        v.setTextViewText(detalhe, detalhe(c, a))
         v.setOnClickPendingIntent(linha, abrir(c, "consi://hobby/detalhe?id=${Uri.encode(a.id)}", codigo(id, 10 + i)))
       }
     }
@@ -463,8 +555,10 @@ internal object Widgets {
   // ─── Uma frase ──────────────────────────────────────────────────────────
   private fun frase(c: Context, id: Int, t: SizeF): RemoteViews {
     val v = RemoteViews(c.packageName, R.layout.consi_widget_frase)
+    v.setTextViewText(R.id.frase_rotulo, texto(c, "Para pensar um pouco", "A moment to reflect", "Un momento para reflexionar"))
+    v.setTextViewText(R.id.frase_outra_rotulo, texto(c, "Outra frase", "Another quote", "Otra frase"))
     val f = fraseAtual(c)
-    v.setTextViewText(R.id.frase_texto, f?.let { "“${it.texto}”" } ?: "Abra o Consi para trazer as frases.")
+    v.setTextViewText(R.id.frase_texto, f?.let { "“${it.texto}”" } ?: texto(c, "Abra o Consi para trazer as frases.", "Open Consi to load quotes.", "Abre Consi para cargar las frases."))
     v.setTextViewText(R.id.frase_autor, f?.let { listOf(it.autor, it.obra).filter { s -> s.isNotEmpty() }.joinToString(", ") } ?: "")
     // Rótulo e botão (~64 dp) fora; cada linha do texto tem ~24 dp.
     val baixo = t.height < 150f
@@ -478,15 +572,18 @@ internal object Widgets {
   // ─── Para você ──────────────────────────────────────────────────────────
   private fun sugestao(c: Context, id: Int, t: SizeF): RemoteViews {
     val v = RemoteViews(c.packageName, R.layout.consi_widget_sugestao)
+    v.setTextViewText(R.id.sugestao_rotulo, texto(c, "Para você", "For you", "Para ti"))
+    v.setTextViewText(R.id.sugestao_nao_rotulo, texto(c, "Não agora", "Not now", "Ahora no"))
+    v.setTextViewText(R.id.sugestao_sim_rotulo, texto(c, "Explorar", "Explore", "Explorar"))
     val s = lerSugestao(c)
     val baixo = t.height < 200f
     if (s == null) {
       v.setViewVisibility(R.id.sugestao_etiqueta, View.GONE)
-      v.setTextViewText(R.id.sugestao_titulo, "Veja as atividades para os seus hobbies")
+      v.setTextViewText(R.id.sugestao_titulo, texto(c, "Veja as atividades para os seus hobbies", "See activities for your hobbies", "Mira las actividades para tus pasatiempos"))
       v.setViewVisibility(R.id.sugestao_resumo, View.GONE)
       v.setViewVisibility(R.id.sugestao_minutos, View.GONE)
       v.setViewVisibility(R.id.sugestao_nao, View.GONE)
-      v.setTextViewText(R.id.sugestao_sim_rotulo, "Abrir Hobbies")
+      v.setTextViewText(R.id.sugestao_sim_rotulo, texto(c, "Abrir Hobbies", "Open Hobbies", "Abrir pasatiempos"))
       v.setOnClickPendingIntent(R.id.sugestao_sim, abrir(c, "consi://hobbies", codigo(id, 1)))
       return v
     }
@@ -495,7 +592,7 @@ internal object Widgets {
     v.setTextViewText(R.id.sugestao_titulo, s.titulo)
     v.setTextViewText(R.id.sugestao_resumo, s.resumo)
     v.setViewVisibility(R.id.sugestao_resumo, if (baixo || s.resumo.isEmpty()) View.GONE else View.VISIBLE)
-    v.setTextViewText(R.id.sugestao_minutos, duracao(s.minutos))
+    v.setTextViewText(R.id.sugestao_minutos, duracao(c, s.minutos))
     v.setViewVisibility(R.id.sugestao_minutos, if (s.minutos > 0) View.VISIBLE else View.GONE)
     v.setOnClickPendingIntent(R.id.sugestao_sim, abrir(c, "consi://hobby/detalhe?id=${Uri.encode(s.id)}", codigo(id, 2)))
     v.setOnClickPendingIntent(R.id.sugestao_nao, abrir(c, "consi://hobbies?ignorar=${Uri.encode(s.id)}", codigo(id, 3)))

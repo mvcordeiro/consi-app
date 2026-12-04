@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
 
-import { emocaoPorId } from '@/data/emocoes';
-import { quando, type Momento } from '@/data/momentos';
+import { emocaoPorId, useNomesEmocoes } from '@/data/emocoes';
+import { nomeDaEmocaoNoIdioma } from '@/data/nomesEmocoesTextos';
+import { type Momento } from '@/data/momentos';
+import { useIdioma } from '@/i18n';
 import { duration, easing, radius, space, useTema } from '@/theme';
 
 import { useEspacoBarra } from '../BarraNavegacao';
 import { Texto } from '../Texto';
 import { Premo } from './Premo';
+import { quandoLocalizado, textosDiario } from './textos';
 
 const nativo = Platform.OS !== 'web';
 const VISIVEL_MS = 5000;
@@ -23,6 +26,8 @@ export function useAvisoMomento(
   acima = 0,
 ): [ReactNode, (titulo: string, m: Momento, desfazer?: () => void) => void] {
   const { cores, elevacao } = useTema();
+  const { idioma } = useIdioma();
+  useNomesEmocoes();
   const espacoBarra = useEspacoBarra();
   const [aviso, setAviso] = useState<{ titulo: string; m: Momento; desfazer?: () => void } | null>(null);
   const [v] = useState(() => new Animated.Value(0));
@@ -78,7 +83,7 @@ export function useAvisoMomento(
           {aviso.titulo}
         </Texto>
         <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} numberOfLines={1}>
-          {emocaoPorId(aviso.m.id)?.nome} · {quando(aviso.m.em)}
+          {aviso.m.id && emocaoPorId(aviso.m.id) ? nomeDaEmocaoNoIdioma(emocaoPorId(aviso.m.id)!, idioma) : textosDiario[idioma].semEmocao} · {quandoLocalizado(aviso.m.em, idioma)}
         </Texto>
       </View>
       {aviso.desfazer ? (
@@ -92,7 +97,7 @@ export function useAvisoMomento(
           accessibilityRole="button"
         >
           <Texto estilo="Texto/Botões e rótulos" cor={cores.text.link}>
-            Desfazer
+            {textosDiario[idioma].desfazer}
           </Texto>
         </Pressable>
       ) : null}

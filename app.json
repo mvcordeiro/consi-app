@@ -85,7 +85,8 @@
           }
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      "./plugins/withIosPermissionLocalizations"
     ],
     "scheme": "consi",
     "experiments": {

@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { BLOQUEIO_MAX, BLOQUEIO_MIN, gravarBloqueio, useBloqueio } from '@/data/pausa';
 import { temPausaDeVerdade } from '@/data/vigia';
 import { radius, space, useTema } from '@/theme';
+import { useIdioma } from '@/i18n';
+import { textoAjustes } from './ajustes/textosLocais';
 
 import { IconeAjuste } from './ajustes/Cartao';
 import { Alternancia } from './Alternancia';
@@ -20,6 +22,8 @@ const ATALHOS = [3, 5, 10, 15, 30];
  */
 export function AjustesBloqueio() {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const tr = (texto: Parameters<typeof textoAjustes>[1]) => textoAjustes(idioma, texto);
   const b = useBloqueio();
   if (!temPausaDeVerdade) return null;
 
@@ -30,26 +34,25 @@ export function AjustesBloqueio() {
       <View style={styles.linha}>
         <IconeAjuste nome="relogio" />
         <Texto estilo="Títulos/Pequeno" style={styles.flex} accessibilityRole="header">
-          Manter fechado depois de não abrir
+          {tr('Manter fechado depois de não abrir')}
         </Texto>
         <Alternancia
           ligado={b.ligado}
-          rotulo="Manter fechado depois de não abrir"
+          rotulo={tr('Manter fechado depois de não abrir')}
           onMudar={(ligado) => void gravarBloqueio({ ...b, ligado })}
         />
       </View>
       <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
-        Quando você escolhe não abrir um app na pausa, ou sair dele, ele fica fechado por um tempo. Assim a escolha
-        vale de verdade.
+        {tr('Quando você escolhe não abrir um app na pausa, ou sair dele, ele fica fechado por um tempo. Assim a escolha vale de verdade.')}
       </Texto>
       {b.ligado ? (
         <View style={styles.tempo}>
           <View style={styles.passos}>
-            <Passo icone="subtrair" rotulo="Um minuto a menos" desligado={b.minutos <= BLOQUEIO_MIN} onPress={() => somar(-1)} />
+            <Passo icone="subtrair" rotulo={tr('Um minuto a menos')} desligado={b.minutos <= BLOQUEIO_MIN} onPress={() => somar(-1)} />
             <Texto estilo="Títulos/Médio" style={styles.valor} accessibilityLiveRegion="polite">
               {b.minutos} min
             </Texto>
-            <Passo icone="adicionar" rotulo="Um minuto a mais" desligado={b.minutos >= BLOQUEIO_MAX} onPress={() => somar(1)} />
+            <Passo icone="adicionar" rotulo={tr('Um minuto a mais')} desligado={b.minutos >= BLOQUEIO_MAX} onPress={() => somar(1)} />
           </View>
           <View style={styles.chips}>
             {ATALHOS.map((m) => (

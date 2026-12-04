@@ -9,6 +9,7 @@ import {
 } from 'expo-audio';
 import { useEffect, useState } from 'react';
 import { guardarArquivo, useArquivoAberto } from '@/data/arquivos';
+import { useIdioma } from '@/i18n';
 import { useMovimentoReduzido } from '@/data/preferencias';
 import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
 
@@ -16,6 +17,7 @@ import { radius, space, useTema } from '@/theme';
 
 import { Texto } from '../Texto';
 import { Play, Remover } from './assets';
+import { textosDiario } from './textos';
 
 const nativo = Platform.OS !== 'web';
 
@@ -40,6 +42,8 @@ export function PlayerAudio(props: { uri: string; duracao: number; onRemover?: (
 
 function PlayerAudioAberto({ uri, duracao, onRemover }: { uri: string | null; duracao: number; onRemover?: () => void }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const texto = textosDiario[idioma];
   const player = useAudioPlayer(uri);
   const status = useAudioPlayerStatus(player);
   const total = status.duration || duracao;
@@ -63,7 +67,7 @@ function PlayerAudioAberto({ uri, duracao, onRemover }: { uri: string | null; du
       <Pressable
         onPress={alternar}
         accessibilityRole="button"
-        accessibilityLabel={status.playing ? 'Pausar áudio' : 'Tocar áudio'}
+        accessibilityLabel={status.playing ? texto.pausarAudio : texto.tocarAudio}
         hitSlop={6}
         style={[styles.tocar, { backgroundColor: cores.vidro.ativo }]}
       >
@@ -92,7 +96,7 @@ function PlayerAudioAberto({ uri, duracao, onRemover }: { uri: string | null; du
         {minutos(status.playing || status.currentTime > 0 ? status.currentTime : total)}
       </Texto>
       {onRemover ? (
-        <Pressable onPress={onRemover} hitSlop={10} accessibilityRole="button" accessibilityLabel="Remover áudio">
+        <Pressable onPress={onRemover} hitSlop={10} accessibilityRole="button" accessibilityLabel={texto.removerAudio}>
           <Remover width={16} height={16} corTraco={cores.text.tertiary} />
         </Pressable>
       ) : null}
@@ -106,6 +110,8 @@ function PlayerAudioAberto({ uri, duracao, onRemover }: { uri: string | null; du
  */
 export function GravandoAudio({ segundos, onParar }: { segundos: number; onParar: () => void }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const texto = textosDiario[idioma];
   const [pulso] = useState(() => new Animated.Value(0));
   const parado = useMovimentoReduzido();
 
@@ -126,7 +132,7 @@ export function GravandoAudio({ segundos, onParar }: { segundos: number; onParar
       <Pressable
         onPress={onParar}
         accessibilityRole="button"
-        accessibilityLabel="Parar gravação"
+        accessibilityLabel={texto.pararGravacao}
         hitSlop={6}
         style={[styles.tocar, { backgroundColor: cores.feedback.error }]}
       >
@@ -139,7 +145,7 @@ export function GravandoAudio({ segundos, onParar }: { segundos: number; onParar
         ]}
       />
       <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
-        Gravando
+        {texto.gravando}
       </Texto>
       <View style={styles.espaco} />
       <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>

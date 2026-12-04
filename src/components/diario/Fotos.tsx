@@ -4,10 +4,12 @@ import { ImagemLocal } from '../ImagemLocal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { guardarArquivo } from '@/data/arquivos';
+import { useIdioma } from '@/i18n';
 import { radius, space, useTema } from '@/theme';
 
 import { Botao } from '../Botao';
 import { Fechar } from './assets';
+import { textosDiario } from './textos';
 
 /** Abre a câmera ou a galeria e devolve o endereço da foto (ou null se a pessoa desistir). */
 export async function escolherFoto(deOnde: 'camera' | 'galeria'): Promise<string | null> {
@@ -26,11 +28,12 @@ export async function escolherFoto(deOnde: 'camera' | 'galeria'): Promise<string
 /** Foto anexada (Figma 760:6249): quadrado de 52 px, bg/raised, cantos de 12 px. */
 export function FotoAnexada({ uri, tamanho = 52, onPress }: { uri: string; tamanho?: number; onPress?: () => void }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="imagebutton"
-      accessibilityLabel="Ver foto"
+      accessibilityLabel={textosDiario[idioma].verFoto}
       style={[styles.foto, { width: tamanho, height: tamanho, backgroundColor: cores.bg.raised }]}
     >
       <ImagemLocal source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
@@ -41,17 +44,19 @@ export function FotoAnexada({ uri, tamanho = 52, onPress }: { uri: string; taman
 /** Foto em tela cheia, sobre o véu bg/scrim; com `onRemover`, mostra "Remover foto". */
 export function VisualizarFoto({ uri, onFechar, onRemover }: { uri: string | null; onFechar: () => void; onRemover?: () => void }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const texto = textosDiario[idioma];
   const { top, bottom } = useSafeAreaInsets();
   return (
     <Modal visible={!!uri} transparent animationType="fade" onRequestClose={onFechar} statusBarTranslucent>
       <View style={[styles.cheia, { backgroundColor: cores.bg.sunken, paddingTop: top + space[8], paddingBottom: bottom + space[24] }]}>
-        <Pressable onPress={onFechar} hitSlop={10} accessibilityRole="button" accessibilityLabel="Fechar" style={styles.fechar}>
+        <Pressable onPress={onFechar} hitSlop={10} accessibilityRole="button" accessibilityLabel={texto.fechar} style={styles.fechar}>
           <Fechar width={24} height={24} corTraco={cores.icon.primary} />
         </Pressable>
         {uri ? <ImagemLocal source={{ uri }} style={styles.imagem} resizeMode="contain" /> : null}
         {onRemover ? (
           <View style={styles.rodape}>
-            <Botao rotulo="Remover foto" estilo="secundario" estado="erro" onPress={onRemover} />
+            <Botao rotulo={texto.removerFoto} estilo="secundario" estado="erro" onPress={onRemover} />
           </View>
         ) : null}
       </View>

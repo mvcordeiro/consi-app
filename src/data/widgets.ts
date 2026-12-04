@@ -16,6 +16,7 @@ import { ConsiWidgets, type AssuntoWidget } from '../../modules/consi-widgets';
 import { hobbyInfo } from './catalogo';
 import { emocoes, horaMinuto, idNativo } from './emocoes';
 import { FRASES } from './frases';
+import { localizarFrase } from './frasesTraducoes';
 import { useHobbies } from './hobbiesEstado';
 import { chaveDia, emocoesDoDia, useMomentos } from './momentos';
 import { nomeDaEmocaoNoIdioma } from './nomesEmocoesTextos';
@@ -83,9 +84,11 @@ export function useWidgets() {
   }, [carregado, hobbies, pilha, idioma]);
 
   const frases = useMemo(
-    () => JSON.stringify({ frases: FRASES.map((f) => ({ texto: f.texto, autor: f.autor, obra: f.obra })) }),
-    [],
+    () => JSON.stringify({ frases: FRASES.map((f) => localizarFrase(f, idioma)).map((f) => ({ texto: f.texto, autor: f.autor, obra: f.obra })) }),
+    [idioma],
   );
+
+  useAssunto('idioma', JSON.stringify({ idioma }));
 
   useAssunto('dia', dia);
   useAssunto('atividades', atividades);

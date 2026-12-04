@@ -44,16 +44,30 @@ export type DestinoReflexao =
 
 export type AcaoReflexao = { rotulo: string; icone: NomeIcone; destino: DestinoReflexao };
 
-type Base = { id: string; titulo: string; explicacao: string; acao: AcaoReflexao };
+type Base = { titulo: string; explicacao: string; acao: AcaoReflexao };
+type Numero = { tipo: 'numero'; numero: string; complemento: string; legenda: string; etiqueta?: { rotulo: string; tom: 'sucesso' | 'neutro' } };
+type PassoSequencia = {
+  hora: string;
+  titulo: string;
+  detalhe: string;
+  emocao?: string;
+  chaveTitulo: 'checkin' | PausaGravada['desfecho'];
+  chaveDetalhe: 'pausa' | 'desfecho' | 'antes' | 'depois';
+  app?: string;
+};
 
 export type Reflexao = Base &
   (
-    | { tipo: 'numero'; numero: string; complemento: string; legenda: string; etiqueta?: { rotulo: string; tom: 'sucesso' | 'neutro' } }
-    | { tipo: 'semana'; legendaTopo: string; barras: { rotulo: string; valor: number; destaque: boolean }[]; rodape: string }
-    | { tipo: 'emocoes'; legendaTopo: string; partes: { id: string; nome: string; pct: number }[] }
-    | { tipo: 'citacao'; texto: string; emocao: string; quando: string }
-    | { tipo: 'sequencia'; passos: { hora: string; titulo: string; detalhe: string; emocao?: string }[] }
-    | { tipo: 'pergunta'; pergunta: string; opcoes: string[]; escolhidas: string[] }
+    | (Numero & { id: 'nao-abrir'; dados: { total: number; anterior?: number; diff: number; subiu: boolean; maioria: boolean } })
+    | (Numero & { id: 'periodo'; dados: { periodo: Periodo } })
+    | (Numero & { id: 'emocao-desfecho'; dados: { emocao: string; abriu: boolean; total: number } })
+    | (Numero & { id: 'resposta'; dados: { motivos: string[]; tedio: number } })
+    | { id: 'dia-semana'; tipo: 'semana'; legendaTopo: string; barras: { rotulo: string; valor: number; destaque: boolean }[]; rodape: string; dados: { dia: number; total: number; media: number; dobro: boolean } }
+    | { id: 'emocoes-semana'; tipo: 'emocoes'; legendaTopo: string; partes: { id: string; nome: string; pct: number }[]; dados: { total: number } }
+    | { id: 'noites'; tipo: 'emocoes'; legendaTopo: string; partes: { id: string; nome: string; pct: number }[]; dados: { percentual: number; emocoes: string[]; total: number } }
+    | { id: 'citacao'; tipo: 'citacao'; texto: string; emocao: string; quando: string; dados: { dias: number; agradavel: boolean; pausa: boolean; em: number } }
+    | { id: 'sequencia'; tipo: 'sequencia'; passos: PassoSequencia[]; dados: { dias: number; em: number } }
+    | { id: 'pergunta'; tipo: 'pergunta'; pergunta: string; opcoes: string[]; escolhidas: string[] }
   );
 
 export type DadosReflexoes = {
@@ -85,7 +99,7 @@ const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 const decimal = (n: number) => n.toFixed(1).replace('.', ',');
 const naoAbriu = (p: PausaGravada) => p.desfecho !== 'abriu';
 const dentro = (em: number, dias: number, agora: number) => em >= inicioDoDia(dias - 1, new Date(agora)).getTime() && em <= agora;
-const ehDaPausa = (m: Momento) => m.origem === 'pausa' || !!m.marcadores?.includes(MARCADOR_PAUSA);
+const ehDaPausa = (m: Momento) => m.origem === 'pausa' || !!m.marcadores?.some((marcador) => marcador === MARCADOR_PAUSA || (typeof marcador !== 'string' && marcador.tipo === 'sugerido' && marcador.id === 'pausa'));
 
 function contar<T>(lista: T[], chave: (x: T) => string) {
   const c = new Map<string, number>();
@@ -116,6 +130,7 @@ function naoAbrir(d: DadosReflexoes, agora: number): Reflexao | null {
   return {
     id: 'nao-abrir',
     tipo: 'numero',
+    dados: { total: semana.length, anterior: antes.length ? nAntes : undefined, diff, subiu, maioria: n * 2 >= semana.length },
     titulo: subiu ? 'Você tem pausado mais antes de abrir.' : n * 2 >= semana.length ? 'Muitas pausas terminam fora do app.' : 'Algumas pausas já terminam fora do app.',
     explicacao:
       `Nesta semana, você escolheu não abrir o app em ${n} das ${semana.length} pausas.` +
@@ -141,6 +156,7 @@ function diaComMaisPausas(d: DadosReflexoes, agora: number): Reflexao | null {
   return {
     id: 'dia-semana',
     tipo: 'semana',
+    dados: { dia: max, total: porDia[max], media: mediaOutros, dobro: razao >= 1.8 },
     titulo: `Seus ${DIAS_PLURAL[max]} pedem mais pausa.`,
     explicacao: `Nas últimas semanas, ${DIAS_SEMANA[max]} foi o dia com mais pausas: ${porDia[max]} no total, ${razao >= 1.8 ? 'quase o dobro' : 'acima'} da média dos outros dias.`,
     legendaTopo: 'PAUSAS · ÚLTIMAS 4 SEMANAS',
@@ -160,6 +176,7 @@ function periodoComMaisPausas(d: DadosReflexoes, agora: number): Reflexao | null
   return {
     id: 'periodo',
     tipo: 'numero',
+    dados: { periodo },
     titulo: `Você pega mais o celular ${NO_PERIODO[periodo]}.`,
     explicacao: `Nas últimas duas semanas, ${p}% das suas pausas foram ${NO_PERIODO[periodo]}. Vale olhar o que costuma acontecer nessa hora.`,
     numero: `${p}%`,
@@ -183,6 +200,7 @@ function emocoesDaSemana(d: DadosReflexoes, agora: number): Reflexao | null {
   return {
     id: 'emocoes-semana',
     tipo: 'emocoes',
+    dados: { total: lista.length },
     titulo: `Sua semana teve mais ${p[0].nome}.`,
     explicacao: `Dos ${lista.length} check-ins dos últimos 7 dias, ${p[0].pct}% foram ${p[0].nome}.`,
     legendaTopo: `CHECK-INS · 7 DIAS · ${lista.length}`,
@@ -197,10 +215,12 @@ function noitesTensas(d: DadosReflexoes, agora: number): Reflexao | null {
   if (lista.length < 5) return null;
   const dificeis = lista.filter((m) => DIFICEIS.has(m.id));
   if (dificeis.length * 2 < lista.length) return null;
-  const nomes = [...new Set(dificeis.map((m) => m.id))].slice(0, 2).map(nomeEmocao);
+  const emocoes = [...new Set(dificeis.map((m) => m.id))].slice(0, 2);
+  const nomes = emocoes.map(nomeEmocao);
   return {
     id: 'noites',
     tipo: 'emocoes',
+    dados: { percentual: pct(dificeis.length, lista.length), emocoes, total: lista.length },
     titulo: 'Suas noites têm sido mais tensas.',
     explicacao: `Dos check-ins depois das 22h neste mês, ${pct(dificeis.length, lista.length)}% foram de ${nomes.join(' ou ')}.`,
     legendaTopo: `CHECK-INS DEPOIS DAS 22H · ${lista.length} NO MÊS`,
@@ -229,6 +249,7 @@ function emocaoEDesfecho(d: DadosReflexoes, agora: number): Reflexao | null {
   return {
     id: 'emocao-desfecho',
     tipo: 'numero',
+    dados: { emocao: melhor.emocao, abriu: melhor.abriu, total: melhor.total },
     titulo: melhor.abriu ? `Com ${nome}, a pausa costuma terminar no app.` : `Com ${nome}, você costuma não abrir.`,
     explicacao: `Nas pausas em que você fez check-in de ${nome}, ${melhor.abriu ? 'a maioria terminou no app' : 'a maioria terminou sem abrir o app'}.`,
     numero: String(melhor.n),
@@ -250,6 +271,7 @@ function citacao(d: DadosReflexoes, agora: number): Reflexao | null {
   return {
     id: 'citacao',
     tipo: 'citacao',
+    dados: { dias: n, agradavel: AGRADAVEIS.has(m.id), pausa: ehDaPausa(m), em: m.em },
     titulo: AGRADAVEIS.has(m.id) ? 'Você já sabe o que te faz bem.' : 'Lembra do que você escreveu?',
     explicacao: `${ha} você escreveu isto${ehDaPausa(m) ? ' depois de uma pausa' : ''}. Ainda faz sentido pra você?`,
     texto: texto.length > 160 ? `${texto.slice(0, 157).trimEnd()}…` : texto,
@@ -269,7 +291,7 @@ const TEXTO_DESFECHO: Record<PausaGravada['desfecho'], [string, string]> = {
 /** 8 · Sequência: uma pausa recente em que a escolha veio junto de um check-in. */
 function sequencia(d: DadosReflexoes, agora: number): Reflexao | null {
   const porEm = new Map(d.momentos.map((m) => [m.em, m]));
-  type Seq = { em: number; passos: { em: number; titulo: string; detalhe: string; emocao?: string }[] };
+  type Seq = { em: number; passos: (Omit<PassoSequencia, 'hora'> & { em: number })[] };
   const seqs: Seq[] = [];
   for (const p of d.desfechos) {
     const c = p.checkinEm ? porEm.get(p.checkinEm) : undefined;
@@ -278,8 +300,8 @@ function sequencia(d: DadosReflexoes, agora: number): Reflexao | null {
     seqs.push({
       em: p.em,
       passos: [
-        { em: c.em, titulo: `Check-in: ${nomeEmocao(c.id)}`, detalhe: app ? `Na pausa do ${app}` : 'Na pausa', emocao: c.id },
-        { em: p.em, titulo: TEXTO_DESFECHO[p.desfecho][0], detalhe: TEXTO_DESFECHO[p.desfecho][1] },
+        { em: c.em, titulo: `Check-in: ${nomeEmocao(c.id)}`, detalhe: app ? `Na pausa do ${app}` : 'Na pausa', emocao: c.id, chaveTitulo: 'checkin', chaveDetalhe: 'pausa', app },
+        { em: p.em, titulo: TEXTO_DESFECHO[p.desfecho][0], detalhe: TEXTO_DESFECHO[p.desfecho][1], chaveTitulo: p.desfecho, chaveDetalhe: 'desfecho' },
       ],
     });
   }
@@ -290,8 +312,8 @@ function sequencia(d: DadosReflexoes, agora: number): Reflexao | null {
     seqs.push({
       em: c.em,
       passos: [
-        { em: r.em, titulo: 'Dessa vez não abro', detalhe: app ? `Pausa antes do ${app}` : 'Você escolheu fechar' },
-        { em: c.em, titulo: `Check-in: ${nomeEmocao(c.id)}`, detalhe: 'Logo depois da escolha', emocao: c.id },
+        { em: r.em, titulo: 'Dessa vez não abro', detalhe: app ? `Pausa antes do ${app}` : 'Você escolheu fechar', chaveTitulo: 'naoAbriu', chaveDetalhe: 'antes', app },
+        { em: c.em, titulo: `Check-in: ${nomeEmocao(c.id)}`, detalhe: 'Logo depois da escolha', emocao: c.id, chaveTitulo: 'checkin', chaveDetalhe: 'depois' },
       ],
     });
   }
@@ -302,9 +324,10 @@ function sequencia(d: DadosReflexoes, agora: number): Reflexao | null {
   return {
     id: 'sequencia',
     tipo: 'sequencia',
+    dados: { dias: n, em: s.em },
     titulo: 'A pausa muda o rumo do seu dia.',
     explicacao: `${quando}, uma pausa terminou longe do app. Foi assim:`,
-    passos: s.passos.map((p) => ({ hora: hora(p.em), titulo: p.titulo, detalhe: p.detalhe, emocao: p.emocao })),
+    passos: s.passos.map(({ em, ...p }) => ({ ...p, hora: hora(em) })),
     acao: { rotulo: 'Ver esse dia no Diário', icone: 'caderno', destino: { tipo: 'dia', data: chaveDia(s.em) } },
   };
 }
@@ -336,6 +359,7 @@ function resposta(d: DadosReflexoes, agora: number): Reflexao | null {
   return {
     id: 'resposta',
     tipo: 'numero',
+    dados: { motivos: r, tedio },
     titulo: `Você disse que ${lista} ${nomes.length > 1 ? 'vêm' : 'vem'} antes do celular.`,
     explicacao: tedio
       ? `Neste mês, Tédio apareceu em ${tedio} check-ins. Escrever sobre um desses momentos ajuda a ver o padrão.`

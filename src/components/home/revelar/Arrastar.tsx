@@ -1,10 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
 import { Animated, Easing, PanResponder, Platform, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 
+import { useIdioma } from '@/i18n';
 import { duration, easing, useTema } from '@/theme';
 
 import { Texto } from '../../Texto';
 import { SetaArrastar } from '../assets';
+import { textosInteracoes } from '../textosInteracoes';
 import { Cabeca, Casca, vibrar, type PropsMecanica } from './comum';
 
 const nativo = Platform.OS !== 'web';
@@ -17,9 +19,10 @@ const LIMIAR = 0.85;
 
 /** 1 · Arrastar — a mecânica atual: puxar a alça do trilho até perto do fim. */
 export function Arrastar({ onRevelar, onArrastando }: PropsMecanica) {
+  const texto = textosInteracoes[useIdioma().idioma];
   return (
     <Casca>
-      <Cabeca instrucao="Puxe a aba e descubra uma atividade feita para o seu momento." />
+      <Cabeca instrucao={texto.arrastarInstrucao} />
       <Trilho onRevelar={onRevelar} onArrastando={onArrastando} />
     </Casca>
   );
@@ -27,6 +30,7 @@ export function Arrastar({ onRevelar, onArrastando }: PropsMecanica) {
 
 function Trilho({ onRevelar, onArrastando }: Pick<PropsMecanica, 'onRevelar' | 'onArrastando'>) {
   const { cores } = useTema();
+  const texto = textosInteracoes[useIdioma().idioma];
   const [x] = useState(() => new Animated.Value(0));
   const [percurso, setPercurso] = useState(0);
   const medir = (e: LayoutChangeEvent) =>
@@ -85,12 +89,12 @@ function Trilho({ onRevelar, onArrastando }: Pick<PropsMecanica, 'onRevelar' | '
       style={[styles.trilho, { backgroundColor: cores.vidro.base }]}
       accessible
       accessibilityRole="adjustable"
-      accessibilityLabel="Arraste para revelar"
-      accessibilityActions={[{ name: 'activate', label: 'Revelar drop' }]}
+      accessibilityLabel={texto.arrastar}
+      accessibilityActions={[{ name: 'activate', label: texto.revelar }]}
       onAccessibilityAction={onRevelar}
     >
       <Animated.View style={[styles.rotulo, { opacity: opacidadeRotulo }]}>
-        <Texto estilo="Texto/Botões e rótulos">Arraste para revelar</Texto>
+        <Texto estilo="Texto/Botões e rótulos">{texto.arrastar}</Texto>
       </Animated.View>
       <Animated.View
         {...pan.panHandlers}

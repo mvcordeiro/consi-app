@@ -49,7 +49,6 @@ import {
   apagarMomento,
   atualizarMomento,
   carregarMomentos,
-  MARCADOR_PAUSA,
   restaurarMomento,
   type Momento,
   type OrigemMomento,
@@ -201,7 +200,7 @@ const daSemana = (l: Momento[]) => {
  * para a mais antiga. Da pausa, o momento ganha o marcador "Depois de uma pausa".
  */
 export async function salvarEmocao(id: string, origem: OrigemMomento = 'home'): Promise<RegistroEmocao[]> {
-  await adicionarMomento({ id, origem, marcadores: origem === 'pausa' ? [MARCADOR_PAUSA] : undefined });
+  await adicionarMomento({ id, origem, marcadores: origem === 'pausa' ? [{ tipo: 'sugerido', id: 'pausa' }] : undefined });
   return emocoesDeHoje();
 }
 

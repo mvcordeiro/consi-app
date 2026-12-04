@@ -63,7 +63,7 @@ export function RodaHobbies({
   onMudar: (hobby: HobbyId) => void;
 }) {
   const { cores } = useTema();
-  const { idioma } = useIdioma();
+  const { idioma, t } = useIdioma();
   const [area, setArea] = useState({ largura: 0, altura: 0 });
   const [pos] = useState(() => new Animated.Value(inicial));
   const vivo = useRef({ atual: inicial, inicio: inicial, n: hobbies.length, hobbies, onMudar });
@@ -129,7 +129,7 @@ export function RodaHobbies({
       {...gesto.panHandlers}
       accessible
       accessibilityRole="adjustable"
-      accessibilityLabel="Hobbies"
+      accessibilityLabel={t('pausa.hobbies')}
       accessibilityValue={{ text: hobbyInfo(escolhido, idioma).nome }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => {

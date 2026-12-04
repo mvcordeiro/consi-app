@@ -11,6 +11,8 @@ import {
   usePermissoes,
 } from '@/data/vigia';
 import { space, useTema } from '@/theme';
+import { useIdioma } from '@/i18n';
+import { textoAjustes } from './ajustes/textosLocais';
 
 import { IconeAjuste } from './ajustes/Cartao';
 import { Alternancia } from './Alternancia';
@@ -27,6 +29,8 @@ import { Texto } from './Texto';
  */
 export function AjustesLembretesTela() {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const tr = (texto: Parameters<typeof textoAjustes>[1]) => textoAjustes(idioma, texto);
   const { permissoes, reler } = usePermissoes();
   const [estado, setEstado] = useState(lerLembretesTela);
   if (!temLembretesDeTela) return null;
@@ -45,27 +49,26 @@ export function AjustesLembretesTela() {
       <View style={styles.linha}>
         <IconeAjuste nome="cronometro" />
         <Texto estilo="Títulos/Pequeno" style={styles.flex} accessibilityRole="header">
-          Lembretes de pausa
+          {tr('Lembretes de pausa')}
         </Texto>
         <Alternancia
           ligado={estado.ligados}
-          rotulo="Lembretes de pausa"
+          rotulo={tr('Lembretes de pausa')}
           onMudar={(ligados) => void mudar({ ...estado, ligados })}
         />
       </View>
       <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
-        Depois de um tempo seguido no celular, uma sugestão simples: ajustar a postura, olhar para longe, relaxar os
-        olhos ou alongar. Conta o uso do celular todo, não só do Consi. Apagar a tela por 1 minuto já conta como pausa.
+        {tr('Depois de um tempo seguido no celular, uma sugestão simples: ajustar a postura, olhar para longe, relaxar os olhos ou alongar. Conta o uso do celular todo, não só do Consi. Apagar a tela por 1 minuto já conta como pausa.')}
       </Texto>
       {estado.ligados ? (
         <View style={styles.permissao}>
-          <Texto cor={cores.text.secondary}>Lembrar depois de</Texto>
+          <Texto cor={cores.text.secondary}>{tr('Lembrar depois de')}</Texto>
           <EscalaPassos
             quantidade={INTERVALOS_TELA.length}
             indice={passoDoIntervalo(estado.minutos)}
             onMudar={(i) => void mudar({ ...estado, minutos: INTERVALOS_TELA[i] })}
-            rotulo="Lembrar depois de"
-            valorAcessivel={`${INTERVALOS_TELA[passoDoIntervalo(estado.minutos)]} minutos`}
+            rotulo={tr('Lembrar depois de')}
+            valorAcessivel={`${INTERVALOS_TELA[passoDoIntervalo(estado.minutos)]} ${idioma === 'en' ? 'minutes' : 'minutos'}`}
             rotulos={INTERVALOS_TELA.map((m) => `${m} min`)}
           />
         </View>
@@ -73,10 +76,10 @@ export function AjustesLembretesTela() {
       {estado.ligados && !permissoes.notificacoes ? (
         <View style={styles.permissao}>
           <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
-            Sem notificações, os lembretes não aparecem.
+            {tr('Sem notificações, os lembretes não aparecem.')}
           </Texto>
           <Botao
-            rotulo="Permitir notificações"
+            rotulo={tr('Permitir notificações')}
             estilo="secundario"
             onPress={async () => {
               await pedirNotificacoes();

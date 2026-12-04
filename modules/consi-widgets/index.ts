@@ -8,7 +8,7 @@ import { Platform } from 'react-native';
  * builds sem o módulo, `ConsiWidgets` é null.
  */
 /** Os assuntos que os widgets mostram e o JSON de cada um (ver src/data/widgets.ts). */
-export type AssuntoWidget = 'dia' | 'atividades' | 'sugestao' | 'frases';
+export type AssuntoWidget = 'dia' | 'atividades' | 'sugestao' | 'frases' | 'idioma';
 
 type ModuloConsiWidgets = {
   atualizar(assunto: AssuntoWidget, json: string): void;

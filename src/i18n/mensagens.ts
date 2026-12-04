@@ -1,8 +1,18 @@
+import { ajustesMensagens } from './ajustes';
+import { comunidadeMensagens } from './comunidade';
+import { diarioMensagens } from './diario';
 import { hobbiesMensagens } from './hobbies';
 import { homeMensagens } from './home';
+import { pausaMensagens } from './pausa';
+import { personalizarMensagens } from './personalizar';
 
 export const mensagens = {
   'pt-BR': {
+    ...ajustesMensagens['pt-BR'],
+    ...diarioMensagens['pt-BR'],
+    ...comunidadeMensagens['pt-BR'],
+    ...pausaMensagens['pt-BR'],
+    ...personalizarMensagens['pt-BR'],
     ...hobbiesMensagens['pt-BR'],
     ...homeMensagens['pt-BR'],
     'comum.voltar': 'Voltar',
@@ -103,6 +113,11 @@ export const mensagens = {
     'comunidade.placarOutros': '{pontos} pontos, {pos} a favor e {neg} contra',
   },
   en: {
+    ...ajustesMensagens.en,
+    ...diarioMensagens.en,
+    ...comunidadeMensagens.en,
+    ...pausaMensagens.en,
+    ...personalizarMensagens.en,
     ...hobbiesMensagens.en,
     ...homeMensagens.en,
     'comum.voltar': 'Back',
@@ -203,6 +218,11 @@ export const mensagens = {
     'comunidade.placarOutros': '{pontos} points, {pos} upvotes and {neg} downvotes',
   },
   es: {
+    ...ajustesMensagens.es,
+    ...diarioMensagens.es,
+    ...comunidadeMensagens.es,
+    ...pausaMensagens.es,
+    ...personalizarMensagens.es,
     ...hobbiesMensagens.es,
     ...homeMensagens.es,
     'comum.voltar': 'Volver',

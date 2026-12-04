@@ -5,6 +5,7 @@ import { ImagemLocal } from '../ImagemLocal';
 
 import { guardarArquivo } from '@/data/arquivos';
 import { novoIdBloco, type Bloco, type TipoBloco } from '@/data/catalogo';
+import { useIdioma } from '@/i18n';
 import { borderWidth, primitivas, radius, size, space, tipografia, useTema } from '@/theme';
 
 import { Folha, ItemFolha } from '../Folha';
@@ -26,6 +27,21 @@ export const tiposDeBloco: { tipo: TipoBloco; rotulo: string; icone: NomeIcone; 
   { tipo: 'imagem', rotulo: 'Imagem', icone: 'inserir-imagem' },
   { tipo: 'divisor', rotulo: 'Divisor', icone: 'subtrair', atalho: '---' },
 ];
+
+const textosBlocos = {
+  'pt-BR': {
+    rotulos: { texto: 'Texto', h1: 'Título 1', h2: 'Título 2', h3: 'Título 3', lista: 'Lista', numerada: 'Lista numerada', tarefa: 'Tarefa', citacao: 'Citação', dica: 'Dica', imagem: 'Imagem', divisor: 'Divisor' },
+    placeholder: 'Escreva, ou digite "/" para escolher um bloco', segure: 'Segure para apagar', apagarDivisor: 'Apagar divisor', removerImagem: 'Remover imagem', transformar: 'Transformar em', mover: 'Mover bloco para cima', apagar: 'Apagar bloco',
+  },
+  en: {
+    rotulos: { texto: 'Text', h1: 'Heading 1', h2: 'Heading 2', h3: 'Heading 3', lista: 'Bulleted list', numerada: 'Numbered list', tarefa: 'Task', citacao: 'Quote', dica: 'Tip', imagem: 'Image', divisor: 'Divider' },
+    placeholder: 'Write, or type "/" to choose a block', segure: 'Hold to delete', apagarDivisor: 'Delete divider', removerImagem: 'Remove image', transformar: 'Turn into', mover: 'Move block up', apagar: 'Delete block',
+  },
+  es: {
+    rotulos: { texto: 'Texto', h1: 'Título 1', h2: 'Título 2', h3: 'Título 3', lista: 'Lista con viñetas', numerada: 'Lista numerada', tarefa: 'Tarea', citacao: 'Cita', dica: 'Consejo', imagem: 'Imagen', divisor: 'Separador' },
+    placeholder: 'Escribe, o introduce "/" para elegir un bloque', segure: 'Mantén pulsado para eliminar', apagarDivisor: 'Eliminar separador', removerImagem: 'Eliminar imagen', transformar: 'Convertir en', mover: 'Mover bloque hacia arriba', apagar: 'Eliminar bloque',
+  },
+};
 
 /** Atalhos de markdown no começo do texto, como no Notion: "# " vira Título 1 etc. */
 const atalhos: [RegExp, TipoBloco][] = [
@@ -109,8 +125,10 @@ export function useEditorBlocos(inicial: Bloco[]) {
  * outro item; num item vazio, sai da lista), Backspace num bloco vazio apaga e volta ao anterior,
  * "/" abre o menu de tipos e os atalhos de markdown ("# ", "- ", "1. ", "[] ", "> ") convertem o bloco.
  */
-export function EditorBlocos({ editor, placeholder = 'Escreva, ou digite "/" para escolher um bloco' }: { editor: Editor; placeholder?: string }) {
+export function EditorBlocos({ editor, placeholder }: { editor: Editor; placeholder?: string }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const textos = textosBlocos[idioma];
   const refs = useRef(new Map<string, TextInputInstance>());
   const [menuDe, setMenuDe] = useState<string | null>(null);
   const numeros = numeracao(editor.blocos);
@@ -162,9 +180,9 @@ export function EditorBlocos({ editor, placeholder = 'Escreva, ou digite "/" par
           return (
             <Pressable key={b.id} onLongPress={() => editor.remover(b.id)} style={styles.divisorToque}
               accessibilityRole="button"
-              accessibilityLabel="Divisor"
-              accessibilityHint="Segure para apagar"
-              accessibilityActions={[{ name: 'longpress', label: 'Apagar divisor' }]}
+              accessibilityLabel={textos.rotulos.divisor}
+              accessibilityHint={textos.segure}
+              accessibilityActions={[{ name: 'longpress', label: textos.apagarDivisor }]}
               onAccessibilityAction={() => editor.remover(b.id)}
             >
               <View style={[styles.divisor, { backgroundColor: cores.border.subtle }]} />
@@ -183,7 +201,7 @@ export function EditorBlocos({ editor, placeholder = 'Escreva, ou digite "/" par
               <Pressable
                 onPress={() => editor.remover(b.id)}
                 accessibilityRole="button"
-                accessibilityLabel="Remover imagem"
+                accessibilityLabel={textos.removerImagem}
                 style={[styles.removerImagem, { backgroundColor: cores.bg.scrim }]}
               >
                 {/* sobre o véu escuro (bg/scrim), o ícone fica sempre branco */}
@@ -217,7 +235,7 @@ export function EditorBlocos({ editor, placeholder = 'Escreva, ou digite "/" par
                 onPress={() => editor.mudar(b.id, { feito: !b.feito })}
                 hitSlop={6}
                 accessibilityRole="checkbox"
-                accessibilityLabel={b.texto || 'Tarefa'}
+                accessibilityLabel={b.texto || textos.rotulos.tarefa}
                 accessibilityState={{ checked: !!b.feito }}
               >
                 <CaixaTarefa feito={!!b.feito} />
@@ -243,9 +261,9 @@ export function EditorBlocos({ editor, placeholder = 'Escreva, ou digite "/" par
               }}
               multiline
               scrollEnabled={false}
-              placeholder={i === 0 || emFoco ? placeholder : undefined}
+              placeholder={i === 0 || emFoco ? (placeholder ?? textos.placeholder) : undefined}
               placeholderTextColor={cores.text.tertiary}
-              accessibilityLabel={tiposDeBloco.find((t) => t.tipo === b.tipo)?.rotulo}
+              accessibilityLabel={textos.rotulos[b.tipo]}
               style={[
                 tipografia[estilo],
                 styles.entrada,
@@ -257,12 +275,12 @@ export function EditorBlocos({ editor, placeholder = 'Escreva, ou digite "/" par
         );
       })}
 
-      <Folha visivel={!!menuDe} onFechar={() => setMenuDe(null)} titulo="Transformar em">
+      <Folha visivel={!!menuDe} onFechar={() => setMenuDe(null)} titulo={textos.transformar}>
         <ScrollView style={styles.menu}>
           {tiposDeBloco.map((t) => (
             <ItemFolha
               key={t.tipo}
-              rotulo={t.atalho ? `${t.rotulo}   ${t.atalho}` : t.rotulo}
+              rotulo={t.atalho ? `${textos.rotulos[t.tipo]}   ${t.atalho}` : textos.rotulos[t.tipo]}
               icone={(cor) => <Icone nome={t.icone} cor={cor} />}
               onPress={() => {
                 const alvo = menuDe;
@@ -289,6 +307,8 @@ export function EditorBlocos({ editor, placeholder = 'Escreva, ou digite "/" par
  */
 export function BarraBlocos({ editor }: { editor: Editor }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const textos = textosBlocos[idioma];
   const focado = editor.blocos.find((b) => b.id === editor.focado);
   return (
     <View style={[styles.barra, { backgroundColor: cores.vidro.base, borderTopColor: cores.border.subtle }]}>
@@ -300,7 +320,7 @@ export function BarraBlocos({ editor }: { editor: Editor }) {
               key={t.tipo}
               onPress={() => editor.aplicarTipo(t.tipo)}
               accessibilityRole="button"
-              accessibilityLabel={t.rotulo}
+              accessibilityLabel={textos.rotulos[t.tipo]}
               accessibilityState={{ selected: ativo }}
               style={[styles.ferramenta, ativo && { backgroundColor: cores.action.primary.pressed }]}
             >
@@ -317,7 +337,7 @@ export function BarraBlocos({ editor }: { editor: Editor }) {
           disabled={!focado}
           onPress={() => focado && editor.mover(focado.id, -1)}
           accessibilityRole="button"
-          accessibilityLabel="Mover bloco para cima"
+          accessibilityLabel={textos.mover}
           style={[styles.ferramenta, !focado && styles.desligado]}
         >
           <Icone nome="reordenar" tamanho={20} />
@@ -326,7 +346,7 @@ export function BarraBlocos({ editor }: { editor: Editor }) {
           disabled={!focado}
           onPress={() => focado && editor.remover(focado.id)}
           accessibilityRole="button"
-          accessibilityLabel="Apagar bloco"
+          accessibilityLabel={textos.apagar}
           style={[styles.ferramenta, !focado && styles.desligado]}
         >
           <Icone nome="lixeira" tamanho={20} cor={cores.feedback.error} />

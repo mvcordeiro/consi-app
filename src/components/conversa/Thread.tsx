@@ -4,6 +4,7 @@ import { ImagemLocal } from '../ImagemLocal';
 
 import type { Comentario, ReacaoId } from '@/data/catalogo';
 import { useAutorExibido } from '@/data/perfil';
+import { useIdioma } from '@/i18n';
 import { borderWidth, radius, space, useTema } from '@/theme';
 
 import { Avatar } from '../Avatar';
@@ -11,6 +12,7 @@ import { vibrar } from '../hobbies/Arraste';
 import { Icone } from '../Icone';
 import { Texto } from '../Texto';
 import { ChipsReacoes, type Ancora } from './Reacoes';
+import { TEXTOS_CONVERSA } from './textos';
 
 const nativo = Platform.OS !== 'web';
 /** Quanto arrastar para a esquerda para responder. */
@@ -49,6 +51,8 @@ type Acoes = {
  */
 export function Thread({ no, nivel = 0, acoes }: { no: NoConversa; nivel?: number; acoes: Acoes }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const textos = TEXTOS_CONVERSA[idioma];
   const [aberta, setAberta] = useState(true);
   const total = contarRespostas(no);
 
@@ -61,7 +65,7 @@ export function Thread({ no, nivel = 0, acoes }: { no: NoConversa; nivel?: numbe
             <Pressable
               onPress={() => setAberta(false)}
               accessibilityRole="button"
-              accessibilityLabel="Recolher respostas"
+              accessibilityLabel={textos.recolher}
               hitSlop={{ left: 8, right: 4 }}
               style={[styles.linhaToque, nivel >= MAX_NIVEL && styles.linhaEstreita]}
             >
@@ -81,7 +85,7 @@ export function Thread({ no, nivel = 0, acoes }: { no: NoConversa; nivel?: numbe
           >
             <Icone nome="adicionar" tamanho={14} cor={cores.text.secondary} />
             <Texto estilo="Legenda/Pequena" cor={cores.text.secondary}>
-              {total === 1 ? '1 resposta' : `${total} respostas`}
+              {`${total} ${total === 1 ? textos.resposta : textos.respostas}`}
             </Texto>
           </Pressable>
         )
@@ -98,6 +102,8 @@ function ItemComentario({ comentario, acoes }: { comentario: Comentario; acoes: 
   const exibir = useAutorExibido();
   const c = { ...comentario, autor: exibir(comentario.autor) };
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const textos = TEXTOS_CONVERSA[idioma];
   const ref = useRef<HostInstance>(null);
   const [pan] = useState(() => new Animated.Value(0));
   const vivo = useRef({ acoes, c, passou: false });
@@ -164,10 +170,10 @@ function ItemComentario({ comentario, acoes }: { comentario: Comentario; acoes: 
           ref={ref}
           onLongPress={segurar}
           delayLongPress={320}
-          accessibilityHint="Segure para reagir, arraste para a esquerda para responder"
+          accessibilityHint={textos.dica}
           accessibilityActions={[
-            { name: 'longpress', label: 'Reagir' },
-            { name: 'responder', label: 'Responder' },
+            { name: 'longpress', label: textos.reagir },
+            { name: 'responder', label: textos.responder },
           ]}
           onAccessibilityAction={(e) => (e.nativeEvent.actionName === 'responder' ? acoes.onResponder(c) : segurar())}
           style={({ pressed }) => [styles.item, pressed && { backgroundColor: cores.vidro.base }]}
@@ -177,12 +183,12 @@ function ItemComentario({ comentario, acoes }: { comentario: Comentario; acoes: 
             <View style={styles.cabecalho}>
               <Texto estilo="Texto/Botões e rótulos">{c.autor.usuario}</Texto>
               <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-                {c.quando}
+                {c.quando === 'agora' ? textos.agora : c.quando}
               </Texto>
             </View>
             {c.texto ? <Texto estilo="Texto/Pequeno">{c.texto}</Texto> : null}
             {c.imagem ? (
-              <Pressable onPress={() => acoes.onAbrirImagem(c.imagem!)} accessibilityRole="imagebutton" accessibilityLabel="Abrir imagem">
+              <Pressable onPress={() => acoes.onAbrirImagem(c.imagem!)} accessibilityRole="imagebutton" accessibilityLabel={textos.abrirImagem}>
                 <ImagemLocal source={{ uri: c.imagem }} style={[styles.imagem, { backgroundColor: cores.vidro.base }]} />
               </Pressable>
             ) : null}
@@ -190,7 +196,7 @@ function ItemComentario({ comentario, acoes }: { comentario: Comentario; acoes: 
               <ChipsReacoes contagem={c.reacoes} minha={minha} onAlternar={(r) => acoes.onReagir(c, minha === r ? null : r)} />
               <Pressable onPress={() => acoes.onResponder(c)} hitSlop={8} accessibilityRole="button" style={styles.responder}>
                 <Texto estilo="Legenda/Pequena" cor={cores.text.secondary}>
-                  Responder
+                  {textos.responder}
                 </Texto>
               </Pressable>
             </View>

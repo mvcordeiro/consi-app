@@ -1,0 +1,37 @@
+<resources>
+  <string name="consi_pausa_canal_vigia">App pauses</string>
+  <string name="consi_pausa_canal_vigia_desc">Stays visible while Consi manages pauses and shows time in apps.</string>
+  <string name="consi_pausa_canal_lembretes">Time reminders</string>
+  <string name="consi_pausa_canal_lembretes_desc">Time reminders and pauses that cannot open automatically.</string>
+  <string name="consi_pausa_canal_tela">Screen time care</string>
+  <string name="consi_pausa_canal_tela_desc">A suggestion to take a break after using your phone for a while.</string>
+  <string name="consi_pausa_canal_piloto">Pilot test</string>
+  <string name="consi_pausa_canal_piloto_desc">An invitation to share how your week testing Consi went.</string>
+  <string name="consi_pausa_canal_diario">Journal reminder</string>
+  <string name="consi_pausa_canal_diario_desc">A journal prompt on the days and at the time you chose.</string>
+  <string name="consi_pausa_canal_atividades">Activity reminders</string>
+  <string name="consi_pausa_canal_atividades_desc">A reminder at the time you set for an activity.</string>
+  <string name="consi_pausa_fixa_ativa">Taking care of pauses before your apps.</string>
+  <string name="consi_pausa_fixa_tela">Reminding you to take breaks from your phone.</string>
+  <string name="consi_pausa_tempo_app">Time in app</string>
+  <string name="consi_pausa_ate_lembrete">Until the next reminder</string>
+  <string name="consi_pausa_tempo_escolhido">Time you chose</string>
+  <string name="consi_pausa_lembrete_titulo">You have spent %1$d min in %2$s</string>
+  <string name="consi_pausa_lembrete_texto">How about a pause to check in with yourself?</string>
+  <string name="consi_pausa_tela_titulo">%1$d min on your phone without a break</string>
+  <string name="consi_pausa_pendente_titulo">A pause before %1$s</string>
+  <string name="consi_pausa_pendente_texto">Tap to take your pause.</string>
+  <string name="consi_pausa_atividade_texto">A little time for your activity? No rush if not today.</string>
+  <string name="consi_pausa_atividade_padrao">Your activity</string>
+  <string name="consi_pausa_diario_titulo">A minute for your journal?</string>
+  <string name="consi_pausa_diario_pergunta">How has your day been so far?</string>
+  <string name="consi_pausa_piloto_titulo">How was your week with Consi?</string>
+  <string name="consi_pausa_piloto_texto">Tell us about it. It takes about 6 minutes.</string>
+  <string-array name="consi_pausa_sugestoes">
+    <item>Adjust your posture: relax your shoulders and bring your phone closer to eye level.</item>
+    <item>Look at something far away for 20 seconds. Your eyes will thank you.</item>
+    <item>Close your eyes for a few seconds and blink slowly a few times.</item>
+    <item>How about standing up and stretching your neck, shoulders and hands for a minute?</item>
+    <item>Take three slow, deep breaths before continuing.</item>
+  </string-array>
+</resources>

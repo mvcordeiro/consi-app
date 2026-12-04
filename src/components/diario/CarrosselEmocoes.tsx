@@ -2,9 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, type ScrollViewInstance } from 'react-native';
 
 import { emocoes, useNomesEmocoes } from '@/data/emocoes';
+import { nomeDaEmocaoNoIdioma } from '@/data/nomesEmocoesTextos';
+import { useIdioma } from '@/i18n';
 
 import { vibrar } from '../hobbies/Arraste';
 import { Premo } from './Premo';
+import { textosDiario } from './textos';
 
 const nativo = Platform.OS !== 'web';
 
@@ -30,6 +33,7 @@ export function CarrosselEmocoes({
   onMudar: (id: string | null) => void;
 }) {
   useNomesEmocoes();
+  const { idioma } = useIdioma();
   const rolagem = useRef<ScrollViewInstance | null>(null);
   const [x] = useState(() => new Animated.Value(ITENS.indexOf(valor) * PASSO));
   const atual = useRef(ITENS.indexOf(valor));
@@ -89,7 +93,7 @@ export function CarrosselEmocoes({
               assentar(i * PASSO);
             }}
             accessibilityRole="button"
-            accessibilityLabel={id ? (emocoes.find((e) => e.id === id)?.nome ?? id) : 'Sem emoção'}
+            accessibilityLabel={id ? (emocoes.find((e) => e.id === id) ? nomeDaEmocaoNoIdioma(emocoes.find((e) => e.id === id)!, idioma) : id) : textosDiario[idioma].semEmocao}
             accessibilityState={{ selected: valor === id }}
             style={styles.item}
           >

@@ -13,6 +13,8 @@ import * as SecureStore from 'expo-secure-store';
 import { useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 
+import type { Idioma } from '@/i18n/mensagens';
+
 type LocalAuth = typeof import('expo-local-authentication');
 // APKs antigos não têm o módulo nativo: sem ele, só o PIN funciona.
 let auth: LocalAuth | null = null;
@@ -33,6 +35,16 @@ type Config = { hash: string; sal: string; biometria: boolean; tamanho: number }
 let config: Config | null | undefined;
 let destravado = false;
 let saiuEm = 0;
+let idioma: Idioma = 'pt-BR';
+const TEXTOS_BIOMETRIA = {
+  'pt-BR': { confirmar: 'Confirme que é você', abrir: 'Abrir o Diário', cancelar: 'Cancelar' },
+  en: { confirmar: 'Confirm it is you', abrir: 'Open Journal', cancelar: 'Cancel' },
+  es: { confirmar: 'Confirma que eres tú', abrir: 'Abrir el Diario', cancelar: 'Cancelar' },
+} satisfies Record<Idioma, { confirmar: string; abrir: string; cancelar: string }>;
+
+export function definirIdiomaTrava(valor: Idioma): void {
+  idioma = valor;
+}
 const ouvintes = new Set<() => void>();
 const avisar = () => ouvintes.forEach((f) => f());
 
@@ -113,8 +125,8 @@ export async function destravarComAparelho(doCelular = false): Promise<boolean> 
   if (!auth) return false;
   try {
     const r = await auth.authenticateAsync({
-      promptMessage: doCelular ? 'Confirme que é você' : 'Abrir o Diário',
-      cancelLabel: 'Cancelar',
+      promptMessage: doCelular ? TEXTOS_BIOMETRIA[idioma].confirmar : TEXTOS_BIOMETRIA[idioma].abrir,
+      cancelLabel: TEXTOS_BIOMETRIA[idioma].cancelar,
       disableDeviceFallback: !doCelular,
     });
     if (r.success) {

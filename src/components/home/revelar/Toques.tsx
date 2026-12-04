@@ -2,10 +2,12 @@ import { useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
 import { ImpactoVibracao, vibrarImpacto } from '@/data/haptica';
+import { useIdioma } from '@/i18n';
 import { radius, spaceFixo as space, useTema } from '@/theme';
 
 import { Texto } from '../../Texto';
 import { IconeHobbies } from '../assets';
+import { textosInteracoes } from '../textosInteracoes';
 import { Casca, ICONE_DROP, vibrar, type PropsMecanica } from './comum';
 
 const nativo = Platform.OS !== 'web';
@@ -25,6 +27,7 @@ type Onda = { id: number; x: number; y: number; v: Animated.Value };
  */
 export function Toques({ onRevelar }: PropsMecanica) {
   const { cores } = useTema();
+  const texto = textosInteracoes[useIdioma().idioma];
   const [n, setN] = useState(0);
   const [ondas, setOndas] = useState<Onda[]>([]);
   const [pulo] = useState(() => new Animated.Value(0));
@@ -60,17 +63,17 @@ export function Toques({ onRevelar }: PropsMecanica) {
   const restantes = TOQUES - n;
   const instrucao =
     n === 0
-      ? `Toque ${TOQUES} vezes no card para abrir seu drop.`
+      ? texto.toquesInstrucao(TOQUES)
       : restantes > 0
-        ? `Mais ${restantes} ${restantes === 1 ? 'toque' : 'toques'}…`
-        : 'Abrindo…';
+        ? texto.maisToques(restantes)
+        : texto.abrindo;
 
   return (
     <Pressable
       onPress={tocar}
       accessibilityRole="button"
-      accessibilityLabel={`Toque para revelar o drop. ${restantes} de ${TOQUES} toques restantes`}
-      accessibilityActions={[{ name: 'activate', label: 'Revelar drop' }]}
+      accessibilityLabel={texto.toquesAcessivel(restantes, TOQUES)}
+      accessibilityActions={[{ name: 'activate', label: texto.revelar }]}
       onAccessibilityAction={onRevelar}
     >
       {({ pressed }) => (
@@ -108,7 +111,7 @@ export function Toques({ onRevelar }: PropsMecanica) {
             <IconeHobbies width={24.01} height={23.66} corTraco={cores.text.primary} />
           </Animated.View>
           <Texto estilo="Títulos/Médio" style={styles.centro}>
-            Seu próximo drop está escondido.
+            {texto.escondido}
           </Texto>
           <Texto estilo="Texto/Pequeno" style={styles.centro}>
             {instrucao}

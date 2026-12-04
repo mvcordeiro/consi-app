@@ -53,7 +53,8 @@ internal class TempoDeTela(private val context: Context, private val prefs: Pref
       return
     }
     val minutos = ((agora - inicio) / 60_000L).toInt().coerceAtLeast(1)
-    Notificacoes.cuidadoComTela(context, minutos, prefs.proximaSugestao(SUGESTOES.size).let { SUGESTOES[it] })
+    val sugestoes = IdiomaNativo.contexto(context).resources.getStringArray(R.array.consi_pausa_sugestoes)
+    Notificacoes.cuidadoComTela(context, minutos, sugestoes[prefs.proximaSugestao(sugestoes.size)])
     proximo = agora + intervalo
   }
 
@@ -73,13 +74,5 @@ internal class TempoDeTela(private val context: Context, private val prefs: Pref
   companion object {
     /** Tela apagada ou bloqueada por 1 minuto conta como uma pausa: a sessão recomeça. */
     const val PAUSA_QUE_ZERA_MS = 60_000L
-
-    val SUGESTOES = listOf(
-      "Ajuste a postura: ombros soltos e o celular mais perto da altura dos olhos.",
-      "Olhe para algo bem longe por 20 segundos. Seus olhos agradecem.",
-      "Feche os olhos por alguns segundos e pisque devagar algumas vezes.",
-      "Que tal levantar e alongar o pescoço, os ombros e as mãos por um minuto?",
-      "Respire fundo três vezes, devagar, antes de continuar.",
-    )
   }
 }

@@ -1,5 +1,6 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { useIdioma } from '@/i18n';
 import { space, useTema } from '@/theme';
 
 import { Botao } from '../Botao';
@@ -7,10 +8,11 @@ import { Texto } from '../Texto';
 import { mensagemErro } from './rotulos';
 
 /** Carregando: indicador centralizado, anunciado ao leitor de tela. */
-export function Carregando({ rotulo = 'Carregando' }: { rotulo?: string }) {
+export function Carregando({ rotulo }: { rotulo?: string }) {
   const { cores } = useTema();
+  const { t } = useIdioma();
   return (
-    <View style={styles.centro} accessible accessibilityLabel={rotulo} accessibilityLiveRegion="polite">
+    <View style={styles.centro} accessible accessibilityLabel={rotulo ?? t('comunidade.carregando')} accessibilityLiveRegion="polite">
       <ActivityIndicator color={cores.tinta.primary.default} />
     </View>
   );
@@ -19,15 +21,16 @@ export function Carregando({ rotulo = 'Carregando' }: { rotulo?: string }) {
 /** Erro da nuvem com a frase certa e o botão de tentar de novo. */
 export function FalhaNuvem({ erro, onTentar }: { erro: unknown; onTentar: () => void }) {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   return (
     <View style={styles.centro} accessibilityLiveRegion="polite">
       <Texto estilo="Títulos/Pequeno" style={styles.texto}>
-        Não deu para carregar
+        {t('comunidade.falhaCarregar')}
       </Texto>
       <Texto cor={cores.text.secondary} style={styles.texto}>
-        {mensagemErro(erro)}
+        {mensagemErro(erro, idioma)}
       </Texto>
-      <Botao rotulo="Tentar de novo" estilo="secundario" onPress={onTentar} />
+      <Botao rotulo={t('comunidade.tentarNovamente')} estilo="secundario" onPress={onTentar} />
     </View>
   );
 }
