@@ -3,6 +3,8 @@ import { Pressable, StyleSheet } from 'react-native';
 import { ImagemLocal } from './ImagemLocal';
 
 import { useFotoPerfil, useHandle } from '@/data/perfil';
+import { useIdioma } from '@/i18n';
+import { perfilSecao } from '@/i18n/perfilSecao';
 import { borderWidth, radius, useTema } from '@/theme';
 
 /**
@@ -13,13 +15,15 @@ export function FotoPerfil({ tamanho = 40 }: { tamanho?: number }) {
   const { cores } = useTema();
   const foto = useFotoPerfil();
   const handle = useHandle();
+  const { idioma } = useIdioma();
+  const texto = perfilSecao[idioma];
 
   return (
     <Pressable
       onPress={() => router.push('/perfil' as Href)}
       hitSlop={8}
       accessibilityRole="button"
-      accessibilityLabel={handle ? `Seu perfil, @${handle}` : 'Seu perfil: foto e @'}
+      accessibilityLabel={handle ? texto.perfilComHandle(handle) : texto.perfil}
       style={({ pressed }) => [
         styles.circulo,
         {

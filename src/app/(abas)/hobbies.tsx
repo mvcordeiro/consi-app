@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Botao, CabecalhoAba, Filtro, Folha, Icone, ItemFolha, Texto, useAviso, useEspacoBarra } from '@/components';
 import { Aparecer } from '@/components/animacao';
 import { FundoGranulado } from '@/components/fundo/FundoGranulado';
+import { CamadasDeVidro, suportaDesfoqueAndroid } from '@/components/Vidro';
 import {
   AbasHobbies,
   ALTURA_CARD_SUGESTAO,
@@ -18,6 +19,7 @@ import {
 } from '@/components/hobbies';
 import { hobbyInfo, type Atividade, type HobbyId } from '@/data/catalogo';
 import { useHobbies } from '@/data/hobbiesEstado';
+import { useIdioma } from '@/i18n';
 import { borderWidth, radius, space, useTema } from '@/theme';
 
 const MARGEM = space[24];
@@ -34,13 +36,14 @@ const NA_ABA = 3;
  */
 export default function Hobbies() {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   const { top } = useSafeAreaInsets();
   const espacoBarra = useEspacoBarra();
   const h = useHobbies();
   const [aviso, mostrarAviso] = useAviso();
   const acoes = useAcoesAtividade({
-    aoApagar: () => mostrarAviso('Atividade apagada'),
-    aoAgendar: (r) => mostrarAviso(r ? `Lembrete para ${r}` : 'Lembrete removido'),
+    aoApagar: () => mostrarAviso(t('hobbies.apagada')),
+    aoAgendar: (r) => mostrarAviso(r ? t('hobbies.lembretePara', { data: r }) : t('hobbies.lembreteRemovido')),
   });
   const [arrastando, setArrastando] = useState(false);
   // null = "Todos": sugestões de todos os hobbies da pessoa, intercaladas (o filtro padrão).
@@ -105,14 +108,14 @@ export default function Hobbies() {
     h.aceitar(s);
     // Em "Todas" a atividade já aparece; numa aba de hobby, vai para a aba dela.
     setAba((atual) => (atual ? s.hobby : atual));
-    mostrarAviso(`Adicionada em Suas atividades · ${hobbyInfo(s.hobby).nome}`);
+    mostrarAviso(t('hobbies.adicionada', { hobby: hobbyInfo(s.hobby, idioma).nome }));
   };
 
   const apagarArrastando = (id: string) => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     h.apagar(id);
-    mostrarAviso('Atividade apagada', {
-      rotulo: 'Desfazer',
+    mostrarAviso(t('hobbies.apagada'), {
+      rotulo: t('hobbies.desfazer'),
       onPress: () => {
         LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
         h.desfazerApagar();
@@ -131,8 +134,7 @@ export default function Hobbies() {
   if (!h.carregado) return null;
 
   return (
-    <View style={styles.flex}>
-      <FundoGranulado contexto="hobbies" />
+    <CamadasDeVidro fundo={<FundoGranulado contexto="hobbies" capturavel={suportaDesfoqueAndroid} />}>
       <ScrollView
         scrollEnabled={!arrastando}
         showsVerticalScrollIndicator={false}
@@ -143,7 +145,7 @@ export default function Hobbies() {
         {/* Título e filtros ficam acima da pilha: o card que sai sobe por trás deles. */}
         <View style={styles.acima}>
           <Aparecer atraso={100}>
-            <Texto estilo="Títulos/Grande">Para você</Texto>
+            <Texto estilo="Títulos/Grande">{t('hobbies.paraVoce')}</Texto>
           </Aparecer>
           <Aparecer atraso={200}>
             <ScrollView
@@ -153,7 +155,7 @@ export default function Hobbies() {
               contentContainerStyle={styles.filtros}
             >
               <Filtro
-                rotulo="Todos"
+                rotulo={t('hobbies.todos')}
                 ativo={!hobbyFiltro}
                 onPress={() => setFiltro(null)}
                 icone={(cor) => <Icone nome="blocos" tamanho={16} cor={cor} />}
@@ -161,7 +163,7 @@ export default function Hobbies() {
               {h.hobbies.map((hb) => (
                 <Filtro
                   key={hb}
-                  rotulo={hobbyInfo(hb).nome}
+                  rotulo={hobbyInfo(hb, idioma).nome}
                   ativo={hb === hobbyFiltro}
                   onPress={() => setFiltro(hb)}
                   icone={(cor) => <IconeHobby hobby={hb} caixa={16} cor={cor} />}
@@ -169,7 +171,7 @@ export default function Hobbies() {
               ))}
               {/* Sempre a última etiqueta; tracejada por ser uma ação, não um filtro */}
               <Filtro
-                rotulo="Sugerir atividade"
+                rotulo={t('hobbies.sugerirAtividade')}
                 tracejado
                 onPress={sugerir}
                 iconeDireita={(cor) => <Icone nome="adicionar" tamanho={16} cor={cor} />}
@@ -198,7 +200,7 @@ export default function Hobbies() {
           />
           {pilha.length ? (
             <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.dica}>
-              Arraste para esquerda para ignorar, direita para aceitar.
+              {t('hobbies.arrastarSugestao')}
             </Texto>
           ) : null}
         </Aparecer>
@@ -206,13 +208,13 @@ export default function Hobbies() {
         <View style={styles.atividades}>
           <View style={styles.tituloLinha}>
             <Texto estilo="Títulos/Grande" style={styles.flex}>
-              Suas atividades
+              {t('hobbies.suasAtividades')}
             </Texto>
             <Pressable
               onPress={() => setAdicionar(true)}
               hitSlop={10}
               accessibilityRole="button"
-              accessibilityLabel="Adicionar atividade ou hobby"
+              accessibilityLabel={t('hobbies.adicionarAtividadeOuHobby')}
               style={styles.botaoIcone}
             >
               <Icone nome="adicionar" />
@@ -221,7 +223,7 @@ export default function Hobbies() {
               onPress={irPara.editar}
               hitSlop={10}
               accessibilityRole="button"
-              accessibilityLabel="Gerenciar seus hobbies"
+              accessibilityLabel={t('hobbies.gerenciar')}
               style={styles.botaoIcone}
             >
               <Icone nome="menu-horizontal" />
@@ -253,26 +255,26 @@ export default function Hobbies() {
             )}
             {naAba.length ? (
               <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.centro}>
-                Arraste para esquerda para apagar, direita para finalizar.
+                {t('hobbies.arrastarAtividade')}
               </Texto>
             ) : null}
           </View>
 
-          <Botao rotulo="Ver tudo" corRotulo={cores.text['on-primary']} onPress={() => irPara.atividades(hobbyAba ?? undefined)} />
+          <Botao rotulo={t('hobbies.verTudo')} corRotulo={cores.text['on-primary']} onPress={() => irPara.atividades(hobbyAba ?? undefined)} />
         </View>
       </ScrollView>
       {acoes.folhas}
 
       {/* "+" de Suas atividades: atividade nova (no hobby da aba) ou hobby novo */}
-      <Folha visivel={adicionar} onFechar={() => setAdicionar(false)} titulo="O que você quer adicionar?">
+      <Folha visivel={adicionar} onFechar={() => setAdicionar(false)} titulo={t('hobbies.oQueAdicionar')}>
         <View>
           <ItemFolha
-            rotulo={hobbyAba ? `Nova atividade de ${hobbyInfo(hobbyAba).nome}` : 'Nova atividade'}
+            rotulo={hobbyAba ? t('hobbies.novaAtividadeDe', { hobby: hobbyInfo(hobbyAba, idioma).nome }) : t('hobbies.novaAtividade')}
             icone={(cor) => <Icone nome="lista-tarefas" cor={cor} />}
             onPress={() => depoisDaFolha(() => irPara.criar('privada', hobbyAba ?? undefined))}
           />
           <ItemFolha
-            rotulo="Novo hobby"
+            rotulo={t('hobbies.novo')}
             icone={(cor) => <Icone nome="lampada" cor={cor} />}
             onPress={() => depoisDaFolha(irPara.novoHobby)}
           />
@@ -280,7 +282,7 @@ export default function Hobbies() {
       </Folha>
 
       {aviso}
-    </View>
+    </CamadasDeVidro>
   );
 }
 
@@ -309,24 +311,26 @@ function PilhaVazia({
   onSugerir: () => void;
 }) {
   const { cores } = useTema();
-  const nome = hobby ? hobbyInfo(hobby).nome : null;
+  const { idioma, t } = useIdioma();
+  const nome = hobby ? hobbyInfo(hobby, idioma).nome : null;
+  const descricao = podeRever
+    ? (nome ? t('hobbies.viuTodasDe', { hobby: nome }) : t('hobbies.viuTodas'))
+    : (nome ? t('hobbies.primeiraSugestaoDe', { hobby: nome }) : t('hobbies.primeiraSugestao'));
   return (
     <View style={[styles.vazio, { backgroundColor: cores.vidro.suave, borderColor: cores.vidro.borda }]}>
       {hobby ? <IconeHobby hobby={hobby} caixa={32} /> : <Icone nome="blocos" tamanho={32} />}
       <View style={styles.vazioTextos}>
         <Texto estilo="Títulos/Médio" style={styles.centro}>
-          {podeRever ? 'Por hoje é isso' : 'Ainda não há sugestões aqui'}
+          {t(podeRever ? 'hobbies.porHoje' : 'hobbies.semSugestoes')}
         </Texto>
         <Texto estilo="Texto/Pequeno" cor={cores.text.secondary} style={styles.centro}>
-          {podeRever
-            ? `Você viu todas as sugestões${nome ? ` de ${nome}` : ''}. Novas ideias chegam amanhã.`
-            : `Que tal ser a primeira pessoa a sugerir algo${nome ? ` de ${nome}` : ''}?`}
+          {descricao}
         </Texto>
       </View>
       <View style={styles.botoesVazio}>
-        {podeRever ? <Botao rotulo="Rever as que ignorei" estilo="secundario" onPress={onRever} /> : null}
+        {podeRever ? <Botao rotulo={t('hobbies.reverIgnoradas')} estilo="secundario" onPress={onRever} /> : null}
         <Botao
-          rotulo="Sugerir atividade"
+          rotulo={t('hobbies.sugerirAtividade')}
           estilo="secundario"
           icone={(cor) => <Icone nome="adicionar" tamanho={16} cor={cor} />}
           onPress={onSugerir}
@@ -338,14 +342,15 @@ function PilhaVazia({
 
 function AbaVazia({ hobby, onCriar }: { hobby: HobbyId | null; onCriar: () => void }) {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   return (
     <Pressable onPress={onCriar} accessibilityRole="button" style={[styles.abaVazia, { borderColor: cores.vidro.borda, backgroundColor: cores.vidro.suave }]}>
       <Icone nome="adicionar" />
       <Texto estilo="Títulos/Pequeno" style={styles.centro}>
-        {hobby ? `Nenhuma atividade de ${hobbyInfo(hobby).nome} ainda` : 'Nenhuma atividade ainda'}
+        {hobby ? t('hobbies.semAtividadesDe', { hobby: hobbyInfo(hobby, idioma).nome }) : t('hobbies.semAtividades')}
       </Texto>
       <Texto estilo="Texto/Pequeno" cor={cores.text.secondary} style={styles.centro}>
-        Aceite uma sugestão em Para você ou toque aqui para criar a sua.
+        {t('hobbies.aceiteOuCrie')}
       </Texto>
     </Pressable>
   );

@@ -30,7 +30,9 @@ import {
   sortearFrase,
   type PeriodoFilosofico,
 } from '@/data/frases';
+import { localizarAutor, localizarFrase } from '@/data/frasesTraducoes';
 import { borderWidth, inset, radius, space, useTema } from '@/theme';
+import { useIdioma } from '@/i18n';
 import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 
 import { Aparecer } from '../animacao';
@@ -46,6 +48,7 @@ import { Texto } from '../Texto';
 
 import { FolhaIcone } from './FolhaIcone';
 import { OpcoesTimer } from './OpcoesTimer';
+import { mensagemGrupo, modoGrupo, nomeGrupo, periodoGrupo, textoGrupo } from './textos';
 
 type Props = { inicial: Grupo; novo: boolean };
 
@@ -58,6 +61,8 @@ type Props = { inicial: Grupo; novo: boolean };
  */
 export function EditorGrupo({ inicial, novo }: Props) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const t = (texto: string) => textoGrupo(idioma, texto);
   const [g, setG] = useState<Grupo>(inicial);
   const [folha, setFolha] = useState<'icone' | 'mensagem' | 'apps' | 'desfazer' | 'pausa' | 'intervalo' | null>(null);
   const livre = g.id === ID_LIVRE;
@@ -81,7 +86,7 @@ export function EditorGrupo({ inicial, novo }: Props) {
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.vidro.suave }]} edges={['top', 'bottom', 'left', 'right']}>
       <FundoGranulado contexto="home" />
       <View style={styles.margemTopo}>
-        <CabecalhoVoltar rotulo={novo ? 'Novo grupo' : 'Grupo'} />
+        <CabecalhoVoltar rotulo={t(novo ? 'Novo grupo' : 'Grupo')} />
       </View>
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <ScrollView contentContainerStyle={styles.conteudo} keyboardShouldPersistTaps="handled">
@@ -90,7 +95,7 @@ export function EditorGrupo({ inicial, novo }: Props) {
             <Pressable
               onPress={() => setFolha('icone')}
               accessibilityRole="button"
-              accessibilityLabel="Trocar o ícone do grupo"
+              accessibilityLabel={t('Trocar o ícone do grupo')}
               style={[styles.iconeGrande, { backgroundColor: fundoDoTom(cores, MODOS[g.modo].tom) }]}
             >
               <Icone nome={g.icone} tamanho={32} />
@@ -100,16 +105,16 @@ export function EditorGrupo({ inicial, novo }: Props) {
             </Pressable>
             {livre ? (
               <View style={styles.flex}>
-                <Texto estilo="Títulos/Grande">Livre</Texto>
+                <Texto estilo="Títulos/Grande">{t('Livre')}</Texto>
                 <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
-                  Fixado · os apps que não estão em nenhum grupo
+                  {t('Fixado · os apps que não estão em nenhum grupo')}
                 </Texto>
               </View>
             ) : (
               <View style={styles.flex}>
                 <CampoTexto
-                  rotulo="Nome do grupo"
-                  placeholder="Ex.: Trabalho, Música, Estudos"
+                  rotulo={t('Nome do grupo')}
+                  placeholder={t('Ex.: Trabalho, Música, Estudos')}
                   value={g.nome}
                   onChangeText={(nome) => mudar({ nome })}
                   maxLength={24}
@@ -120,14 +125,14 @@ export function EditorGrupo({ inicial, novo }: Props) {
           </Aparecer>
 
           {/* Regra */}
-          <Secao titulo="Regra" atraso={100}>
+          <Secao titulo={t('Regra')} atraso={100}>
             <View style={styles.lista}>
               {ORDEM_MODOS.map((m) => (
                 <Opcao
                   key={m}
                   ativo={g.modo === m}
-                  titulo={MODOS[m].nome}
-                  descricao={MODOS[m].descricao}
+                  titulo={modoGrupo(idioma, m)}
+                  descricao={modoGrupo(idioma, m, true)}
                   icone={<SeloModo modo={m} />}
                   onPress={() => mudar({ modo: m })}
                 />
@@ -139,27 +144,27 @@ export function EditorGrupo({ inicial, novo }: Props) {
           {g.modo === 'nao-interromper' ? (
             <Aparecer key="nao" style={[styles.nota, { backgroundColor: cores.bg['success-subtle'] }]}>
               <Texto estilo="Texto/Pequeno">
-                Os apps deste grupo abrem direto, sem pausa nem lembretes. Bom para o que te faz bem.
+                {t('Os apps deste grupo abrem direto, sem pausa nem lembretes. Bom para o que te faz bem.')}
               </Texto>
             </Aparecer>
           ) : null}
 
           {g.modo === 'cuidar-tempo' ? (
             <Aparecer key="cuidar" style={styles.blocos}>
-              <Secao titulo="Lembrar a cada" descricao="Uma notificação enquanto você usa os apps deste grupo.">
+              <Secao titulo={t('Lembrar a cada')} descricao={t('Uma notificação enquanto você usa os apps deste grupo.')}>
                 <Chips
                   valores={INTERVALOS}
                   atual={g.intervaloMin}
                   rotulo={(v) => `${v} min`}
                   onEscolher={(intervaloMin) => mudar({ intervaloMin })}
                   extra={{
-                    rotulo: INTERVALOS.includes(g.intervaloMin) ? 'Personalizado' : `${g.intervaloMin} min · editar`,
+                    rotulo: INTERVALOS.includes(g.intervaloMin) ? t('Personalizado') : `${g.intervaloMin} min · ${t('editar')}`,
                     ativo: !INTERVALOS.includes(g.intervaloMin),
                     onPress: () => setFolha('intervalo'),
                   }}
                 />
               </Secao>
-              <Secao titulo="Se você ignorar o lembrete">
+              <Secao titulo={t('Se você ignorar o lembrete')}>
                 <View style={styles.lista}>
                   {(
                     [
@@ -170,8 +175,8 @@ export function EditorGrupo({ inicial, novo }: Props) {
                     <Opcao
                       key={v}
                       ativo={g.aoIgnorar === v}
-                      titulo={titulo}
-                      descricao={descricao}
+                      titulo={t(titulo)}
+                      descricao={t(descricao)}
                       onPress={() => mudar({ aoIgnorar: v })}
                     />
                   ))}
@@ -182,24 +187,24 @@ export function EditorGrupo({ inicial, novo }: Props) {
 
           {comPausa ? (
             <Aparecer key="pausa" style={styles.blocos}>
-              <Secao titulo="Tempo de pausa" descricao="Quanto tempo você espera antes de poder abrir o app.">
+              <Secao titulo={t('Tempo de pausa')} descricao={t('Quanto tempo você espera antes de poder abrir o app.')}>
                 <Chips
                   valores={PAUSAS}
                   atual={g.pausaSegundos}
                   rotulo={(v) => `${v} s`}
                   onEscolher={(pausaSegundos) => mudar({ pausaSegundos })}
                   extra={{
-                    rotulo: PAUSAS.includes(g.pausaSegundos) ? 'Personalizar' : `${g.pausaSegundos} s · editar`,
+                    rotulo: PAUSAS.includes(g.pausaSegundos) ? t('Personalizar') : `${g.pausaSegundos} s · ${t('editar')}`,
                     ativo: !PAUSAS.includes(g.pausaSegundos),
                     onPress: () => setFolha('pausa'),
                   }}
                 />
               </Secao>
-              <Secao titulo="Mensagem da pausa">
+              <Secao titulo={t('Mensagem da pausa')}>
                 <Pressable
                   onPress={() => setFolha('mensagem')}
                   accessibilityRole="button"
-                  accessibilityLabel={`Mensagem da pausa: ${g.mensagemFilosofica ? `frases filosóficas, ${nomeDoPeriodo(g.periodoFilosofico)}` : g.mensagem}. Trocar`}
+                  accessibilityLabel={`${t('Mensagem da pausa')}: ${g.mensagemFilosofica ? `${t('frases filosóficas')}, ${periodoGrupo(idioma, g.periodoFilosofico, nomeDoPeriodo(g.periodoFilosofico))}` : mensagemGrupo(idioma, g.mensagem)}. ${t('Trocar')}`}
                   style={({ pressed }) => [
                     styles.linhaAcao,
                     { backgroundColor: cores.vidro.base, opacity: pressed ? 0.85 : 1 },
@@ -208,11 +213,11 @@ export function EditorGrupo({ inicial, novo }: Props) {
                   <Icone nome="aspas" tamanho={20} />
                   <View style={styles.flex}>
                     <Texto estilo="Texto/Médio">
-                      {g.mensagemFilosofica ? 'Frases filosóficas, uma a cada pausa' : g.mensagem}
+                      {g.mensagemFilosofica ? t('Frases filosóficas, uma a cada pausa') : mensagemGrupo(idioma, g.mensagem)}
                     </Texto>
                     {g.mensagemFilosofica ? (
                       <Texto estilo="Legenda/Pequena" cor={cores.text.secondary}>
-                        {nomeDoPeriodo(g.periodoFilosofico)}
+                        {periodoGrupo(idioma, g.periodoFilosofico, nomeDoPeriodo(g.periodoFilosofico))}
                       </Texto>
                     ) : null}
                   </View>
@@ -226,12 +231,12 @@ export function EditorGrupo({ inicial, novo }: Props) {
           {g.modo !== 'nao-interromper' ? (
             <Aparecer key="timer" style={styles.blocos}>
               <Secao
-                titulo="Timer no app"
-                descricao={
+                titulo={t('Timer no app')}
+                descricao={t(
                   g.modo === 'cuidar-tempo'
                     ? 'Mostra quanto falta para o próximo lembrete enquanto você usa o app.'
-                    : 'Mostra quanto falta do tempo que você escolheu depois da pausa.'
-                }
+                    : 'Mostra quanto falta do tempo que você escolheu depois da pausa.',
+                )}
               >
                 <OpcoesTimer grupo={g} onMudar={mudar} />
               </Secao>
@@ -240,12 +245,12 @@ export function EditorGrupo({ inicial, novo }: Props) {
 
           {/* Aplicativos */}
           <Secao
-            titulo="Aplicativos"
-            descricao={
+            titulo={t('Aplicativos')}
+            descricao={t(
               livre
                 ? 'Os apps sem grupo ficam aqui. Para tirar um app do Livre, adicione-o a outro grupo.'
-                : 'Cada app fica em um grupo só. Os que você tirar daqui voltam para o Livre.'
-            }
+                : 'Cada app fica em um grupo só. Os que você tirar daqui voltam para o Livre.',
+            )}
           >
             <View style={styles.lista}>
               {g.apps.length ? (
@@ -262,7 +267,7 @@ export function EditorGrupo({ inicial, novo }: Props) {
                           onPress={() => mudar({ apps: g.apps.filter((x) => x !== id) })}
                           hitSlop={10}
                           accessibilityRole="button"
-                          accessibilityLabel={`Tirar ${app?.nome ?? id} do grupo`}
+                          accessibilityLabel={idioma === 'en' ? `Remove ${app?.nome ?? id} from group` : idioma === 'es' ? `Quitar ${app?.nome ?? id} del grupo` : `Tirar ${app?.nome ?? id} do grupo`}
                         >
                           <Icone nome="subtrair" tamanho={18} cor={cores.text.secondary} />
                         </Pressable>
@@ -272,12 +277,12 @@ export function EditorGrupo({ inicial, novo }: Props) {
                 })
               ) : (
                 <Texto estilo="Texto/Pequeno" cor={cores.text.tertiary}>
-                  {livre ? 'Todos os seus apps já estão em algum grupo.' : 'Nenhum app neste grupo ainda.'}
+                  {t(livre ? 'Todos os seus apps já estão em algum grupo.' : 'Nenhum app neste grupo ainda.')}
                 </Texto>
               )}
               {livre ? null : (
                 <Botao
-                  rotulo="Adicionar apps"
+                  rotulo={t('Adicionar apps')}
                   estilo="secundario"
                   icone={(cor) => <Icone nome="adicionar" tamanho={20} cor={cor} />}
                   onPress={() => setFolha('apps')}
@@ -295,7 +300,7 @@ export function EditorGrupo({ inicial, novo }: Props) {
             >
               <Icone nome="lixeira" tamanho={18} cor={cores.feedback.error} />
               <Texto estilo="Texto/Botões e rótulos" cor={cores.feedback.error}>
-                Desfazer grupo
+                {t('Desfazer grupo')}
               </Texto>
             </Pressable>
           )}
@@ -304,7 +309,7 @@ export function EditorGrupo({ inicial, novo }: Props) {
 
       <View style={styles.rodape}>
         <Botao
-          rotulo={novo ? 'Criar grupo' : 'Salvar'}
+          rotulo={t(novo ? 'Criar grupo' : 'Salvar')}
           corRotulo={cores.text['on-primary']}
           estado={nomeValido ? 'normal' : 'desabilitado'}
           onPress={salvar}
@@ -365,12 +370,12 @@ export function EditorGrupo({ inicial, novo }: Props) {
       <Folha
         visivel={folha === 'desfazer'}
         onFechar={() => setFolha(null)}
-        titulo="Desfazer este grupo?"
-        descricao={`O grupo ${g.nome} some e os apps dele voltam para o Livre, com a regra do Livre.`}
+        titulo={t('Desfazer este grupo?')}
+        descricao={idioma === 'en' ? `The group ${g.nome} will be deleted and its apps will return to Ungrouped with its rule.` : idioma === 'es' ? `El grupo ${g.nome} desaparecerá y sus apps volverán a Sin grupo con su regla.` : `O grupo ${g.nome} some e os apps dele voltam para o Livre, com a regra do Livre.`}
       >
         <View style={styles.lista}>
-          <Botao rotulo="Desfazer grupo" estado="erro" onPress={desfazer} />
-          <Botao rotulo="Cancelar" estilo="secundario" onPress={() => setFolha(null)} />
+          <Botao rotulo={t('Desfazer grupo')} estado="erro" onPress={desfazer} />
+          <Botao rotulo={t('Cancelar')} estilo="secundario" onPress={() => setFolha(null)} />
         </View>
       </Folha>
     </SafeAreaView>
@@ -495,24 +500,26 @@ function Chips({
 /** Prévia (só visual) da tela de pausa: o rótulo acima do quadro, e nele a contagem e a mensagem. */
 function PreviaPausa({ grupo }: { grupo: Grupo }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
   // Com as frases filosóficas, a prévia mostra uma do período escolhido (outra a cada troca).
   const periodo = grupo.periodoFilosofico ?? null;
   const exemplo = useMemo(() => sortearFrase(periodo), [periodo]);
+  const exemploLocalizado = localizarFrase(exemplo, idioma);
   return (
     <View style={styles.previaBloco}>
     <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-      PRÉVIA DA PAUSA
+      {textoGrupo(idioma, 'PRÉVIA DA PAUSA')}
     </Texto>
     <View style={[styles.previa, { backgroundColor: cores.vidro.suave, borderColor: cores.border.subtle }]}>
       <View style={[styles.contagem, { borderColor: cores.vidro.borda }]}>
         <Texto estilo="Títulos/Médio">{grupo.pausaSegundos}s</Texto>
       </View>
       <Texto estilo="Títulos/Médio" style={styles.centro}>
-        {grupo.mensagemFilosofica ? exemplo.texto : grupo.mensagem}
+        {grupo.mensagemFilosofica ? exemploLocalizado.texto : mensagemGrupo(idioma, grupo.mensagem)}
       </Texto>
       {grupo.mensagemFilosofica ? (
         <Texto estilo="Legenda/Pequena" cor={cores.text.secondary} style={styles.centro}>
-          {exemplo.autor}
+          {exemploLocalizado.autor}
         </Texto>
       ) : null}
     </View>
@@ -533,6 +540,8 @@ function FolhaPausa({
   onEscolher: (s: number) => void;
 }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const t = (texto: string) => textoGrupo(idioma, texto);
   const [valor, setValor] = useState(atual);
   const [aberta, setAberta] = useState(visivel);
   if (visivel !== aberta) {
@@ -545,8 +554,8 @@ function FolhaPausa({
     <Folha
       visivel={visivel}
       onFechar={onFechar}
-      titulo="Tempo de pausa"
-      descricao={`Quanto tempo você espera antes de abrir o app. No mínimo ${PAUSA_MINIMA} segundos.`}
+      titulo={t('Tempo de pausa')}
+      descricao={idioma === 'en' ? `How long you wait before opening the app. At least ${PAUSA_MINIMA} seconds.` : idioma === 'es' ? `Cuánto esperas antes de abrir la app. Como mínimo ${PAUSA_MINIMA} segundos.` : `Quanto tempo você espera antes de abrir o app. No mínimo ${PAUSA_MINIMA} segundos.`}
     >
       <View style={styles.seletor}>
         {[-5, -1].map((d) => (
@@ -555,7 +564,7 @@ function FolhaPausa({
             onPress={() => somar(d)}
             disabled={valor <= PAUSA_MINIMA}
             accessibilityRole="button"
-            accessibilityLabel={`Menos ${-d} segundos`}
+            accessibilityLabel={`${t('Menos')} ${-d} ${t('segundos')}`}
             style={[styles.passoPausa, { backgroundColor: cores.vidro.suave, opacity: valor <= PAUSA_MINIMA ? 0.4 : 1 }]}
           >
             <Texto estilo="Texto/Botões e rótulos">{d}</Texto>
@@ -570,14 +579,14 @@ function FolhaPausa({
             onPress={() => somar(d)}
             disabled={valor >= PAUSA_MAXIMA}
             accessibilityRole="button"
-            accessibilityLabel={`Mais ${d} segundos`}
+            accessibilityLabel={`${t('Mais')} ${d} ${t('segundos')}`}
             style={[styles.passoPausa, { backgroundColor: cores.vidro.suave, opacity: valor >= PAUSA_MAXIMA ? 0.4 : 1 }]}
           >
             <Texto estilo="Texto/Botões e rótulos">+{d}</Texto>
           </Pressable>
         ))}
       </View>
-      <Botao rotulo={`Usar ${rotulo}`} onPress={() => onEscolher(valor)} />
+      <Botao rotulo={`${t('Usar')} ${rotulo}`} onPress={() => onEscolher(valor)} />
     </Folha>
   );
 }
@@ -595,6 +604,8 @@ function FolhaIntervalo({
   onEscolher: (min: number) => void;
 }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const t = (texto: string) => textoGrupo(idioma, texto);
   const [valor, setValor] = useState(atual);
   const [aberta, setAberta] = useState(visivel);
   if (visivel !== aberta) {
@@ -607,8 +618,8 @@ function FolhaIntervalo({
     <Folha
       visivel={visivel}
       onFechar={onFechar}
-      titulo="Lembrar a cada"
-      descricao={`De ${INTERVALO_MINIMO} minuto a ${INTERVALO_MAXIMO / 60} horas entre um lembrete e outro.`}
+      titulo={t('Lembrar a cada')}
+      descricao={idioma === 'en' ? `From ${INTERVALO_MINIMO} minute to ${INTERVALO_MAXIMO / 60} hours between reminders.` : idioma === 'es' ? `De ${INTERVALO_MINIMO} minuto a ${INTERVALO_MAXIMO / 60} horas entre recordatorios.` : `De ${INTERVALO_MINIMO} minuto a ${INTERVALO_MAXIMO / 60} horas entre um lembrete e outro.`}
     >
       <View style={styles.seletor}>
         {[-5, -1].map((d) => (
@@ -617,7 +628,7 @@ function FolhaIntervalo({
             onPress={() => somar(d)}
             disabled={valor <= INTERVALO_MINIMO}
             accessibilityRole="button"
-            accessibilityLabel={`Menos ${-d} ${d === -1 ? 'minuto' : 'minutos'}`}
+            accessibilityLabel={`${t('Menos')} ${-d} ${t(d === -1 ? 'minuto' : 'minutos')}`}
             style={[styles.passoPausa, { backgroundColor: cores.vidro.suave, opacity: valor <= INTERVALO_MINIMO ? 0.4 : 1 }]}
           >
             <Texto estilo="Texto/Botões e rótulos">{d}</Texto>
@@ -632,14 +643,14 @@ function FolhaIntervalo({
             onPress={() => somar(d)}
             disabled={valor >= INTERVALO_MAXIMO}
             accessibilityRole="button"
-            accessibilityLabel={`Mais ${d} ${d === 1 ? 'minuto' : 'minutos'}`}
+            accessibilityLabel={`${t('Mais')} ${d} ${t(d === 1 ? 'minuto' : 'minutos')}`}
             style={[styles.passoPausa, { backgroundColor: cores.vidro.suave, opacity: valor >= INTERVALO_MAXIMO ? 0.4 : 1 }]}
           >
             <Texto estilo="Texto/Botões e rótulos">+{d}</Texto>
           </Pressable>
         ))}
       </View>
-      <Botao rotulo={`Usar ${rotulo}`} onPress={() => onEscolher(valor)} />
+      <Botao rotulo={`${t('Usar')} ${rotulo}`} onPress={() => onEscolher(valor)} />
     </Folha>
   );
 }
@@ -663,6 +674,8 @@ function FolhaMensagem({
   onEscolher: (m: string | null, periodo?: PeriodoFilosofico | null) => void;
 }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const t = (texto: string) => textoGrupo(idioma, texto);
   const propria = MENSAGENS_PRONTAS.includes(atual) ? '' : atual;
   const [texto, setTexto] = useState(propria);
   // Menu dos períodos (aberto pelo "•••" das frases); fecha sempre que a folha reabre.
@@ -673,20 +686,20 @@ function FolhaMensagem({
     if (visivel) setPeriodos(false);
   }
   const descricaoFrases = filosofica
-    ? `${nomeDoPeriodo(periodo)} · uma frase diferente a cada pausa`
-    : 'Uma frase diferente a cada pausa. Toque em ••• para escolher o período.';
+    ? `${periodoGrupo(idioma, periodo, nomeDoPeriodo(periodo))} · ${t('uma frase diferente a cada pausa')}`
+    : t('Uma frase diferente a cada pausa. Toque em ••• para escolher o período.');
   return (
     <Folha
       visivel={visivel}
       onFechar={onFechar}
-      titulo="Mensagem da pausa"
-      descricao="Aparece na pausa, antes de abrir o app."
+      titulo={t('Mensagem da pausa')}
+      descricao={t('Aparece na pausa, antes de abrir o app.')}
     >
       <ScrollView style={styles.listaMensagens} keyboardShouldPersistTaps="handled">
       <View style={styles.lista}>
         <Opcao
           ativo={filosofica}
-          titulo="Frases filosóficas"
+          titulo={t('Frases filosóficas')}
           descricao={descricaoFrases}
           icone={<Icone nome="aspas" tamanho={20} />}
           fundo={cores.vidro.base}
@@ -696,7 +709,7 @@ function FolhaMensagem({
               onPress={() => setPeriodos((v) => !v)}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel="Escolher o período das frases"
+              accessibilityLabel={t('Escolher o período das frases')}
               accessibilityState={{ expanded: periodos }}
               style={({ pressed }) => [
                 styles.botaoMais,
@@ -710,19 +723,19 @@ function FolhaMensagem({
         {periodos ? (
           <Aparecer style={[styles.menuPeriodos, { backgroundColor: cores.vidro.suave, borderColor: cores.border.subtle }]}>
             <Texto estilo="Legenda/Pequena" cor={cores.text.secondary} style={styles.menuTitulo}>
-              PERÍODO DAS FRASES
+              {t('PERÍODO DAS FRASES')}
             </Texto>
             <ItemPeriodo
-              titulo="Todos os períodos"
-              descricao={`${frasesDoPeriodo(null).length} frases, de Heráclito a Camus`}
+              titulo={t('Todos os períodos')}
+              descricao={idioma === 'en' ? `${frasesDoPeriodo(null).length} quotes, from Heraclitus to Camus` : idioma === 'es' ? `${frasesDoPeriodo(null).length} frases, de Heráclito a Camus` : `${frasesDoPeriodo(null).length} frases, de Heráclito a Camus`}
               ativo={filosofica && !periodo}
               onPress={() => onEscolher(null, null)}
             />
             {PERIODOS.map((p) => (
               <ItemPeriodo
                 key={p.id}
-                titulo={p.nome}
-                descricao={`${p.quando} · ${autoresDoPeriodo(p.id).join(', ')}…`}
+                titulo={periodoGrupo(idioma, p.id, p.nome)}
+                descricao={`${periodoGrupo(idioma, p.id, p.quando, true)} · ${autoresDoPeriodo(p.id).map((autor) => localizarAutor(autor, idioma)).join(', ')}…`}
                 ativo={filosofica && periodo === p.id}
                 onPress={() => onEscolher(null, p.id)}
               />
@@ -730,17 +743,17 @@ function FolhaMensagem({
           </Aparecer>
         ) : null}
         {MENSAGENS_PRONTAS.map((m) => (
-          <Opcao key={m} ativo={!filosofica && m === atual} titulo={m} descricao="" fundo={cores.vidro.base} onPress={() => onEscolher(m)} />
+          <Opcao key={m} ativo={!filosofica && m === atual} titulo={mensagemGrupo(idioma, m)} descricao="" fundo={cores.vidro.base} onPress={() => onEscolher(m)} />
         ))}
         <CampoTexto
-          rotulo="Ou escreva a sua"
-          placeholder="Ex.: Lembra do que você combinou com você?"
+          rotulo={t('Ou escreva a sua')}
+          placeholder={t('Ex.: Lembra do que você combinou com você?')}
           value={texto}
           onChangeText={setTexto}
           maxLength={80}
         />
         <Botao
-          rotulo="Usar minha mensagem"
+          rotulo={t('Usar minha mensagem')}
           estilo="secundario"
           estado={texto.trim() ? 'normal' : 'desabilitado'}
           onPress={() => texto.trim() && onEscolher(texto.trim())}
@@ -798,6 +811,8 @@ function FolhaApps({
   onConfirmar: (apps: string[]) => void;
 }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const t = (texto: string) => textoGrupo(idioma, texto);
   const todos = useApps();
   const [escolhidos, setEscolhidos] = useState(grupo.apps);
   const [busca, setBusca] = useState('');
@@ -822,21 +837,21 @@ function FolhaApps({
   const lista = termo ? ordem.filter((a) => a.nome.toLocaleLowerCase('pt-BR').includes(termo)) : ordem;
   const acompanhados = new Set(appsAcompanhados());
   return (
-    <Folha visivel={visivel} onFechar={onFechar} titulo="Aplicativos" descricao="Cada app fica em um grupo só.">
+    <Folha visivel={visivel} onFechar={onFechar} titulo={t('Aplicativos')} descricao={t('Cada app fica em um grupo só.')}>
       {comAppsDoAparelho ? (
-        <CampoTexto value={busca} onChangeText={setBusca} placeholder="Buscar app" acessibilidade="Buscar app" />
+        <CampoTexto value={busca} onChangeText={setBusca} placeholder={t('Buscar app')} acessibilidade={t('Buscar app')} />
       ) : null}
       <ScrollView style={styles.listaApps} keyboardShouldPersistTaps="handled">
         <View style={styles.lista}>
           {!todos.length ? (
             <Texto estilo="Texto/Pequeno" cor={cores.text.tertiary}>
-              Carregando os apps do celular…
+              {t('Carregando os apps do celular…')}
             </Texto>
           ) : null}
           {lista.map((a) => {
             const marcado = escolhidos.includes(a.id);
             const outro = grupoDoApp(a.id, grupo.id);
-            const ondeFica = acompanhados.has(a.id) ? 'No Livre' : 'Sem pausa';
+            const ondeFica = t(acompanhados.has(a.id) ? 'No Livre' : 'Sem pausa');
             return (
               <Pressable
                 key={a.id}
@@ -856,7 +871,7 @@ function FolhaApps({
                 <View style={styles.flex}>
                   <Texto estilo="Texto/Médio">{a.nome}</Texto>
                   <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-                    {outro ? (marcado ? `Sai de ${outro.nome}` : `Em ${outro.nome}`) : marcado ? 'Neste grupo' : ondeFica}
+                    {outro ? (marcado ? (idioma === 'en' ? `Leaving ${nomeGrupo(idioma, outro)}` : idioma === 'es' ? `Sale de ${nomeGrupo(idioma, outro)}` : `Sai de ${outro.nome}`) : (idioma === 'en' ? `In ${nomeGrupo(idioma, outro)}` : idioma === 'es' ? `En ${nomeGrupo(idioma, outro)}` : `Em ${outro.nome}`)) : marcado ? t('Neste grupo') : ondeFica}
                   </Texto>
                 </View>
                 <View
@@ -877,7 +892,7 @@ function FolhaApps({
       </ScrollView>
       <View style={styles.confirmar}>
         <Botao
-          rotulo={`Confirmar (${escolhidos.length})`}
+          rotulo={`${t('Confirmar')} (${escolhidos.length})`}
           corRotulo={cores.text['on-primary']}
           onPress={() => onConfirmar(escolhidos)}
         />

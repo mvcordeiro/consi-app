@@ -73,7 +73,11 @@ function useFundo(contexto: ContextoFundo, focado: boolean) {
   return { receita: receitaDeFundo(contexto, emocao), mover: focado && appAtivo && !reduzido && !economia };
 }
 
-export function FundoGranulado({ contexto, grao = true }: { contexto: ContextoFundo; grao?: boolean }) {
+export function FundoGranulado({ contexto, grao = true, capturavel = false }: {
+  contexto: ContextoFundo;
+  grao?: boolean;
+  capturavel?: boolean;
+}) {
   const focado = useIsFocused();
   const { modo, cores } = useTema();
   const { receita, mover } = useFundo(contexto, focado);
@@ -113,10 +117,10 @@ export function FundoGranulado({ contexto, grao = true }: { contexto: ContextoFu
     >
       {medidas.largura > 0 && medidas.altura > 0 ? (
         <>
-          <CamadaFundo receita={paleta.atual} modo={modo} mover={mover} grao={grao} {...medidas} />
+          <CamadaFundo receita={paleta.atual} modo={modo} mover={mover} grao={grao} capturavel={capturavel} {...medidas} />
           {paleta.anterior ? (
             <Animated.View style={[StyleSheet.absoluteFill, { opacity: opacidade }]}>
-              <CamadaFundo receita={paleta.anterior} modo={modo} mover={false} grao={grao} {...medidas} />
+              <CamadaFundo receita={paleta.anterior} modo={modo} mover={false} grao={grao} capturavel={capturavel} {...medidas} />
             </Animated.View>
           ) : null}
           <View style={[StyleSheet.absoluteFill, { backgroundColor: cores.bg['gradient-scrim'] }]} />

@@ -15,6 +15,7 @@ import * as Crypto from 'expo-crypto';
 import { AppState, Platform } from 'react-native';
 
 import { ConsiPausa } from '../../modules/consi-pausa';
+import type { Idioma } from '@/i18n/mensagens';
 import { gravarEstado, lerEstado } from './banco';
 import { configDaNuvem } from './nuvem/cliente';
 
@@ -218,8 +219,12 @@ export function registrar(evento: string, props?: Record<string, string | number
 }
 
 // ─── Notificação do último dia (Android, APK versionCode 9 ou mais novo) ─────────
-const TITULO_CONVITE = 'Como foi seu teste com o Consi?';
-const TEXTO_CONVITE = 'Faz 3 dias de teste. Leva uns 6 minutos e as respostas são anônimas.';
+let idiomaConvite: Idioma = 'pt-BR';
+const CONVITE: Record<Idioma, { titulo: string; texto: string }> = {
+  'pt-BR': { titulo: 'Como foi seu teste com o Consi?', texto: 'Faz 3 dias de teste. Leva uns 6 minutos e as respostas são anônimas.' },
+  en: { titulo: 'How was your Consi trial?', texto: 'You have been trying Consi for 3 days. The anonymous survey takes about 6 minutes.' },
+  es: { titulo: '¿Cómo fue tu prueba de Consi?', texto: 'Llevas 3 días probando Consi. La encuesta es anónima y tarda unos 6 minutos.' },
+};
 
 /** Quando a notificação toca: 3 dias depois da primeira abertura, em horário razoável (9h às 21h). */
 function momentoDoConvite(d: Dados) {
@@ -242,10 +247,15 @@ function sincronizarNotificacao(d: Dados) {
     }
     const quando = momentoDoConvite(d);
     // Passou da hora: a folha ao abrir o app faz o convite; a notificação não vem atrasada.
-    if (quando > Date.now()) ConsiPausa.agendarConvitePiloto(quando, TITULO_CONVITE, TEXTO_CONVITE);
+    if (quando > Date.now()) ConsiPausa.agendarConvitePiloto(quando, CONVITE[idiomaConvite].titulo, CONVITE[idiomaConvite].texto);
   } catch {
     // o convite continua pela folha
   }
+}
+
+export function atualizarIdiomaConvitePiloto(idioma: Idioma): void {
+  idiomaConvite = idioma;
+  void pilotoCarregado().then(sincronizarNotificacao).catch(() => {});
 }
 
 let iniciado = false;

@@ -27,7 +27,6 @@ import IconeGrupoApoio from '../../../assets/onboarding/icone-grupo-apoio.svg';
 import IconePessoa from '../../../assets/onboarding/icone-pessoa.svg';
 import IconeSino from '../../../assets/onboarding/icone-sino.svg';
 import IconeTempo from '../../../assets/onboarding/icone-tempo.svg';
-import Logo from '../../../assets/onboarding/logo.svg';
 import PontoNotificacao from '../../../assets/onboarding/ponto-notificacao.svg';
 import RespiracaoAnel1 from '../../../assets/onboarding/respiracao-anel-1.svg';
 import RespiracaoAnel2 from '../../../assets/onboarding/respiracao-anel-2.svg';
@@ -36,7 +35,6 @@ import SetaVoltar from '../../../assets/onboarding/seta-voltar.svg';
 import SplashTraco from '../../../assets/onboarding/splash-traco.svg';
 import SwitchLigado from '../../../assets/onboarding/switch-ligado.svg';
 
-export const textura = require('../../../assets/onboarding/textura.png');
 
 /** Componente de um SVG exportado do Figma, com as cores trocáveis (ver src/svg.d.ts). */
 export type IconeSvg = typeof IconeTempo;
@@ -70,7 +68,6 @@ export {
   IconePessoa,
   IconeSino,
   IconeTempo,
-  Logo,
   PontoNotificacao,
   RespiracaoAnel1,
   RespiracaoAnel2,

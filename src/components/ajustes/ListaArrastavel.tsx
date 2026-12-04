@@ -3,6 +3,8 @@ import { Animated, PanResponder, StyleSheet, View } from 'react-native';
 
 import { ImpactoVibracao, vibrarImpacto, vibrarSelecao } from '@/data/haptica';
 import { radius, space, useTema } from '@/theme';
+import { useIdioma } from '@/i18n';
+import { textoAjustes } from './textosLocais';
 
 
 type Props<T> = {
@@ -117,6 +119,7 @@ function Alca({
   onAcessivel: (para: number) => void;
 }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
   // A posição e os callbacks mudam a cada render; o PanResponder é criado uma vez só.
   const atual = useRef({ indice, total, altura, onInicio, onAlvo, onFim });
   useLayoutEffect(() => {
@@ -162,10 +165,10 @@ function Alca({
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={rotulo}
-      accessibilityHint="Arraste para cima ou para baixo para mudar a ordem."
+      accessibilityHint={textoAjustes(idioma, 'Arraste para cima ou para baixo para mudar a ordem.')}
       accessibilityActions={[
-        { name: 'increment', label: 'Descer' },
-        { name: 'decrement', label: 'Subir' },
+        { name: 'increment', label: textoAjustes(idioma, 'Descer') },
+        { name: 'decrement', label: textoAjustes(idioma, 'Subir') },
       ]}
       onAccessibilityAction={(e) => {
         if (e.nativeEvent.actionName === 'decrement' && indice > 0) onAcessivel(indice - 1);

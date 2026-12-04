@@ -29,6 +29,13 @@ class ConsiPausaModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("ConsiPausa")
 
+    Function("definirIdioma") { idioma: String ->
+      if (idioma in listOf("pt-BR", "en", "es")) {
+        prefs.idioma = idioma
+        Notificacoes.criarCanais(context)
+      }
+    }
+
     // ─── Permissões ─────────────────────────────────────────────────────────
     Function("temAcessoUso") { Uso.temAcesso(context) }
 
@@ -131,6 +138,11 @@ class ConsiPausaModule : Module() {
       p.diarioDias = dias and 0x7F
       p.diarioPerguntas = perguntas
       LembreteDiario.agendar(context)
+    }
+
+    Function("definirTextoLembreteDiario") { titulo: String, perguntas: String ->
+      prefs.diarioTitulo = titulo
+      prefs.diarioPerguntas = perguntas
     }
 
     // ─── Lembretes de atividades ────────────────────────────────────────────

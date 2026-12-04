@@ -6,12 +6,11 @@ import { router, type Href } from 'expo-router';
 
 import { emocaoPorId } from '@/data/emocoes';
 import { temIconePorEmocao } from '@/data/iconeEmocao';
-import { GENEROS, nomeNoEstilo, type Genero } from '@/data/nomesEmocoes';
+import { GENEROS, type Genero } from '@/data/nomesEmocoes';
 import {
   alternarSecao,
   definirPreferencias,
   moverSecao,
-  NOMES_SECOES,
   ordemDasAbas,
   TAMANHOS_TEXTO,
   usePreferencias,
@@ -20,6 +19,7 @@ import {
   type Movimento,
   type TamanhoTexto,
 } from '@/data/preferencias';
+import { useIdioma } from '@/i18n';
 import { borderWidth, radius, space, useTema } from '@/theme';
 
 import { Alternancia } from '../Alternancia';
@@ -86,7 +86,7 @@ function CartaoEscolha({
       ]}
     >
       <View style={[styles.quadro, { backgroundColor: cores.vidro.suave }]}>{children}</View>
-      <Texto estilo="Texto/Botões e rótulos" numberOfLines={1}>
+      <Texto estilo="Texto/Botões e rótulos" numberOfLines={2} style={styles.rotuloCartao}>
         {rotulo}
       </Texto>
       <Radio ativo={ativo} />
@@ -144,22 +144,23 @@ function IconeCelular({ cor }: { cor: string }) {
 /** Escala de 5 marcas para o tamanho do texto, com um exemplo em cima que muda na hora. */
 function TamanhoDoTexto() {
   const { cores } = useTema();
+  const { t } = useIdioma();
   const { tamanhoTexto } = usePreferencias();
   const indice = Math.max(0, TAMANHOS_TEXTO.indexOf(tamanhoTexto));
 
   return (
     <View style={styles.tamanho}>
       <View style={[styles.exemplo, { backgroundColor: cores.vidro.base, borderColor: cores.border.subtle }]}>
-        <Texto estilo="Títulos/Pequeno">Um dia de cada vez</Texto>
+        <Texto estilo="Títulos/Pequeno">{t('personalizar.exemploTitulo')}</Texto>
         <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
-          É assim que os textos do Consi vão aparecer.
+          {t('personalizar.exemploTexto')}
         </Texto>
       </View>
       <EscalaPassos
         quantidade={TAMANHOS_TEXTO.length}
         indice={indice}
         onMudar={(i) => definirPreferencias({ tamanhoTexto: TAMANHOS_TEXTO[i] as TamanhoTexto })}
-        rotulo="Tamanho do texto"
+        rotulo={t('personalizar.tamanho')}
         inicio={
           <Texto estilo="Legenda/Pequena" cor={cores.text.secondary}>
             A
@@ -177,13 +178,6 @@ function TamanhoDoTexto() {
 
 // ─── Abrir o app em: a barra de navegação ───────────────────────────────────
 const ESCOLHIVEIS: AbaInicial[] = ['index', 'hobbies', 'diario'];
-const NOMES_ABAS: Record<string, string> = {
-  index: 'Início',
-  hobbies: 'Hobbies',
-  diario: 'Diário',
-  social: 'Social',
-  ajustes: 'Ajustes',
-};
 
 /**
  * A barra de navegação em miniatura: tocar em Início, Hobbies ou Diário faz dela a aba em que o
@@ -192,6 +186,7 @@ const NOMES_ABAS: Record<string, string> = {
  */
 function AbrirEm() {
   const { cores } = useTema();
+  const { t } = useIdioma();
   const { abaInicial } = usePreferencias();
   const escolher = (a: AbaInicial) => {
     if (a === abaInicial) return;
@@ -212,7 +207,7 @@ function AbrirEm() {
               onPress={() => escolher(aba as AbaInicial)}
               accessibilityRole="radio"
               accessibilityState={{ checked: ativo, disabled: !escolhivel }}
-              accessibilityLabel={NOMES_ABAS[aba]}
+              accessibilityLabel={t(`personalizar.aba.${aba}`)}
               style={[styles.itemBarra, { opacity: escolhivel ? 1 : 0.35 }]}
             >
               <View
@@ -231,7 +226,7 @@ function AbrirEm() {
         })}
       </View>
       <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.centro}>
-        O Consi abre em {NOMES_ABAS[abaInicial]}. Toque em outra aba para trocar.
+        {t('personalizar.abreEmDesc', { aba: t(`personalizar.aba.${abaInicial}`) })}
       </Texto>
     </View>
   );
@@ -243,17 +238,18 @@ function AbrirEm() {
  */
 export function Personalizar() {
   const { cores } = useTema();
+  const { t } = useIdioma();
   const prefs = usePreferencias();
   const alegria = emocaoPorId('alegria');
   const corIcone = cores.text.primary;
   const aparencias: [Aparencia, string, ReactNode][] = [
-    ['sistema', 'Do celular', <IconeCelular key="s" cor={corIcone} />],
-    ['light', 'Claro', <IconeSol key="l" cor={corIcone} />],
-    ['dark', 'Escuro', <IconeLua key="d" cor={corIcone} />],
+    ['sistema', t('personalizar.sistema'), <IconeCelular key="s" cor={corIcone} />],
+    ['light', t('personalizar.claro'), <IconeSol key="l" cor={corIcone} />],
+    ['dark', t('personalizar.escuro'), <IconeLua key="d" cor={corIcone} />],
   ];
   return (
     <View>
-      <Ajuste titulo="Aparência" icone="pincel">
+      <Ajuste titulo={t('personalizar.aparencia')} icone="pincel">
         <View style={styles.lado} accessibilityRole="radiogroup">
           {aparencias.map(([v, rotulo, icone]) => (
             <CartaoEscolha key={v} rotulo={rotulo} ativo={prefs.aparencia === v} onPress={() => definirPreferencias({ aparencia: v })}>
@@ -265,18 +261,18 @@ export function Personalizar() {
 
       <Divisoria />
 
-      <Ajuste titulo="Tamanho do texto" icone="tamanho-fonte">
+      <Ajuste titulo={t('personalizar.tamanho')} icone="tamanho-fonte">
         <TamanhoDoTexto />
       </Ajuste>
 
       <Divisoria />
 
-      <Ajuste titulo="Reduzir movimento" icone="pedestre" descricao="Balões parados e transições mais curtas.">
+      <Ajuste titulo={t('personalizar.movimento')} icone="pedestre" descricao={t('personalizar.movimentoDesc')}>
         <Opcoes<Movimento>
           lista={[
-            ['sistema', 'Do celular'],
-            ['reduzido', 'Ligado'],
-            ['normal', 'Desligado'],
+            ['sistema', t('personalizar.sistema')],
+            ['reduzido', t('personalizar.ligado')],
+            ['normal', t('personalizar.desligado')],
           ]}
           atual={prefs.movimento}
           onEscolher={(movimento) => definirPreferencias({ movimento })}
@@ -286,22 +282,21 @@ export function Personalizar() {
       <Divisoria />
 
       <Ajuste
-        titulo="Vibração"
-       
-        descricao="Toques leves ao arrastar, revelar drops e confirmar."
+        titulo={t('personalizar.vibracao')}
+        descricao={t('personalizar.vibracaoDesc')}
         acessorio={
-          <Alternancia rotulo="Vibração" ligado={prefs.vibracao} onMudar={(vibracao) => definirPreferencias({ vibracao })} />
+          <Alternancia rotulo={t('personalizar.vibracao')} ligado={prefs.vibracao} onMudar={(vibracao) => definirPreferencias({ vibracao })} />
         }
       />
 
       <Divisoria />
 
       <Ajuste
-        titulo="Como a gente se refere a você"
-        descricao={`Muda o jeito dos nomes das emoções: "${nomeNoEstilo('padrao', 'empolgacao', prefs.genero)}".`}
+        titulo={t('personalizar.genero')}
+        descricao={t('personalizar.generoDesc', { exemplo: t(`personalizar.exemplo.${prefs.genero}`) })}
       >
         <Opcoes
-          lista={GENEROS.map((g): [Genero, string] => [g.id, g.nome])}
+          lista={GENEROS.map((g): [Genero, string] => [g.id, t(`personalizar.genero.${g.id}`)])}
           atual={prefs.genero}
           onEscolher={(genero) => definirPreferencias({ genero })}
         />
@@ -310,9 +305,9 @@ export function Personalizar() {
       <Divisoria />
 
       <LinhaLink
-        titulo="Nomes das emoções"
+        titulo={t('personalizar.nomes')}
         icone="rosto-positivo"
-        descricao="Troque o nome que aparece em cada emoção."
+        descricao={t('personalizar.nomesDesc')}
         onPress={() => router.push('/ajustes/emocoes' as Href)}
       />
 
@@ -320,8 +315,8 @@ export function Personalizar() {
 
       <>
           <Ajuste
-            titulo="Ícone do app"
-            descricao={temIconePorEmocao ? undefined : 'A troca do ícone vale no app instalado no Android.'}
+            titulo={t('personalizar.icone')}
+            descricao={temIconePorEmocao ? undefined : t('personalizar.iconeDesc')}
           >
             <View style={styles.lado} accessibilityRole="radiogroup">
               <CartaoEscolha
@@ -332,7 +327,7 @@ export function Personalizar() {
                 <Image source={iconeConsi} style={styles.iconeApp} />
               </CartaoEscolha>
               <CartaoEscolha
-                rotulo="Sua emoção"
+                rotulo={t('personalizar.suaEmocao')}
                 ativo={prefs.iconePorEmocao}
                 onPress={() => definirPreferencias({ iconePorEmocao: true })}
               >
@@ -348,7 +343,7 @@ export function Personalizar() {
           <Divisoria />
       </>
 
-      <Ajuste titulo="Abrir o app em">
+      <Ajuste titulo={t('personalizar.abreEm')}>
         <AbrirEm />
       </Ajuste>
     </View>
@@ -360,35 +355,36 @@ const ALTURA_LINHA = 56;
 /** Ajustes → Seções do Início: mostrar/esconder e arrastar para mudar a ordem. */
 export function SecoesInicio({ onArrastando }: { onArrastando: (a: boolean) => void }) {
   const { cores } = useTema();
+  const { t } = useIdioma();
   const { secoesHome } = usePreferencias();
   const visiveis = secoesHome.filter((s) => s.visivel).length;
   return (
     <View>
       <Ajuste
-        titulo="Seções do Início"
+        titulo={t('personalizar.secoes')}
         icone="reordenar"
-        descricao={`Escolha o que aparece abaixo das emoções. Arraste para mudar a ordem. ${visiveis} de ${secoesHome.length} visíveis.`}
+        descricao={t('personalizar.secoesDesc', { visiveis, total: secoesHome.length })}
       />
       <ListaArrastavel
         itens={secoesHome}
         chave={(s) => s.id}
         altura={ALTURA_LINHA}
-        rotuloAlca={(s) => `Reordenar ${NOMES_SECOES[s.id]}`}
+        rotuloAlca={(s) => t('personalizar.reordenar', { secao: t(`personalizar.secao.${s.id}`) })}
         onMover={(s, para) => moverSecao(s.id, para)}
         onArrastando={onArrastando}
         renderizar={(s) => (
           <>
             <View style={styles.flex}>
               <Texto estilo="Texto/Botões e rótulos" cor={s.visivel ? cores.text.primary : cores.text.tertiary}>
-                {NOMES_SECOES[s.id]}
+                {t(`personalizar.secao.${s.id}`)}
               </Texto>
               {!s.visivel ? (
                 <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-                  Escondida
+                  {t('personalizar.escondida')}
                 </Texto>
               ) : null}
             </View>
-            <Alternancia rotulo={`Mostrar ${NOMES_SECOES[s.id]}`} ligado={s.visivel} onMudar={() => alternarSecao(s.id)} />
+            <Alternancia rotulo={t('personalizar.mostrar', { secao: t(`personalizar.secao.${s.id}`) })} ligado={s.visivel} onMudar={() => alternarSecao(s.id)} />
           </>
         )}
       />
@@ -411,6 +407,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: borderWidth.thick,
   },
+  rotuloCartao: { textAlign: 'center' },
   quadro: {
     alignSelf: 'stretch',
     aspectRatio: 1.25,

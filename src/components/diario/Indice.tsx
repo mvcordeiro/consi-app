@@ -3,6 +3,9 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { emocaoPorId, useNomesEmocoes } from '@/data/emocoes';
 import { DIAS_CURTOS, diasAtras, hora, MESES, type Momento } from '@/data/momentos';
+import { nomeDaEmocaoNoIdioma } from '@/data/nomesEmocoesTextos';
+import { useIdioma, type Idioma } from '@/i18n';
+import { formatos } from '@/i18n/formatos';
 import { borderWidth, radius, space, useTema } from '@/theme';
 
 import { IconeLupa } from '../home/assets';
@@ -16,23 +19,24 @@ import { Premo } from './Premo';
  */
 export function BuscaDiario({ onPress, onControles }: { onPress: () => void; onControles: () => void }) {
   const { cores } = useTema();
+  const { t } = useIdioma();
   return (
     <View style={styles.linhaBusca}>
       <Pressable
         onPress={onPress}
         accessibilityRole="search"
-        accessibilityLabel="Buscar no diário"
+        accessibilityLabel={t('diario.buscar')}
         style={({ pressed }) => [styles.busca, { backgroundColor: cores.vidro.base, opacity: pressed ? 0.85 : 1 }]}
       >
         <IconeLupa width={18.8} height={20} corTraco={cores.icon.primary} />
         <Texto estilo="Texto/Pequeno" cor={cores.text.tertiary} numberOfLines={1} style={styles.flex}>
-          Buscar palavras, pessoas, lugares
+          {t('diario.buscarDesc')}
         </Texto>
       </Pressable>
       <Pressable
         onPress={onControles}
         accessibilityRole="button"
-        accessibilityLabel="Como ver o diário"
+        accessibilityLabel={t('diario.visao')}
         style={({ pressed }) => [styles.controles, { backgroundColor: cores.vidro.base, opacity: pressed ? 0.85 : 1 }]}
       >
         <Icone nome="controles-verticais" />
@@ -74,9 +78,13 @@ export function LinhaFiltros({ children }: { children: ReactNode }) {
 }
 
 /** "22:44" hoje, "ter" nesta semana, "12 nov" antes. */
-function quandoNoIndice(em: number) {
+function quandoNoIndice(em: number, idioma: Idioma) {
   const n = diasAtras(em);
   const d = new Date(em);
+  if (idioma !== 'pt-BR') {
+    const data = formatos[idioma];
+    return (n === 0 ? data.hora : n < 7 ? data.semanaCurta : data.diaCurto).format(d);
+  }
   if (n === 0) return hora(em);
   if (n < 7) return DIAS_CURTOS[d.getDay()];
   return `${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`;
@@ -89,14 +97,17 @@ function quandoNoIndice(em: number) {
  */
 export function ItemIndice({ momento, recente, onPress }: { momento: Momento; recente?: boolean; onPress: () => void }) {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   useNomesEmocoes();
-  const nome = emocaoPorId(momento.id)?.nome ?? 'Momento';
-  const resumo = momento.texto?.trim() || (momento.anexos?.length ? 'Momento com anexos' : 'Check-in sem texto. Toque para escrever.');
+  const emocao = emocaoPorId(momento.id);
+  const nome = emocao ? nomeDaEmocaoNoIdioma(emocao, idioma) : t('diario.momento');
+  const resumo = momento.texto?.trim() || t(momento.anexos?.length ? 'diario.comAnexo' : 'diario.semTexto');
+  const quando = quandoNoIndice(momento.em, idioma);
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${nome}, ${quandoNoIndice(momento.em)}. ${resumo}`}
+      accessibilityLabel={`${nome}, ${quando}. ${resumo}`}
       style={({ pressed }) => [styles.item, { opacity: pressed ? 0.7 : 1 }]}
     >
       <Premo id={momento.id} tamanho={48} />
@@ -106,7 +117,7 @@ export function ItemIndice({ momento, recente, onPress }: { momento: Momento; re
             {nome}
           </Texto>
           <Texto estilo="Legenda/Pequena" cor={recente ? cores.text.accent : cores.text.tertiary}>
-            {quandoNoIndice(momento.em)}
+            {quando}
           </Texto>
         </View>
         <Texto
@@ -144,17 +155,18 @@ export function ComeceAEscrever({
   onFoto: () => void;
 }) {
   const { cores } = useTema();
+  const { t } = useIdioma();
   return (
     <View style={[styles.comece, { backgroundColor: cores.vidro.base }]}>
       <Pressable onPress={onEscrever} accessibilityRole="button" style={styles.flex}>
         <Texto estilo="Texto/Médio" cor={cores.text.tertiary}>
-          Comece a escrever
+          {t('diario.escrever')}
         </Texto>
       </Pressable>
-      <Pressable onPress={onAudio} hitSlop={8} accessibilityRole="button" accessibilityLabel="Gravar áudio">
+      <Pressable onPress={onAudio} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('diario.gravarAudio')}>
         <Icone nome="microfone" cor={cores.text.tertiary} />
       </Pressable>
-      <Pressable onPress={onFoto} hitSlop={8} accessibilityRole="button" accessibilityLabel="Adicionar foto">
+      <Pressable onPress={onFoto} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('diario.adicionarFoto')}>
         <Icone nome="camera" cor={cores.text.tertiary} />
       </Pressable>
     </View>

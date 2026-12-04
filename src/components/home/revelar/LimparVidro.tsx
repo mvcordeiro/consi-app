@@ -2,9 +2,11 @@ import { useId, useMemo, useRef, useState } from 'react';
 import { Animated, PanResponder, Platform, StyleSheet, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Defs, G, Mask, Path, Rect } from 'react-native-svg';
 
+import { useIdioma } from '@/i18n';
 import { duration, useTema } from '@/theme';
 
 import { Texto } from '../../Texto';
+import { textosInteracoes } from '../textosInteracoes';
 import { Casca, Convite, vibrar, type PropsMecanica } from './comum';
 
 const nativo = Platform.OS !== 'web';
@@ -22,6 +24,7 @@ const CELULA = 24;
  */
 export function LimparVidro({ onRevelar, onArrastando, hobbyPrevia }: PropsMecanica) {
   const { cores } = useTema();
+  const texto = textosInteracoes[useIdioma().idioma];
   const idMascara = `vidro-${useId().replace(/:/g, '')}`;
   const [tam, setTam] = useState({ w: 0, h: 0 });
   const [tracos, setTracos] = useState<string[]>([]);
@@ -143,8 +146,8 @@ export function LimparVidro({ onRevelar, onArrastando, hobbyPrevia }: PropsMecan
         style={[StyleSheet.absoluteFill, { opacity: neblina }]}
         accessible
         accessibilityRole="adjustable"
-        accessibilityLabel="Card embaçado. Passe o dedo para limpar e revelar o drop"
-        accessibilityActions={[{ name: 'activate', label: 'Revelar drop' }]}
+        accessibilityLabel={texto.vidroAcessivel}
+        accessibilityActions={[{ name: 'activate', label: texto.revelar }]}
         onAccessibilityAction={onRevelar}
       >
         {tam.w > 0 ? (
@@ -179,10 +182,10 @@ export function LimparVidro({ onRevelar, onArrastando, hobbyPrevia }: PropsMecan
         ) : null}
         <Animated.View pointerEvents="none" style={[styles.dica, { opacity: dica }]}>
           <Texto estilo="Títulos/Médio" style={styles.centro}>
-            Seu próximo drop está embaçado.
+            {texto.vidroTitulo}
           </Texto>
           <Texto estilo="Texto/Pequeno" style={styles.centro}>
-            Passe o dedo no vidro para limpar e ver o que tem por baixo.
+            {texto.vidroInstrucao}
           </Texto>
         </Animated.View>
       </Animated.View>

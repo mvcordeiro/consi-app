@@ -5,7 +5,6 @@ import Engrenagem from '../../../assets/hobbies/engrenagem.svg';
 import FiltrarMusicas16 from '../../../assets/hobbies/filtrar-musicas-16.svg';
 import FiltrarMusicas from '../../../assets/hobbies/filtrar-musicas.svg';
 import Lixeira from '../../../assets/hobbies/lixeira.svg';
-import LogoConsi from '../../../assets/hobbies/logo-consi.svg';
 import MenuHorizontal from '../../../assets/hobbies/menu-horizontal.svg';
 import Ponto from '../../../assets/hobbies/ponto.svg';
 import RoloFilme16 from '../../../assets/hobbies/rolo-filme-16.svg';
@@ -44,7 +43,6 @@ export {
   FiltrarMusicas,
   FiltrarMusicas16,
   Lixeira,
-  LogoConsi,
   MenuHorizontal,
   Ponto,
   RoloFilme16,

@@ -2,11 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, PanResponder, Platform, StyleSheet } from 'react-native';
 
 import { emocaoPorId, principais, useNomesEmocoes, type Emocao } from '@/data/emocoes';
+import { nomeDaEmocaoNoIdioma } from '@/data/nomesEmocoesTextos';
 import { useMovimentoReduzido } from '@/data/preferencias';
+import { useIdioma } from '@/i18n';
 import { duration, easing, spaceFixo as space, useCoresSvg } from '@/theme';
 
 import { Texto } from '../Texto';
 import { BalaoEmocao, LADO_BALAO, LADO_SVG_BALAO } from './BalaoEmocao';
+import { textosInteracoes } from './textosInteracoes';
 
 /**
  * Peças da escolha de emoção ("Leve a emoção até aqui"), usadas na hero da Home e no
@@ -239,6 +242,9 @@ export function BalaoArrastavel({
   onMover,
 }: Props) {
   useNomesEmocoes();
+  const { idioma } = useIdioma();
+  const texto = textosInteracoes[idioma];
+  const nome = nomeDaEmocaoNoIdioma(emocao, idioma);
   const svg = useCoresSvg();
   const parado = useMovimentoReduzido();
   const [pan] = useState(() => new Animated.ValueXY({ x: 0, y: 0 }));
@@ -364,11 +370,11 @@ export function BalaoArrastavel({
       {...responder.panHandlers}
       accessible
       accessibilityRole="button"
-      accessibilityLabel={emocao.nome}
-      accessibilityHint="Arraste até a cabeça do boneco para registrar"
+      accessibilityLabel={nome}
+      accessibilityHint={texto.arrastarEmocao}
       accessibilityActions={[
-        { name: 'activate', label: `Registrar ${emocao.nome}` },
-        ...(onSegurar && nomeVariacao ? [{ name: 'longpress', label: `Mostrar ${nomeVariacao}` }] : []),
+        { name: 'activate', label: texto.registrar(nome) },
+        ...(onSegurar && nomeVariacao ? [{ name: 'longpress', label: texto.mostrar(nomeVariacao) }] : []),
       ]}
       onAccessibilityAction={(ev) => (ev.nativeEvent.actionName === 'longpress' ? onSegurar?.() : onSoltarNaCabeca())}
       // na web, passar o cursor também mostra a variação
@@ -413,7 +419,7 @@ export function BalaoArrastavel({
           style={styles.centro}
           numberOfLines={1}
         >
-          {emocao.nome}
+          {nome}
         </Texto>
       </Animated.View>
       <Animated.View
@@ -461,6 +467,8 @@ type PropsEscolha = {
  */
 export function EscolhaEmocoes({ lugares, opacidade, onSelecionar, onSoltar, selecionada, ...comum }: PropsEscolha) {
   const [aberta, setAberta] = useState<string | null>(null);
+  const { idioma } = useIdioma();
+  useNomesEmocoes();
   const [mostrar] = useState(() => new Animated.Value(0));
   const parado = useMovimentoReduzido();
   // um deslocamento por principal (a variação aberta anda junto com a dela)
@@ -514,7 +522,7 @@ export function EscolhaEmocoes({ lugares, opacidade, onSelecionar, onSoltar, sel
             onSelecionar={() => onSelecionar(e.id)}
             onSoltarNaCabeca={() => onSoltar(e)}
             onSegurar={v ? () => setAberta(e.id) : undefined}
-            nomeVariacao={v?.nome}
+            nomeVariacao={v ? nomeDaEmocaoNoIdioma(v, idioma) : undefined}
             fuga={fugas[i]}
             onMover={(p) => mover(i, p)}
             {...comum}

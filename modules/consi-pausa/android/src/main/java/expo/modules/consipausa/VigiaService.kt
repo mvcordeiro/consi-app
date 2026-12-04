@@ -45,9 +45,16 @@ class VigiaService : Service() {
   private var ultimaPausa: Pair<String, Long>? = null
   private var inicios: Set<String> = emptySet()
   private var contagemNaNotificacao: Notificacoes.Contagem? = null
+  private var idiomaAtual = ""
 
   private val passo = object : Runnable {
     override fun run() {
+      val idioma = prefs.idioma
+      if (idioma != idiomaAtual) {
+        idiomaAtual = idioma
+        Notificacoes.atualizarFixa(this@VigiaService, contagemNaNotificacao)
+        bolha.atualizarIdioma()
+      }
       val acesa = (getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
       try {
         tempoDeTela.passo(System.currentTimeMillis(), acesa)
@@ -70,6 +77,7 @@ class VigiaService : Service() {
     prefs = Preferencias(this)
     bolha = Bolha(this) { ocultarBolha(System.currentTimeMillis()) }
     tempoDeTela = TempoDeTela(this, prefs)
+    idiomaAtual = prefs.idioma
     Notificacoes.criarCanais(this)
     inicios = telasIniciais()
   }

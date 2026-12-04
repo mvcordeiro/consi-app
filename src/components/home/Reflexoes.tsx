@@ -2,10 +2,12 @@ import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { alternarResposta, useReflexoes, type Reflexao } from '@/data/reflexoes';
+import { useIdioma } from '@/i18n';
 import { space } from '@/theme';
 
 import { CabecalhoSecao } from '../CabecalhoSecao';
 import { CardReflexao } from './CardReflexao';
+import { traduzirReflexao } from './reflexoesTextos';
 
 const ESPACO = space[12];
 /** Quanto do próximo card aparece na borda, para mostrar que dá para arrastar. */
@@ -32,6 +34,7 @@ export function abrirReflexao(r: Reflexao) {
  */
 export function Reflexoes({ margem }: { margem: number }) {
   const { width } = useWindowDimensions();
+  const { idioma } = useIdioma();
   const reflexoes = useReflexoes();
   if (!reflexoes.length) return null;
 
@@ -40,7 +43,7 @@ export function Reflexoes({ margem }: { margem: number }) {
 
   return (
     <View style={styles.secao}>
-      <CabecalhoSecao titulo="Reflexões" subtitulo="O que o Consi percebeu nos seus dias." espacado />
+      <CabecalhoSecao titulo={idioma === 'en' ? 'Reflections' : idioma === 'es' ? 'Reflexiones' : 'Reflexões'} subtitulo={idioma === 'en' ? 'What Consi noticed about your days.' : idioma === 'es' ? 'Lo que Consi percibió en tus días.' : 'O que o Consi percebeu nos seus dias.'} espacado />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -51,7 +54,7 @@ export function Reflexoes({ margem }: { margem: number }) {
         contentContainerStyle={[styles.trilho, { paddingHorizontal: margem }]}
       >
         {reflexoes.map((r) => (
-          <CardReflexao key={r.id} reflexao={r} largura={largura} onAcao={abrirReflexao} onResponder={(o) => void alternarResposta(o)} />
+          <CardReflexao key={r.id} reflexao={traduzirReflexao(r, idioma)} largura={largura} onAcao={abrirReflexao} onResponder={(o) => void alternarResposta(o)} />
         ))}
       </ScrollView>
     </View>

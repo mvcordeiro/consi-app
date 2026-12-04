@@ -3,15 +3,16 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { CATEGORIAS_ICONES, type Grupo } from '@/data/gruposHome';
 import { radius, space, useTema } from '@/theme';
+import { useIdioma } from '@/i18n';
 
 import { CampoTexto } from '../CampoTexto';
 import { Filtro } from '../Filtro';
 import { Folha } from '../Folha';
 import { Icone, type NomeIcone } from '../Icone';
 import { Texto } from '../Texto';
+import { textoGrupo } from './textos';
+import { nomeDoIcone } from './nomesIcones';
 
-/** Nome legível do ícone para a busca e o leitor de tela ("rosto-positivo" → "rosto positivo"). */
-const nomeDoIcone = (i: NomeIcone) => i.replace(/^hobby-/, '').replace(/-/g, ' ');
 const semAcento = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 const TODOS = 'Todos';
@@ -32,26 +33,28 @@ export function FolhaIcone({
   onEscolher: (i: Grupo['icone']) => void;
 }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const t = (texto: string) => textoGrupo(idioma, texto);
   const [aba, setAba] = useState(TODOS);
   const [busca, setBusca] = useState('');
 
   const icones = useMemo(() => {
     const termo = semAcento(busca.trim());
     const lista = CATEGORIAS_ICONES.filter((c) => aba === TODOS || c.nome === aba).flatMap((c) =>
-      c.icones.map((i) => ({ i, categoria: c.nome })),
+      c.icones.map((i) => ({ i, categoria: t(c.nome) })),
     );
-    const unicos = lista.filter((x, n) => lista.findIndex((y) => y.i === x.i) === n);
-    return termo
-      ? unicos.filter(({ i, categoria }) => semAcento(`${nomeDoIcone(i)} ${categoria}`).includes(termo))
-      : unicos;
-  }, [aba, busca]);
+    const filtrados = termo
+      ? lista.filter(({ i, categoria }) => semAcento(`${nomeDoIcone(idioma, i)} ${categoria}`).includes(termo))
+      : lista;
+    return filtrados.filter((x, n) => filtrados.findIndex((y) => y.i === x.i) === n);
+  }, [aba, busca, idioma]);
 
   return (
-    <Folha visivel={visivel} onFechar={onFechar} titulo="Ícone do grupo">
-      <CampoTexto value={busca} onChangeText={setBusca} placeholder="Buscar ícone" acessibilidade="Buscar ícone" />
+    <Folha visivel={visivel} onFechar={onFechar} titulo={t('Ícone do grupo')}>
+      <CampoTexto value={busca} onChangeText={setBusca} placeholder={t('Buscar ícone')} acessibilidade={t('Buscar ícone')} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.abas}>
         {[TODOS, ...CATEGORIAS_ICONES.map((c) => c.nome)].map((nome) => (
-          <Filtro key={nome} rotulo={nome} ativo={aba === nome} onPress={() => setAba(nome)} />
+          <Filtro key={nome} rotulo={t(nome)} ativo={aba === nome} onPress={() => setAba(nome)} />
         ))}
       </ScrollView>
       <ScrollView style={styles.rolagem} keyboardShouldPersistTaps="handled">
@@ -65,7 +68,7 @@ export function FolhaIcone({
                   onPress={() => onEscolher(i)}
                   accessibilityRole="button"
                   accessibilityState={{ selected: ativo }}
-                  accessibilityLabel={nomeDoIcone(i)}
+                  accessibilityLabel={nomeDoIcone(idioma, i)}
                   style={({ pressed }) => [
                     styles.opcao,
                     {
@@ -81,7 +84,7 @@ export function FolhaIcone({
           </View>
         ) : (
           <Texto estilo="Texto/Pequeno" cor={cores.text.tertiary} style={styles.vazio}>
-            Nenhum ícone com esse nome.
+            {t('Nenhum ícone com esse nome.')}
           </Texto>
         )}
       </ScrollView>

@@ -10,14 +10,11 @@ import { BotaoContinuar, TelaOnboarding, useTransicao } from '@/components/onboa
 import { buscarHobbies, HOBBIES_ORIGINAIS } from '@/data/catalogo';
 import { MAX_HOBBIES } from '@/data/hobbies';
 import { useOnboarding, type Hobby } from '@/data/onboarding';
+import { useIdioma } from '@/i18n';
 import { gap, spaceFixo as space, useTema } from '@/theme';
 
 /** Margem lateral do conteúdo do onboarding (TelaOnboarding). */
 const MARGEM_ONBOARDING = space[32];
-const TITULO = 'Quais são seus hobbies?';
-const SUB = 'Toque nos que combinam. Escolha até três.';
-const T_SUB = fimDoTexto(TITULO, 150);
-const T_BOLHAS = fimDoTexto(SUB, T_SUB);
 
 /**
  * D4 · Hobbies (bolhas) — "Quais são seus hobbies?" Escolha até três.
@@ -27,11 +24,16 @@ const T_BOLHAS = fimDoTexto(SUB, T_SUB);
  */
 export default function D4Hobbies() {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   const { respostas, atualizar } = useOnboarding();
   const [escolhidos, setEscolhidos] = useState<Hobby[]>(respostas.hobbies);
   const [consulta, setConsulta] = useState('');
-  const busca = consulta.trim() ? buscarHobbies(consulta).map((x) => x.id) : null;
+  const busca = consulta.trim() ? buscarHobbies(consulta, idioma).map((x) => x.id) : null;
   const transicao = useTransicao();
+  const titulo = t('onboarding.hobbiesTitulo');
+  const subtitulo = t('onboarding.hobbiesDesc');
+  const tSub = fimDoTexto(titulo, 150);
+  const tBolhas = fimDoTexto(subtitulo, tSub);
 
   const alternar = (id: Hobby) =>
     setEscolhidos((atual) =>
@@ -46,12 +48,12 @@ export default function D4Hobbies() {
   return (
     <TelaOnboarding
       transicao={transicao}
-      atrasoRodape={T_BOLHAS + 500}
+      atrasoRodape={tBolhas + 500}
       rodape={<BotaoContinuar disabled={escolhidos.length === 0} onPress={seguir} />}
     >
       <View style={styles.cabecalho}>
         {/* Busca + "+" no topo, longe do canvas infinito */}
-        <Aparecer atraso={T_BOLHAS}>
+        <Aparecer atraso={tBolhas}>
           <BuscaHobbies
             consulta={consulta}
             onConsulta={setConsulta}
@@ -63,18 +65,18 @@ export default function D4Hobbies() {
             }
           />
         </Aparecer>
-        <TextoAnimado texto={TITULO} estilo="Títulos/Grande" atraso={150} />
-        <TextoAnimado texto={SUB} estilo="Texto/Pequeno" cor={cores.text.secondary} atraso={T_SUB} />
+        <TextoAnimado texto={titulo} estilo="Títulos/Grande" atraso={150} />
+        <TextoAnimado texto={subtitulo} estilo="Texto/Pequeno" cor={cores.text.secondary} atraso={tSub} />
         {/* o contador ficava ao lado do progresso; sem ele, vira uma legenda */}
-        <Aparecer atraso={T_BOLHAS}>
+        <Aparecer atraso={tBolhas}>
           <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.centro}>
-            {`${escolhidos.length} de ${MAX_HOBBIES} · arraste e use dois dedos para aproximar`}
+            {t('onboarding.hobbiesContagem', { n: escolhidos.length, max: MAX_HOBBIES })}
           </Texto>
         </Aparecer>
       </View>
 
       {/* O canvas usa a largura toda da tela (sangra a margem do onboarding) */}
-      <Aparecer atraso={T_BOLHAS} deslocamento={0} style={styles.canvas}>
+      <Aparecer atraso={tBolhas} deslocamento={0} style={styles.canvas}>
         <CanvasHobbies selecionados={escolhidos} onAlternar={alternar} destaques={HOBBIES_ORIGINAIS} busca={busca} />
       </Aparecer>
     </TelaOnboarding>

@@ -22,6 +22,7 @@ export const primitivas = {
     0: '#FFFFFF',
     50: '#F5F5F4',
     100: '#E8E8E6',
+    150: '#E5E5E2',
     200: '#D1D1CE',
     300: '#B0B0AC',
     400: '#8A8A86',
@@ -121,10 +122,10 @@ const dark = {
   text: {
     primary: neutral[0],
     secondary: neutral[100],
-    tertiary: neutral[200],
+    tertiary: neutral[150],
     disabled: neutral[500],
-    accent: blue[200],
-    link: blue[200],
+    accent: blue[100],
+    link: blue[50],
     'on-primary': neutral[0],
     'on-secondary': neutral[0],
     'on-accent': neutral[0],
@@ -221,7 +222,7 @@ const light: Cores = {
   border: {
     // translúcida: aparece sobre qualquer ponto do gradiente, claro ou escuro
     subtle: `${neutral[900]}40`,
-    default: neutral[500],
+    default: neutral[600],
     // 2.0.0: contorno de foco e de seleção em tinta neutra, nunca laranja escuro
     focus: neutral[600],
     disabled: neutral[200],

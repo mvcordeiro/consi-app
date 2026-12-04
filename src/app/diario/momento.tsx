@@ -1,8 +1,9 @@
-import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { Botao, Etiqueta, Icone, Texto, useAviso } from '@/components';
 import { Aparecer } from '@/components/animacao';
 import { ChevronEsquerda } from '@/components/diario/assets';
@@ -13,16 +14,18 @@ import { FotoAnexada, VisualizarFoto } from '@/components/diario/Fotos';
 import { Premo } from '@/components/diario/Premo';
 import { OrigemReflexao } from '@/components/diario/OrigemReflexao';
 import { emocaoPorId } from '@/data/emocoes';
-import { diaLongo, editado, emAtual, hora, useMomentos, type Momento } from '@/data/momentos';
+import { chaveMarcador, diasAtras, emAtual, hora, nomeMarcador, useMomentos, type Momento } from '@/data/momentos';
+import { nomeDaEmocaoNoIdioma } from '@/data/nomesEmocoesTextos';
+import { useIdioma } from '@/i18n';
 import { radius, space, useTema } from '@/theme';
 
 /** De onde o momento veio, para a legenda do pé da entrada. */
 function origemDoMomento(m: Momento) {
-  if (m.origem === 'pausa') return 'Registrado numa pausa';
-  if (m.origem === 'home') return 'Registrado no Início';
-  if (m.origem === 'hobby') return 'Ao finalizar uma atividade';
-  if (m.origem === 'widget') return 'Registrado pelo widget';
-  return 'Escrito no Diário';
+  if (m.origem === 'pausa') return 'diario.origemPausa';
+  if (m.origem === 'home') return 'diario.origemHome';
+  if (m.origem === 'hobby') return 'diario.origemHobby';
+  if (m.origem === 'widget') return 'diario.origemWidget';
+  return 'diario.origemDiario';
 }
 
 /**
@@ -33,24 +36,30 @@ function origemDoMomento(m: Momento) {
  */
 export default function EntradaMomento() {
   const { cores } = useTema();
+  const { t, idioma } = useIdioma();
   // `reflexao`: veio de uma Reflexão da Home (mostra a origem no topo).
   const { em, reflexao } = useLocalSearchParams<{ em: string; reflexao?: string }>();
   const todos = useMomentos();
   const momento = todos.find((m) => m.em === emAtual(Number(em)));
   const [aviso, mostrarAviso] = useAviso({ comBarra: false });
   const [foto, setFoto] = useState<string | null>(null);
+  const [agora, setAgora] = useState(() => Date.now());
+  useFocusEffect(useCallback(() => {
+    setAgora(Date.now());
+  }, []));
 
   // volta da edição: "Alterações salvas" com o desfazer
-  useAvisoPendente((a) => mostrarAviso(a.titulo, a.desfazer ? { rotulo: 'Desfazer', onPress: a.desfazer } : undefined));
+  useAvisoPendente((a) => mostrarAviso(a.titulo, a.desfazer ? { rotulo: t('diario.desfazer'), onPress: a.desfazer } : undefined));
 
   const editar = () => momento && router.push({ pathname: '/diario/editar', params: { em: String(momento.em) } });
 
   if (!momento) {
     return (
       <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.sunken }]}>
+        <FundoGranulado contexto="diario" />
         <Cabecalho />
         <Texto estilo="Texto/Pequeno" cor={cores.text.tertiary} style={styles.centro}>
-          Esse momento não está mais no seu diário.
+          {t('diario.ausente')}
         </Texto>
       </SafeAreaView>
     );
@@ -59,10 +68,18 @@ export default function EntradaMomento() {
   const data = new Date(momento.em);
   const fotos = momento.anexos?.filter((a) => a.tipo === 'foto') ?? [];
   const audios = momento.anexos?.filter((a) => a.tipo === 'audio') ?? [];
+  const emocao = emocaoPorId(momento.id);
+  const min = momento.editadoEm ? Math.floor((agora - momento.editadoEm) / 60000) : 0;
+  const edicao = !momento.editadoEm ? t('diario.semEdicoes')
+    : min < 1 ? t('diario.editadoAgora')
+    : min < 60 ? t('diario.editadoMin', { n: min })
+    : diasAtras(momento.editadoEm) === 0 ? t('diario.editadoHora', { hora: hora(momento.editadoEm) })
+    : t('diario.editadoData', { data: new Date(momento.editadoEm).toLocaleDateString(idioma, { day: 'numeric', month: 'short' }) });
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.sunken }]} edges={['top', 'bottom', 'left', 'right']}>
-      <Cabecalho titulo={diaLongo(data)} onEditar={editar} />
+      <FundoGranulado contexto="diario" />
+      <Cabecalho titulo={data.toLocaleDateString(idioma, { weekday: 'long', day: 'numeric', month: 'long' })} onEditar={editar} />
 
       <ScrollView contentContainerStyle={styles.conteudo} showsVerticalScrollIndicator={false}>
         {reflexao ? <OrigemReflexao titulo={reflexao} style={styles.origem} /> : null}
@@ -71,15 +88,15 @@ export default function EntradaMomento() {
         </Aparecer>
         <Aparecer atraso={120} deslocamento={8} duracao={600} style={styles.titulos}>
           <Texto estilo="Títulos/Destaque" style={styles.centro}>
-            {emocaoPorId(momento.id)?.nome ?? 'Momento'}
+            {emocao ? nomeDaEmocaoNoIdioma(emocao, idioma) : t('diario.momento')}
           </Texto>
           <Texto estilo="Texto/Pequeno" cor={cores.text.tertiary} style={styles.centro}>
-            {hora(momento.em)} · {origemDoMomento(momento)}
+            {hora(momento.em)} · {t(origemDoMomento(momento))}
           </Texto>
           {momento.marcadores?.length ? (
             <View style={styles.marcadores}>
               {momento.marcadores.map((m) => (
-                <Etiqueta key={m} rotulo={m} fundo={cores.vidro.base} />
+                <Etiqueta key={chaveMarcador(m)} rotulo={nomeMarcador(m, idioma)} fundo={cores.vidro.base} />
               ))}
             </View>
           ) : null}
@@ -93,14 +110,14 @@ export default function EntradaMomento() {
               style={[styles.pergunta, { backgroundColor: cores.bg.raised, borderColor: cores.vidro.borda }]}
               accessibilityLabel={
                 momento.origem === 'hobby'
-                  ? `Atividade concluída: ${momento.pergunta}`
-                  : `Você respondeu à pergunta: ${momento.pergunta}`
+                  ? t('diario.atividadeLabel', { texto: momento.pergunta })
+                  : t('diario.respondeuLabel', { texto: momento.pergunta })
               }
             >
               <View style={styles.perguntaTopo}>
                 <Icone nome="aspas" tamanho={16} cor={cores.text.accent} />
                 <Texto estilo="Legenda/Pequena" cor={cores.text.accent}>
-                  {momento.origem === 'hobby' ? 'Atividade concluída' : 'Você respondeu'}
+                  {t(momento.origem === 'hobby' ? 'diario.atividadeConcluida' : 'diario.voceRespondeu')}
                 </Texto>
               </View>
               <Texto estilo="Títulos/Pequeno">{momento.pergunta}</Texto>
@@ -112,9 +129,9 @@ export default function EntradaMomento() {
             ) : (
               <View style={styles.vazio}>
                 <Texto estilo="Texto/Médio" cor={cores.text.tertiary}>
-                  Você ainda não escreveu sobre esse momento.
+                  {t('diario.aindaSemTexto')}
                 </Texto>
-                <Botao rotulo="Escrever sobre ele" estilo="secundario" onPress={editar} />
+                <Botao rotulo={t('diario.escreverSobre')} estilo="secundario" onPress={editar} />
               </View>
             )}
             {audios.map((a, i) => (
@@ -130,7 +147,7 @@ export default function EntradaMomento() {
               </View>
             ) : null}
             <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.editado}>
-              {editado(momento.editadoEm)}
+              {edicao}
             </Texto>
           </View>
         </Aparecer>
@@ -145,9 +162,10 @@ export default function EntradaMomento() {
 /** Voltar, a data no meio e o lápis de editar (icon/secondary, discreto) à direita. */
 function Cabecalho({ titulo, onEditar }: { titulo?: string; onEditar?: () => void }) {
   const { cores } = useTema();
+  const { t } = useIdioma();
   return (
     <View style={styles.cabecalho}>
-      <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel="Voltar" style={styles.lado}>
+      <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('comum.voltar')} style={styles.lado}>
         <ChevronEsquerda width={24} height={24} corTraco={cores.icon.primary} />
       </Pressable>
       <Texto estilo="Texto/Botões e rótulos" style={styles.titulo} numberOfLines={1}>
@@ -155,7 +173,7 @@ function Cabecalho({ titulo, onEditar }: { titulo?: string; onEditar?: () => voi
       </Texto>
       <View style={[styles.lado, styles.direita]}>
         {onEditar ? (
-          <Pressable onPress={onEditar} hitSlop={10} accessibilityRole="button" accessibilityLabel="Editar momento">
+          <Pressable onPress={onEditar} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('diario.editar')}>
             <Icone nome="lapis" tamanho={22} cor={cores.icon.secondary} />
           </Pressable>
         ) : null}

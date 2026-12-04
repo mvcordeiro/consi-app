@@ -5,12 +5,16 @@ import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text
 import { ImagemLocal } from '@/components/ImagemLocal';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { Alternancia, Botao, CabecalhoVoltar, CampoTexto, Filtro, Folha, Icone, IconeDuracao, Texto, type NomeIcone } from '@/components';
 import { Aparecer } from '@/components/animacao';
 import { BarraBlocos, EditorBlocos, useEditorBlocos } from '@/components/blocos';
 import { CardSugestao, IconeHobby } from '@/components/hobbies';
+import { nomeDoIcone } from '@/components/grupos/nomesIcones';
 import { NIVEIS_DURACAO, nivelDuracao } from '@/data/duracao';
 import { catalogoHobbies, hobbyInfo, type AtividadeMinha, type HobbyId, type Permissoes, type Visibilidade } from '@/data/catalogo';
+import { useIdioma } from '@/i18n';
+import { hobbyFormulario } from '@/i18n/hobbyFormulario';
 import { guardarArquivo } from '@/data/arquivos';
 import { useHobbies } from '@/data/hobbiesEstado';
 import { borderWidth, inset, primitivas, radius, space, tipografia, useTema } from '@/theme';
@@ -54,6 +58,8 @@ function Formulario({
   params: { visibilidade?: Visibilidade; hobby?: HobbyId };
 }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const m = hobbyFormulario[idioma];
   const h = useHobbies();
   const editando = !!existente;
   const remix = !!existente && !existente.criadaPorMim;
@@ -116,17 +122,18 @@ function Formulario({
     }
   };
 
-  const rotulo = editando ? (remix ? 'Remix' : 'Editar atividade') : publicar ? 'Sugerir atividade' : 'Nova atividade';
-  const acao = editando ? 'Salvar alterações' : publicar ? 'Publicar sugestão' : 'Criar atividade';
+  const rotulo = editando ? (remix ? 'Remix' : m.editar) : publicar ? m.sugerir : m.nova;
+  const acao = editando ? m.salvar : publicar ? m.publicar : m.criar;
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'bottom', 'left', 'right']}>
+      <FundoGranulado contexto="hobbies" />
       <KeyboardAvoidingView style={styles.tela} behavior="padding">
         <View style={styles.margemTopo}>
           <CabecalhoVoltar
             rotulo={rotulo}
             direita={
-              <Pressable onPress={() => setPrevia(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Ver prévia do card">
+              <Pressable onPress={() => setPrevia(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel={m.previa}>
                 <Icone nome="olho" />
               </Pressable>
             }
@@ -137,7 +144,7 @@ function Formulario({
             <View style={[styles.aviso, { backgroundColor: cores.bg.sunken }]}>
               <Icone nome="repetir" />
               <Texto estilo="Texto/Pequeno" style={styles.flex}>
-                {`Você está fazendo um remix da atividade de ${existente?.remixDe?.usuario ?? existente?.autor.usuario}. As mudanças ficam só na sua cópia.`}
+                {m.remix(existente?.remixDe?.usuario ?? existente?.autor.usuario ?? '')}
               </Texto>
             </View>
           ) : null}
@@ -148,8 +155,8 @@ function Formulario({
               <View>
                 <ImagemLocal source={{ uri: capa }} style={[styles.capa, { backgroundColor: cores.bg.raised }]} />
                 <View style={styles.capaAcoes}>
-                  <BotaoSobreImagem rotulo="Trocar capa" icone="anexar-imagem" onPress={escolherCapa} />
-                  <BotaoSobreImagem rotulo="Remover capa" icone="excluir" onPress={() => setCapa(undefined)} />
+                  <BotaoSobreImagem rotulo={m.trocarCapa} icone="anexar-imagem" onPress={escolherCapa} />
+                  <BotaoSobreImagem rotulo={m.removerCapa} icone="excluir" onPress={() => setCapa(undefined)} />
                 </View>
               </View>
             ) : (
@@ -160,7 +167,7 @@ function Formulario({
               >
                 <Icone nome="anexar-imagem" cor={cores.text.secondary} />
                 <Texto estilo="Texto/Botões e rótulos" cor={cores.text.secondary}>
-                  Adicionar capa (opcional)
+                  {m.adicionarCapa}
                 </Texto>
               </Pressable>
             )}
@@ -171,7 +178,7 @@ function Formulario({
             <Pressable
               onPress={() => setEscolhendoIcone(true)}
               accessibilityRole="button"
-              accessibilityLabel="Escolher ícone"
+              accessibilityLabel={m.escolherIcone}
               style={[styles.icone, { backgroundColor: cores.bg.raised, borderColor: cores.vidro.borda }]}
             >
               <IconeHobby hobby={hobby} icone={icone} caixa={32} />
@@ -181,13 +188,13 @@ function Formulario({
             </Pressable>
             <View style={styles.flex}>
               <Texto estilo="Legenda/Pequena" cor={cores.text.secondary}>
-                HOBBY
+                {m.hobby}
               </Texto>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
                 {opcoesHobby.map((hb) => (
                   <Filtro
                     key={hb}
-                    rotulo={hobbyInfo(hb).nome}
+                    rotulo={hobbyInfo(hb, idioma).nome}
                     ativo={hb === hobby}
                     onPress={() => setHobby(hb)}
                     icone={(cor) => <IconeHobby hobby={hb} caixa={16} cor={cor} />}
@@ -202,16 +209,16 @@ function Formulario({
             <TextInput
               value={titulo}
               onChangeText={setTitulo}
-              placeholder="Dê um nome para a atividade"
+              placeholder={m.nomeAtividade}
               placeholderTextColor={cores.text.tertiary}
               multiline
               maxLength={90}
-              accessibilityLabel="Título"
+              accessibilityLabel={m.titulo}
               style={[tipografia['Títulos/Grande'], styles.titulo, { color: cores.text.primary }]}
             />
             <CampoTexto
-              rotulo={`Resumo do card · ${resumo.length}/${MAX_RESUMO}`}
-              placeholder={primeiroTexto ? primeiroTexto.slice(0, 48) + '…' : 'Uma frase que convide a fazer'}
+              rotulo={`${m.resumo} · ${resumo.length}/${MAX_RESUMO}`}
+              placeholder={primeiroTexto ? primeiroTexto.slice(0, 48) + '…' : m.frase}
               value={resumo}
               onChangeText={setResumo}
               maxLength={MAX_RESUMO}
@@ -221,9 +228,9 @@ function Formulario({
           {/* Conteúdo em blocos */}
           <Aparecer atraso={180} style={styles.bloco}>
             <View style={styles.rotuloSecao}>
-              <Texto estilo="Títulos/Pequeno">Conteúdo</Texto>
+              <Texto estilo="Títulos/Pequeno">{m.conteudo}</Texto>
               <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-                Digite / para escolher um bloco · # título · - lista · [] tarefa
+                {m.dicaBlocos}
               </Texto>
             </View>
             <View style={[styles.editor, { borderColor: cores.border.subtle }]}>
@@ -233,12 +240,12 @@ function Formulario({
 
           {/* Tempo */}
           <Aparecer atraso={220} style={styles.bloco}>
-            <Texto estilo="Títulos/Pequeno">Quanto tempo leva?</Texto>
+            <Texto estilo="Títulos/Pequeno">{m.tempo}</Texto>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.sangria}>
               {NIVEIS_DURACAO.map((n) => (
                 <Filtro
                   key={n.id}
-                  rotulo={n.rotulo}
+                  rotulo={m.duracoes[n.id]}
                   ativo={n.id === nivelDuracao(minutos).id}
                   onPress={() => setMinutos(n.minutos)}
                   icone={(cor) => <IconeDuracao minutos={n.minutos} cor={cor} />}
@@ -250,19 +257,19 @@ function Formulario({
           {/* Visibilidade e permissões */}
           {remix ? null : (
             <Aparecer atraso={260} style={styles.bloco}>
-              <Texto estilo="Títulos/Pequeno">Quem pode ver</Texto>
+              <Texto estilo="Títulos/Pequeno">{m.quemVe}</Texto>
               <View style={styles.opcoes}>
                 <Opcao
                   icone="cadeado"
-                  titulo="Só eu"
-                  descricao="Fica nas suas atividades."
+                  titulo={m.soEu}
+                  descricao={m.soEuDesc}
                   ativa={visibilidade === 'privada'}
                   onPress={() => setVisibilidade('privada')}
                 />
                 <Opcao
                   icone="rede-mundial"
-                  titulo="Comunidade"
-                  descricao={`Aparece em Para você para quem curte ${hobbyInfo(hobby).nome}.`}
+                  titulo={m.comunidade}
+                  descricao={m.comunidadeDesc(hobbyInfo(hobby, idioma).nome)}
                   ativa={visibilidade === 'comunidade'}
                   onPress={() => setVisibilidade('comunidade')}
                 />
@@ -271,22 +278,22 @@ function Formulario({
                 <View style={[styles.permissoes, { backgroundColor: cores.bg.raised }]}>
                   <Permissao
                     icone="conversa"
-                    titulo="Permitir comentários"
-                    descricao="Outras pessoas podem conversar sobre a atividade."
+                    titulo={m.comentarios}
+                    descricao={m.comentariosDesc}
                     ligado={permissoes.comentarios}
                     onMudar={(v) => setPermissoes((p) => ({ ...p, comentarios: v }))}
                   />
                   <Permissao
                     icone="repetir"
-                    titulo="Permitir remix"
-                    descricao="Quem adicionar pode editar a própria cópia."
+                    titulo={m.permitirRemix}
+                    descricao={m.remixDesc}
                     ligado={permissoes.remix}
                     onMudar={(v) => setPermissoes((p) => ({ ...p, remix: v }))}
                   />
                   <Permissao
                     icone="olho"
-                    titulo="Mostrar meu nome"
-                    descricao="Desligado, aparece como “Alguém da comunidade”."
+                    titulo={m.mostrarNome}
+                    descricao={m.mostrarNomeDesc}
                     ligado={permissoes.mostrarAutor}
                     onMudar={(v) => setPermissoes((p) => ({ ...p, mostrarAutor: v }))}
                   />
@@ -302,7 +309,7 @@ function Formulario({
           <View style={styles.rodape}>
             {!valido ? (
               <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.centro}>
-                Dê um nome para continuar.
+                {m.nomeContinuar}
               </Texto>
             ) : null}
             <Botao rotulo={acao} corRotulo={cores.text['on-primary']} disabled={!valido} onPress={salvar} />
@@ -310,7 +317,7 @@ function Formulario({
         )}
       </KeyboardAvoidingView>
 
-      <Folha visivel={escolhendoIcone} onFechar={() => setEscolhendoIcone(false)} titulo="Ícone da atividade">
+      <Folha visivel={escolhendoIcone} onFechar={() => setEscolhendoIcone(false)} titulo={m.iconeAtividade}>
         <ScrollView style={styles.gradeRolagem} contentContainerStyle={styles.grade}>
           <Pressable
             onPress={() => {
@@ -319,7 +326,7 @@ function Formulario({
             }}
             style={[styles.celula, { borderColor: !icone ? cores.vidro.borda : 'transparent', backgroundColor: cores.vidro.base }]}
             accessibilityRole="button"
-            accessibilityLabel="Usar o ícone do hobby"
+            accessibilityLabel={m.usarIcone}
             accessibilityState={{ selected: !icone }}
           >
             <IconeHobby hobby={hobby} caixa={24} />
@@ -335,7 +342,7 @@ function Formulario({
                 setEscolhendoIcone(false);
               }}
               accessibilityRole="button"
-              accessibilityLabel={n}
+              accessibilityLabel={nomeDoIcone(idioma, n)}
               accessibilityState={{ selected: icone === n }}
               style={[styles.celula, { borderColor: icone === n ? cores.vidro.borda : 'transparent', backgroundColor: cores.vidro.base }]}
             >
@@ -345,7 +352,7 @@ function Formulario({
         </ScrollView>
       </Folha>
 
-      <Folha visivel={previa} onFechar={() => setPrevia(false)} titulo="Prévia do card" descricao="Assim ela aparece em Para você.">
+      <Folha visivel={previa} onFechar={() => setPrevia(false)} titulo={m.previaTitulo} descricao={m.previaDesc}>
         {/* A folha já é bg/raised: o card da prévia vai em bg/base com borda, para se destacar. */}
         <View style={[styles.previa, { backgroundColor: cores.vidro.base, borderColor: cores.border.subtle }]} pointerEvents="none">
           <CardSugestao
@@ -353,12 +360,12 @@ function Formulario({
               id: 'previa',
               hobby,
               icone,
-              titulo: titulo || 'Dê um nome para a atividade',
-              resumo: resumoFinal || 'Uma frase que convide a fazer',
+              titulo: titulo || m.nomeAtividade,
+              resumo: resumoFinal || m.frase,
               conteudo,
               minutos,
-              autor: { usuario: 'Você', iniciais: 'EU' },
-              quando: 'agora',
+              autor: { usuario: m.voce, iniciais: m.iniciais },
+              quando: m.agora,
               permissoes,
               totalComentarios: 0,
             }}

@@ -2,11 +2,13 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import type { HobbyId } from '@/data/catalogo';
+import { useIdioma } from '@/i18n';
 import { borderWidth, radius, spaceFixo as space, useTema } from '@/theme';
 
 import { IconeHobby } from '../../hobbies/IconeHobby';
 import { Texto } from '../../Texto';
 import { IconeHobbies } from '../assets';
+import { textosInteracoes } from '../textosInteracoes';
 
 export { vibrar } from '../../hobbies/Arraste';
 /** "Reduzir movimento": a escolha em Ajustes ou a do sistema. */
@@ -53,13 +55,14 @@ export function Casca({ children, style }: { children: ReactNode; style?: StyleP
 /** Ícone + título + instrução do card escondido (o texto da instrução muda por mecânica). */
 export function Cabeca({ instrucao }: { instrucao: string }) {
   const { cores } = useTema();
+  const texto = textosInteracoes[useIdioma().idioma];
   return (
     <>
       <View style={[styles.iconeDrop, { backgroundColor: cores.action.primary.default }]}>
         <IconeHobbies width={24.01} height={23.66} corTraco={cores.text.primary} />
       </View>
       <Texto estilo="Títulos/Médio" style={styles.centro}>
-        Seu próximo drop está escondido.
+        {texto.escondido}
       </Texto>
       <Texto estilo="Texto/Pequeno" style={styles.centro}>
         {instrucao}
@@ -75,6 +78,7 @@ export function Cabeca({ instrucao }: { instrucao: string }) {
  */
 export function Convite({ hobby }: { hobby: HobbyId | null }) {
   const { cores } = useTema();
+  const texto = textosInteracoes[useIdioma().idioma];
   return (
     <View style={styles.convite}>
       <View style={[styles.iconeConvite, { backgroundColor: cores.action.primary.default }]}>
@@ -85,7 +89,7 @@ export function Convite({ hobby }: { hobby: HobbyId | null }) {
         )}
       </View>
       <Texto estilo="Títulos/Médio" style={styles.centro}>
-        Seu drop chegou!
+        {texto.chegou}
       </Texto>
     </View>
   );
@@ -97,16 +101,17 @@ export function Convite({ hobby }: { hobby: HobbyId | null }) {
  */
 export function RevelarSemGesto({ onRevelar }: { onRevelar: () => void }) {
   const { cores } = useTema();
+  const texto = textosInteracoes[useIdioma().idioma];
   return (
     <Pressable
       onPress={onRevelar}
       accessibilityRole="button"
-      accessibilityLabel="Revelar o drop sem fazer o gesto"
+      accessibilityLabel={texto.semGestoAcessivel}
       hitSlop={12}
       style={({ pressed }) => [styles.semGesto, { opacity: pressed ? 0.6 : 1 }]}
     >
       <Texto estilo="Texto/Botões e rótulos" cor={cores.text.link} style={styles.centro}>
-        Revelar sem gesto
+        {texto.semGesto}
       </Texto>
     </Pressable>
   );

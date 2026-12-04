@@ -106,7 +106,7 @@ export function Botao({
           const pressed = (dedo || !!ativo) && !selecionado;
           const cor = selecionado
             ? cores.text.primary
-            : corDoRotulo(cores, estilo, pressed && !desabilitado ? 'ativo' : estadoVisual, corRotulo);
+            : corDoRotulo(cores, estilo, pressed && !desabilitado ? 'ativo' : estadoVisual, corRotulo, apagado && !desabilitado);
           return (
             <>
               {/* Fundo do estado "selecionado", entra com fade e um leve zoom */}
@@ -174,15 +174,16 @@ function aparencia(c: Cores, vidro: Cores['vidro'], estilo: EstiloBotao, estado:
   }
 }
 
-function corDoRotulo(c: Cores, estilo: EstiloBotao, estado: EstadoVisual, corRotulo?: string) {
+function corDoRotulo(c: Cores, estilo: EstiloBotao, estado: EstadoVisual, corRotulo: string | undefined, apagado: boolean) {
+  if (apagado) return c.text.tertiary;
   if (estado === 'desabilitado') return c.text.disabled;
-  if (estado === 'aviso') return c.feedback.warning;
+  if (estado === 'aviso') return c.text.primary;
   // A sobrescrita da instância vale também enquanto o dedo está no botão.
   if (corRotulo && (estado === 'normal' || estado === 'ativo')) return corRotulo;
   // Secundário pressionado: no componente o rótulo vira text/on-neutral, que some sobre o
   // fundo escuro (só a borda muda); mantemos text/primary para continuar legível.
   if (estilo === 'secundario') return c.text.primary;
-  if (estado === 'sucesso' || estado === 'erro') return c.text['on-secondary'];
+  if (estado === 'sucesso' || estado === 'erro') return c.text['on-inverse'];
   return c.text.primary;
 }
 

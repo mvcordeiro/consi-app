@@ -12,11 +12,13 @@ import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { AnelProgresso } from '@/components/onboarding';
 import { hobbyInfo } from '@/data/catalogo';
 import { emocoes } from '@/data/emocoes';
+import { nomeDaEmocaoNoIdioma } from '@/data/nomesEmocoesTextos';
 import { useHobbies } from '@/data/hobbiesEstado';
 import { adicionarMomento } from '@/data/momentos';
+import { useIdioma } from '@/i18n';
+import { hobbyFormulario } from '@/i18n/hobbyFormulario';
 import { inset, radius, space, useTema } from '@/theme';
 
-const PERGUNTA = 'Como você se sentiu fazendo isso?';
 const ATRASO_MENSAGEM = 500;
 
 /**
@@ -28,6 +30,8 @@ const ATRASO_MENSAGEM = 500;
  */
 export default function Finalizar() {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const m = hobbyFormulario[idioma];
   const { id } = useLocalSearchParams<{ id?: string }>();
   const h = useHobbies();
   const atividade = h.item(id)?.minha;
@@ -62,8 +66,8 @@ export default function Finalizar() {
       <Concluida
         mensagem={
           emocao
-            ? 'Guardamos esse momento no seu Diário. Momentos assim ajudam a perceber o que faz bem para você.'
-            : 'Momentos assim ajudam a perceber o que faz bem para você.'
+            ? m.guardado
+            : m.mensagem
         }
       />
     );
@@ -74,7 +78,7 @@ export default function Finalizar() {
       <FundoGranulado contexto="hobbies" />
       <KeyboardAvoidingView style={styles.tela} behavior="padding">
         <View style={styles.margemTopo}>
-          <CabecalhoVoltar rotulo="Finalizar atividade" />
+          <CabecalhoVoltar rotulo={m.finalizar} />
         </View>
         <ScrollView contentContainerStyle={styles.conteudo} keyboardShouldPersistTaps="handled">
           <Aparecer style={[styles.resumo, { backgroundColor: cores.bg.raised }]}>
@@ -85,12 +89,12 @@ export default function Finalizar() {
           </Aparecer>
 
           <View style={styles.bloco}>
-            <TextoAnimado texto={PERGUNTA} estilo="Títulos/Grande" centralizado={false} atraso={150} />
-            <Aparecer atraso={fimDoTexto(PERGUNTA, 150)} style={styles.opcoes}>
+            <TextoAnimado texto={m.pergunta} estilo="Títulos/Grande" centralizado={false} atraso={150} />
+            <Aparecer atraso={fimDoTexto(m.pergunta, 150)} style={styles.opcoes}>
               {emocoes.map((e) => (
                 <Filtro
                   key={e.id}
-                  rotulo={e.nome}
+                  rotulo={nomeDaEmocaoNoIdioma(e, idioma)}
                   ativo={emocao === e.id}
                   onPress={() => {
                     setEmocao(emocao === e.id ? null : e.id);
@@ -102,16 +106,16 @@ export default function Finalizar() {
             </Aparecer>
             {pedirEmocao ? (
               <Texto estilo="Legenda/Pequena" cor={cores.feedback.warning} accessibilityLiveRegion="polite">
-                Escolha como você se sentiu para guardar a nota no seu Diário.
+                {m.pedirEmocao}
               </Texto>
             ) : null}
           </View>
 
-          <Aparecer atraso={fimDoTexto(PERGUNTA, 250)}>
+          <Aparecer atraso={fimDoTexto(m.pergunta, 250)}>
             <CampoTexto
-              titulo="Quer anotar algo?"
-              rotulo="Opcional · vai para o seu Diário"
-              placeholder="O que ficou desse momento"
+              titulo={m.anotar}
+              rotulo={m.opcional}
+              placeholder={m.nota}
               value={nota}
               onChangeText={setNota}
               multiline
@@ -121,7 +125,7 @@ export default function Finalizar() {
           </Aparecer>
         </ScrollView>
         <View style={styles.rodape}>
-          <Botao rotulo="Concluir atividade" corRotulo={cores.text['on-primary']} onPress={concluir} />
+          <Botao rotulo={m.concluir} corRotulo={cores.text['on-primary']} onPress={concluir} />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -134,6 +138,8 @@ export default function Finalizar() {
  */
 function Concluida({ mensagem }: { mensagem: string }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const m = hobbyFormulario[idioma];
   const [progresso] = useState(() => new Animated.Value(0));
   const fimTexto = fimDoTexto(mensagem, ATRASO_MENSAGEM);
   // tempo para terminar de aparecer e ser lido, entre 3 e 5 s
@@ -156,7 +162,7 @@ function Concluida({ mensagem }: { mensagem: string }) {
     <SafeAreaView style={[styles.tela, styles.centro]}>
       <FundoGranulado contexto="hobbies" />
       <Aparecer escalaInicial={0.85} deslocamento={0} duracao={600}>
-        <View style={styles.seloComAnel} accessible accessibilityLabel="Voltando para os hobbies">
+        <View style={styles.seloComAnel} accessible accessibilityLabel={m.voltando}>
           <View style={styles.anel}>
             <AnelProgresso progresso={progresso} tamanho={LADO_ANEL} espessura={3} corTrilho="transparent" />
           </View>
@@ -165,7 +171,7 @@ function Concluida({ mensagem }: { mensagem: string }) {
           </View>
         </View>
       </Aparecer>
-      <TextoAnimado texto="Atividade concluída" estilo="Títulos/Grande" atraso={200} />
+      <TextoAnimado texto={m.concluida} estilo="Títulos/Grande" atraso={200} />
       <TextoAnimado texto={mensagem} estilo="Texto/Médio" cor={cores.text.secondary} atraso={ATRASO_MENSAGEM} />
     </SafeAreaView>
   );

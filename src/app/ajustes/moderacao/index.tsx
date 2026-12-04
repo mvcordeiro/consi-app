@@ -18,17 +18,13 @@ import {
 import { Divisoria } from '@/components/ajustes';
 import { contarFila, fila, listarVersoes, sairAdmin, souAdmin } from '@/data/nuvem/moderacao';
 import type { Moderacao, SugestaoModeracao, Versao } from '@/data/nuvem/tipos';
+import { useIdioma } from '@/i18n';
+import { moderacaoMensagens } from '@/i18n/moderacao';
 import { space, useTema } from '@/theme';
 
 type Aba = Moderacao | 'versoes';
 
-const ABAS: [Aba, string][] = [
-  ['pendente', 'Pendentes'],
-  ['publicada', 'Publicadas'],
-  ['rejeitada', 'Rejeitadas'],
-  ['escondida', 'Escondidas'],
-  ['versoes', 'Versões'],
-];
+const ABAS: Aba[] = ['pendente', 'publicada', 'rejeitada', 'escondida', 'versoes'];
 
 type Item = { tipo: 'sugestao'; s: SugestaoModeracao } | { tipo: 'versao'; v: Versao };
 
@@ -38,6 +34,8 @@ type Item = { tipo: 'sugestao'; s: SugestaoModeracao } | { tipo: 'versao'; v: Ve
  * escrever o changelog. Sem sessão de admin, manda para o login.
  */
 export default function PainelModeracao() {
+  const { idioma } = useIdioma();
+  const t = moderacaoMensagens[idioma];
   const { cores } = useTema();
   const [aba, setAba] = useState<Aba>('pendente');
   const [aviso, mostrarAviso] = useAviso({ comBarra: false });
@@ -79,10 +77,10 @@ export default function PainelModeracao() {
   };
 
   const cabecalho = (
-    <TituloLista titulo="Moderação">
+    <TituloLista titulo={t.mod}>
       <View style={styles.abas} accessibilityRole="tablist">
-        {ABAS.map(([id, nome]) => (
-          <Filtro key={id} rotulo={rotulo(id, nome)} ativo={aba === id} onPress={() => setAba(id)} />
+        {ABAS.map((id) => (
+          <Filtro key={id} rotulo={rotulo(id, t[id])} ativo={aba === id} onPress={() => setAba(id)} />
         ))}
       </View>
     </TituloLista>
@@ -90,17 +88,17 @@ export default function PainelModeracao() {
 
   return (
     <TelaAjustes
-      titulo="Moderação"
-      voltar="Comunidade"
+      titulo={t.mod}
+      voltar={t.comunidade}
       aviso={aviso}
       direita={
-        <Pressable onPress={sair} accessibilityRole="button" accessibilityLabel="Sair da moderação" hitSlop={8}>
+        <Pressable onPress={sair} accessibilityRole="button" accessibilityLabel={t.sairMod} hitSlop={8}>
           <Texto estilo="Texto/Botões e rótulos" cor={cores.text.link}>
-            Sair
+            {t.sair}
           </Texto>
         </Pressable>
       }
-      rodape={aba === 'versoes' ? <Botao rotulo="Nova versão" onPress={() => router.push('/ajustes/moderacao/versao')} /> : undefined}
+      rodape={aba === 'versoes' ? <Botao rotulo={t.novaVersao} onPress={() => router.push('/ajustes/moderacao/versao')} /> : undefined}
       lista={
         <FlatList
           data={carregando || erro ? [] : (dados?.itens ?? [])}
@@ -113,7 +111,7 @@ export default function PainelModeracao() {
             item.tipo === 'sugestao' ? (
               <CardSugestao
                 sugestao={item.s}
-                extra={item.s.denuncias ? `${item.s.denuncias} ${item.s.denuncias === 1 ? 'denúncia' : 'denúncias'}` : undefined}
+                extra={item.s.denuncias ? `${item.s.denuncias} ${item.s.denuncias === 1 ? t.denuncia : t.denuncias}` : undefined}
                 onAbrir={() => router.push({ pathname: '/ajustes/moderacao/[id]', params: { id: item.s.id } })}
                 onMudar={(m) =>
                   setDados((d) =>
@@ -128,13 +126,13 @@ export default function PainelModeracao() {
           }
           ListEmptyComponent={
             carregando ? (
-              <Carregando rotulo="Carregando fila" />
+              <Carregando rotulo={t.carregandoFila} />
             ) : erro ? (
               <FalhaNuvem erro={erro} onTentar={tentarDeNovo} />
             ) : aba === 'versoes' ? (
-              <Vazio titulo="Nenhuma versão" descricao="Escreva a primeira nota de versão para aparecer em Novidades." />
+              <Vazio titulo={t.nenhumaVersao} descricao={t.primeiraNota} />
             ) : (
-              <Vazio titulo={aba === 'pendente' ? 'Fila vazia' : 'Nada por aqui'} descricao={aba === 'pendente' ? 'Nenhuma sugestão aguardando revisão.' : undefined} />
+              <Vazio titulo={aba === 'pendente' ? t.filaVazia : t.nada} descricao={aba === 'pendente' ? t.nenhumaPendente : undefined} />
             )
           }
         />
@@ -144,21 +142,23 @@ export default function PainelModeracao() {
 }
 
 function LinhaVersao({ versao }: { versao: Versao }) {
+  const { idioma } = useIdioma();
+  const t = moderacaoMensagens[idioma];
   const { cores } = useTema();
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/ajustes/moderacao/versao', params: { id: versao.id } })}
       accessibilityRole="button"
-      accessibilityLabel={`Versão ${versao.versao}, ${versao.publicada ? 'publicada' : 'rascunho'}`}
+      accessibilityLabel={`${t.versao} ${versao.versao}, ${versao.publicada ? t.publicado : t.rascunho}`}
       style={({ pressed }) => [styles.versao, pressed && { opacity: 0.7 }]}
     >
       <View style={styles.flex}>
-        <Texto estilo="Títulos/Pequeno">{`Versão ${versao.versao}`}</Texto>
+        <Texto estilo="Títulos/Pequeno">{`${t.versao} ${versao.versao}`}</Texto>
         <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-          {`${dataLonga(versao.data)} · ${versao.itens.length} ${versao.itens.length === 1 ? 'item' : 'itens'}`}
+          {`${dataLonga(versao.data, idioma)} · ${versao.itens.length} ${versao.itens.length === 1 ? t.item : t.itens}`}
         </Texto>
       </View>
-      <Chip rotulo={versao.publicada ? 'Publicada' : 'Rascunho'} cor={versao.publicada ? cores.feedback.success : cores.icon.secondary} />
+      <Chip rotulo={versao.publicada ? t.publicado : t.rascunho} cor={versao.publicada ? cores.feedback.success : cores.icon.secondary} />
     </Pressable>
   );
 }

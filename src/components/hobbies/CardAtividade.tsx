@@ -2,7 +2,7 @@ import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
 import { sentimentos, type AtividadeMinha } from '@/data/catalogo';
 import { emocaoPorId, useNomesEmocoes } from '@/data/emocoes';
-import { dataCurta } from '@/data/hobbiesEstado';
+import { useIdioma } from '@/i18n';
 import { radius, space, useTema } from '@/theme';
 
 import { Etiqueta } from '../Etiqueta';
@@ -11,6 +11,7 @@ import { Texto } from '../Texto';
 import { ABA_A, AbaArraste, BordasArraste, sairPeloLado, useArrasteLateral, useLarguraTela, voltarAoLugar } from './Arraste';
 import { BotaoCard } from './BotaoCard';
 import { IconeHobby } from './IconeHobby';
+import { textosAtividades } from './textosAtividades';
 
 type Props = {
   atividade: AtividadeMinha;
@@ -52,6 +53,8 @@ export function CardAtividade({
   margem,
 }: Props) {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
+  const textos = textosAtividades[idioma];
   useNomesEmocoes();
   const largura = useLarguraTela();
   const concluida = atividade.status === 'concluida';
@@ -80,8 +83,8 @@ export function CardAtividade({
                 accessibilityRole="button"
                 accessibilityLabel={
                   atividade.lembrete
-                    ? `Na agenda, ${atividade.lembrete.rotulo}. Mudar o lembrete de ${atividade.titulo}`
-                    : `Adicionar ${atividade.titulo} à agenda`
+                    ? `${textos.naAgenda}, ${atividade.lembrete.rotulo}. ${textos.mudarLembrete} ${atividade.titulo}`
+                    : `${textos.agenda}: ${atividade.titulo}`
                 }
                 style={atividade.lembrete ? null : styles.menu}
               >
@@ -98,7 +101,7 @@ export function CardAtividade({
               onPress={onMenu}
               hitSlop={12}
               accessibilityRole="button"
-              accessibilityLabel={`Mais opções de ${atividade.titulo}`}
+              accessibilityLabel={`${textos.opcoes} ${atividade.titulo}`}
               style={styles.menu}
             >
               <Icone nome="menu-horizontal" />
@@ -112,7 +115,7 @@ export function CardAtividade({
           <Texto estilo="Texto/Médio" numberOfLines={2}>
             {`${atividade.resumo}... `}
             <Texto estilo="Texto/Médio" cor={cores.text.tertiary}>
-              mais
+              {t('hobbies.mais')}
             </Texto>
           </Texto>
         </Pressable>
@@ -121,7 +124,7 @@ export function CardAtividade({
       {concluida ? (
         <View style={styles.etiquetas}>
           <Etiqueta
-            rotulo={atividade.concluidaEm ? `Concluída em ${dataCurta(atividade.concluidaEm)}` : 'Concluída'}
+            rotulo={atividade.concluidaEm ? `${textos.concluidaEm} ${new Date(atividade.concluidaEm).toLocaleDateString(idioma)}` : textos.concluida}
             tom="sucesso"
             iconeNode={<Icone nome="rosto-positivo" tamanho={16} cor={cores.text.primary} />}
           />
@@ -136,8 +139,8 @@ export function CardAtividade({
           <BotaoCard
             fundo={cores.bg['error-subtle']}
             icone={<Icone nome="lixeira" />}
-            rotulo="Apagar"
-            acessibilidade={`Apagar ${atividade.titulo}`}
+            rotulo={textos.apagar}
+            acessibilidade={`${textos.apagar} ${atividade.titulo}`}
             onPress={onApagar}
           />
           {/* Meio: as atualizações da pessoa nesta atividade (a conversa fica no detalhe). */}
@@ -146,14 +149,14 @@ export function CardAtividade({
             style={styles.conversa}
             fundo={cores.vidro.base}
             icone={<Icone nome="texto-quadrado" />}
-            acessibilidade={`Suas atualizações de ${atividade.titulo}`}
+            acessibilidade={`${textos.atualizacoes} ${atividade.titulo}`}
             onPress={onAtualizacoes}
           />
           <BotaoCard
             fundo={cores.bg['success-subtle']}
             icone={<Icone nome="rosto-positivo" />}
-            rotulo="Finalizar"
-            acessibilidade={`Finalizar ${atividade.titulo}`}
+            rotulo={textos.finalizar}
+            acessibilidade={`${textos.finalizar} ${atividade.titulo}`}
             onPress={onFinalizar}
           />
         </View>

@@ -7,6 +7,8 @@ import { Aparecer, fimDoTexto, TextoAnimado } from '@/components/animacao';
 import { OpcaoSegurar, TelaOnboarding, useTransicao } from '@/components/onboarding';
 import { IconeBrincalhao32, IconeGesto32, IconeTempo, type IconeSvg } from '@/components/onboarding/assets';
 import { useOnboarding, type Objetivo } from '@/data/onboarding';
+import { useIdioma } from '@/i18n';
+import type { ChaveMensagem } from '@/i18n/mensagens';
 import { gap, spaceFixo as space, useTema } from '@/theme';
 
 /**
@@ -15,17 +17,17 @@ import { gap, spaceFixo as space, useTema } from '@/theme';
  * Combinado: as três opções seguem para a mesma respiração por enquanto.
  */
 const TEMPO_SEGURAR_MS = 1200;
-const TITULO = 'O que mais importa para você?';
-const T_OPCOES = fimDoTexto(TITULO, 150);
-
-const opcoes: { id: Objetivo; texto: string; Icone: IconeSvg }[] = [
-  { id: 'menos-tempo', texto: 'Passar menos tempo dentro dos aplicativos', Icone: IconeTempo },
-  { id: 'automatico', texto: 'Parar de pegar o celular no automático', Icone: IconeGesto32 },
-  { id: 'hobbies', texto: 'Voltar a fazer hobbies que me interessam', Icone: IconeBrincalhao32 },
+const opcoes: { id: Objetivo; texto: ChaveMensagem; Icone: IconeSvg }[] = [
+  { id: 'menos-tempo', texto: 'onboarding.objetivoMenosTempo', Icone: IconeTempo },
+  { id: 'automatico', texto: 'onboarding.objetivoAutomatico', Icone: IconeGesto32 },
+  { id: 'hobbies', texto: 'onboarding.objetivoHobbies', Icone: IconeBrincalhao32 },
 ];
 
 export default function C1Objetivo() {
   const { cores } = useTema();
+  const { t } = useIdioma();
+  const titulo = t('onboarding.perguntaObjetivo');
+  const atrasoOpcoes = fimDoTexto(titulo, 150);
   const { atualizar } = useOnboarding();
   const [segurando, setSegurando] = useState<Objetivo | null>(null);
   const transicao = useTransicao();
@@ -41,26 +43,26 @@ export default function C1Objetivo() {
   return (
     <TelaOnboarding transicao={transicao}>
       <View style={styles.cabecalho}>
-        <TextoAnimado texto={TITULO} estilo="Títulos/Médio" atraso={150} />
+        <TextoAnimado texto={titulo} estilo="Títulos/Médio" atraso={150} />
       </View>
 
       <View style={styles.escolha}>
-        <Aparecer atraso={T_OPCOES}>
+        <Aparecer atraso={atrasoOpcoes}>
           <Texto
             estilo="Texto/Pequeno"
             cor={segurando ? cores.text.primary : cores.text.tertiary}
             style={styles.centro}
           >
-            {segurando ? 'Continue segurando…' : 'Segure o botão por um instante.'}
+            {t(segurando ? 'onboarding.segurando' : 'onboarding.segureInstante')}
           </Texto>
         </Aparecer>
 
         <View style={styles.opcoes}>
           {opcoes.map((o, i) => (
-            <Aparecer key={o.id} atraso={T_OPCOES + 100 + i * 120} deslocamento={16}>
+            <Aparecer key={o.id} atraso={atrasoOpcoes + 100 + i * 120} deslocamento={16}>
               <OpcaoSegurar
                 Icone={o.Icone}
-                texto={o.texto}
+                texto={t(o.texto)}
                 duracaoMs={TEMPO_SEGURAR_MS}
                 esmaecida={segurando !== null && segurando !== o.id}
                 onInicio={() => setSegurando(o.id)}

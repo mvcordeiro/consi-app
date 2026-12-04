@@ -18,6 +18,7 @@ import {
   type NomesEmocoes,
 } from '@/data/nomesEmocoes';
 import { definirPreferencias, preferenciasAtuais } from '@/data/preferencias';
+import { useIdioma } from '@/i18n';
 import { space, useTema } from '@/theme';
 
 const gravar = (nomesEmocoes: NomesEmocoes) => definirPreferencias({ nomesEmocoes });
@@ -27,7 +28,6 @@ type Par = { principal: Emocao; variacao?: Emocao };
 const pares = (): Par[] => principais.map((p) => ({ principal: p, variacao: emocaoPorId(p.variacao) }));
 
 const trocado = (e: Emocao) => e.nome !== e.nomeOriginal;
-const falar = (e: Emocao) => (trocado(e) ? `${e.nome}, era ${e.nomeOriginal}` : e.nome);
 
 /**
  * Ajustes → Personalizar → Nomes das emoções (Figma: "Nomes das emoções · grade").
@@ -36,6 +36,8 @@ const falar = (e: Emocao) => (trocado(e) ? `${e.nome}, era ${e.nomeOriginal}` : 
  * nos widgets. No fim da página, um link volta todos aos nomes padrão.
  */
 export default function PaginaNomesEmocoes() {
+  const { t } = useIdioma();
+  const falar = (e: Emocao) => trocado(e) ? t('ajustes.emocaoEra', { nome: e.nome, original: e.nomeOriginal }) : e.nome;
   const { cores } = useTema();
   const nomes = useNomesEmocoes();
   const [aviso, mostrarAviso] = useAviso({ comBarra: false });
@@ -46,14 +48,14 @@ export default function PaginaNomesEmocoes() {
   const restaurar = () => {
     const antes = nomes;
     gravar(NOMES_PADRAO);
-    mostrarAviso('Nomes padrão de volta', { rotulo: 'Desfazer', onPress: () => gravar(antes) });
+    mostrarAviso(t('ajustes.nomesRestaurados'), { rotulo: t('ajustes.desfazer'), onPress: () => gravar(antes) });
   };
 
   return (
-    <TelaAjustes titulo="Nomes das emoções" voltar="Personalizar" aviso={aviso}>
+    <TelaAjustes titulo={t('ajustes.nomesEmocoes')} voltar={t('ajustes.personalizar')} aviso={aviso}>
       <View style={styles.conteudo}>
         <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
-          Toque numa emoção para dar outro nome a ela e à variação dela. O nome novo aparece em todo o app.
+          {t('ajustes.nomesDesc')}
         </Texto>
 
         <View style={styles.grade}>
@@ -64,8 +66,8 @@ export default function PaginaNomesEmocoes() {
                 key={p.id}
                 onPress={() => setFolha({ par, visivel: true })}
                 accessibilityRole="button"
-                accessibilityLabel={v ? `${falar(p)}, e a variação ${falar(v)}` : falar(p)}
-                accessibilityHint="Trocar os nomes"
+                accessibilityLabel={v ? t('ajustes.emocaoVariacao', { nome: falar(p), variacao: falar(v) }) : falar(p)}
+                accessibilityHint={t('ajustes.trocarNomes')}
                 style={({ pressed }) => [styles.celula, pressed && { opacity: 0.7 }]}
               >
                 <View style={styles.rostos}>
@@ -102,7 +104,7 @@ export default function PaginaNomesEmocoes() {
         {mudou ? (
           <Pressable onPress={restaurar} accessibilityRole="button" hitSlop={8} style={styles.restaurar}>
             <Texto estilo="Texto/Botões e rótulos" cor={cores.text.link} style={styles.centro}>
-              Voltar todos aos nomes padrão
+              {t('ajustes.restaurarNomes')}
             </Texto>
           </Pressable>
         ) : null}
@@ -117,7 +119,7 @@ export default function PaginaNomesEmocoes() {
           onFechar={() => setFolha({ ...folha, visivel: false })}
           onSalvo={() => {
             setFolha({ ...folha, visivel: false });
-            mostrarAviso('Nomes salvos');
+            mostrarAviso(t('ajustes.nomesSalvos'));
           }}
         />
       ) : null}
@@ -139,6 +141,7 @@ function CampoNome({
   onEnviar: () => void;
   foco?: boolean;
 }) {
+  const { t } = useIdioma();
   const { cores } = useTema();
   return (
     <View style={styles.campo}>
@@ -154,7 +157,7 @@ function CampoNome({
         onSubmitEditing={onEnviar}
       />
       <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-        {`${valor.length} de ${LIMITE_NOME_EMOCAO} letras`}
+        {t('ajustes.contagemLetras', { atual: valor.length, limite: LIMITE_NOME_EMOCAO })}
       </Texto>
     </View>
   );
@@ -174,6 +177,7 @@ function FolhaNomes({
   onFechar: () => void;
   onSalvo: () => void;
 }) {
+  const { t } = useIdioma();
   const [valorP, setValorP] = useState(p.nome);
   const [valorV, setValorV] = useState(v?.nome ?? '');
   const lista = v ? ([[p, valorP], [v, valorV]] as const) : ([[p, valorP]] as const);
@@ -212,16 +216,16 @@ function FolhaNomes({
           ) : null}
         </View>
         <Texto estilo="Títulos/Médio" style={styles.flex} numberOfLines={2}>
-          {v ? `${p.nome} e ${v.nome}` : p.nome}
+          {v ? t('ajustes.emocoesPar', { nome: p.nome, variacao: v.nome }) : p.nome}
         </Texto>
       </View>
 
-      <CampoNome rotulo="Nome da emoção" valor={valorP} onChange={setValorP} onEnviar={salvar} foco />
-      {v ? <CampoNome rotulo="Nome da variação" valor={valorV} onChange={setValorV} onEnviar={salvar} /> : null}
+      <CampoNome rotulo={t('ajustes.nomeEmocao')} valor={valorP} onChange={setValorP} onEnviar={salvar} foco />
+      {v ? <CampoNome rotulo={t('ajustes.nomeVariacao')} valor={valorV} onChange={setValorV} onEnviar={salvar} /> : null}
 
       <View style={styles.botoes}>
-        <Botao rotulo="Salvar" estado={prontos ? 'normal' : 'desabilitado'} disabled={!prontos} onPress={salvar} />
-        {temProprio ? <Botao estilo="secundario" rotulo="Voltar aos nomes do estilo" onPress={voltar} /> : null}
+        <Botao rotulo={t('ajustes.salvar')} estado={prontos ? 'normal' : 'desabilitado'} disabled={!prontos} onPress={salvar} />
+        {temProprio ? <Botao estilo="secundario" rotulo={t('ajustes.nomesEstilo')} onPress={voltar} /> : null}
       </View>
     </Folha>
   );

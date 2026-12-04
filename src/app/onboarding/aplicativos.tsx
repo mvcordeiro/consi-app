@@ -19,6 +19,8 @@ import { IconeApp } from '@/components/IconeApp';
 import { appsParaOnboarding, comAppsDoAparelho, lerUsoRecente, useApps, type AppInfo } from '@/data/apps';
 import { appsQueIncomodam, definirAcompanhados } from '@/data/gruposHome';
 import { useOnboarding, type CaixaDeApp } from '@/data/onboarding';
+import { useIdioma } from '@/i18n';
+import type { Idioma } from '@/i18n';
 import { easing, gap, primitivas, radius, spaceFixo as space, useCoresSvg, useTema } from '@/theme';
 
 /**
@@ -33,15 +35,29 @@ import { easing, gap, primitivas, radius, spaceFixo as space, useCoresSvg, useTe
  */
 const MINIMO_APPS = 3;
 const nativo = Platform.OS !== 'web';
-const TITULO = 'Quais apps mais te incomodam?';
-// combinado: a antiga legenda entra no subtítulo (só título + subtítulo)
-const SUB = comAppsDoAparelho
-  ? 'Separamos os apps que você mais usou nas últimas semanas. Arraste cada um para a caixinha que ' +
-    'combina com seu comportamento. Arraste pelo menos 3 aplicativos. Você pode editar isso depois.'
-  : 'Pegamos apenas os essenciais, arraste eles para as caixinhas de acordo com seu comportamento. ' +
-    'Arraste pelo menos 3 aplicativos. Você pode editar isso depois.';
-const T_SUB = fimDoTexto(TITULO, 150);
-const T_APPS = fimDoTexto(SUB, T_SUB) + 200;
+const TEXTOS: Record<Idioma, { titulo: string; aparelho: string; exemplos: string; arraste: string; caixas: Record<CaixaDeApp, string> }> = {
+  'pt-BR': {
+    titulo: 'Quais apps mais te incomodam?',
+    aparelho: 'Separamos os apps que você mais usou nas últimas semanas. Arraste cada um para a caixinha que combina com seu comportamento. Arraste pelo menos 3 aplicativos. Você pode editar isso depois.',
+    exemplos: 'Pegamos apenas os essenciais, arraste eles para as caixinhas de acordo com seu comportamento. Arraste pelo menos 3 aplicativos. Você pode editar isso depois.',
+    arraste: 'Arraste até uma caixa, ou use as ações para escolher',
+    caixas: { 'me-perco': 'Me perco no tempo', automatico: 'Abro no automático', 'nao-incomoda': 'Não me incomoda' },
+  },
+  en: {
+    titulo: 'Which apps bother you most?',
+    aparelho: 'We picked the apps you used most in recent weeks. Drag each one to the box that matches your behavior. Drag at least 3 apps. You can change this later.',
+    exemplos: 'We picked a few essential apps. Drag each one to the box that matches your behavior. Drag at least 3 apps. You can change this later.',
+    arraste: 'Drag to a box, or use the actions to choose',
+    caixas: { 'me-perco': 'I lose track of time', automatico: 'I open it automatically', 'nao-incomoda': 'It doesn’t bother me' },
+  },
+  es: {
+    titulo: '¿Qué aplicaciones te molestan más?',
+    aparelho: 'Seleccionamos las aplicaciones que más usaste en las últimas semanas. Arrastra cada una a la caja que corresponda a tu comportamiento. Arrastra al menos 3 aplicaciones. Puedes cambiarlo después.',
+    exemplos: 'Seleccionamos algunas aplicaciones esenciales. Arrastra cada una a la caja que corresponda a tu comportamiento. Arrastra al menos 3 aplicaciones. Puedes cambiarlo después.',
+    arraste: 'Arrastra a una caja o usa las acciones para elegir',
+    caixas: { 'me-perco': 'Pierdo la noción del tiempo', automatico: 'La abro automáticamente', 'nao-incomoda': 'No me molesta' },
+  },
+};
 
 /**
  * Posição de cada app como fração da área livre (0 = topo/esquerda, 1 = base/direita),
@@ -65,7 +81,6 @@ const LADO_APP = 62;
 
 type Caixa = {
   id: CaixaDeApp;
-  rotulo: string;
   Caixa: IconeSvg;
   Icone: IconeSvg;
   /** centro da caixa no frame do Figma (y relativo ao topo da área das caixas, 770) */
@@ -81,7 +96,6 @@ const TOPO_CAIXAS = 770;
 const CAIXAS: Caixa[] = [
   {
     id: 'me-perco',
-    rotulo: 'Me perco no tempo',
     Caixa: Caixa1,
     Icone: CaixaSinoIcone,
     cx: 68.85,
@@ -92,7 +106,6 @@ const CAIXAS: Caixa[] = [
   },
   {
     id: 'automatico',
-    rotulo: 'Abro no automático',
     Caixa: Caixa2,
     Icone: CaixaPareIcone,
     cx: 205.84,
@@ -103,7 +116,6 @@ const CAIXAS: Caixa[] = [
   },
   {
     id: 'nao-incomoda',
-    rotulo: 'Não me incomoda',
     Caixa: Caixa3,
     Icone: CaixaSorrisoIcone,
     cx: 340.79,
@@ -122,6 +134,11 @@ type Medivel = { measureInWindow: (cb: (x: number, y: number, w: number, h: numb
 
 export default function E1Aplicativos() {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const texto = TEXTOS[idioma];
+  const subtitulo = comAppsDoAparelho ? texto.aparelho : texto.exemplos;
+  const tSub = fimDoTexto(texto.titulo, 150);
+  const tApps = fimDoTexto(subtitulo, tSub) + 200;
   const transicao = useTransicao();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -174,7 +191,7 @@ export default function E1Aplicativos() {
   // Continuar aparece com ≥ 3 apps; as caixas sobem para dar lugar a ele
   // (com menos de 3 apps no aparelho, vale o que houver)
   const liberado = carregou && soltos.length >= Math.min(MINIMO_APPS, APPS.length);
-  const botao = useRef(new Animated.Value(0)).current;
+  const [botao] = useState(() => new Animated.Value(0));
   const fundo = Math.max(insets.bottom, space[16]);
   // quanto as caixas ficam abaixo da posição final enquanto não há botão
   const descida = ALTURA_BOTAO + gap.default + fundo;
@@ -200,8 +217,8 @@ export default function E1Aplicativos() {
   return (
     <TelaOnboarding transicao={transicao}>
       <View style={styles.cabecalho}>
-        <TextoAnimado texto={TITULO} estilo="Títulos/Médio" atraso={150} />
-        <TextoAnimado texto={SUB} estilo="Texto/Pequeno" cor={cores.text.link} atraso={T_SUB} />
+        <TextoAnimado texto={texto.titulo} estilo="Títulos/Médio" atraso={150} />
+        <TextoAnimado texto={subtitulo} estilo="Texto/Pequeno" cor={cores.text.link} atraso={tSub} />
       </View>
 
       <View
@@ -216,7 +233,7 @@ export default function E1Aplicativos() {
                 lado={lado}
                 left={a.fx * (areaApps.w - lado)}
                 top={a.fy * (areaApps.h - lado)}
-                atraso={T_APPS + APPS.indexOf(a) * 70}
+                atraso={tApps + APPS.indexOf(a) * 70}
                 aoComecar={medirCaixas}
                 caixaNoPonto={caixaNoPonto}
                 aoPassarSobre={setSobre}
@@ -232,7 +249,7 @@ export default function E1Aplicativos() {
             transform: [{ translateY: botao.interpolate({ inputRange: [0, 1], outputRange: [descida, 0] }) }],
           }}
         >
-          <Aparecer atraso={T_APPS} deslocamento={24} style={[styles.areaCaixas, { width: 412 * s, height: ALTURA_CAIXAS * s }]}>
+          <Aparecer atraso={tApps} deslocamento={24} style={[styles.areaCaixas, { width: 412 * s, height: ALTURA_CAIXAS * s }]}>
             {CAIXAS.map((c) => (
               <CaixaAlvo
                 key={c.id}
@@ -283,9 +300,10 @@ function AppArrastavel({
   aoPassarSobre: (c: CaixaDeApp | null) => void;
   aoSoltar: (c: CaixaDeApp) => void;
 }) {
-  const pos = useRef(new Animated.ValueXY()).current;
-  const escala = useRef(new Animated.Value(1)).current;
-  const entrada = useRef(new Animated.Value(0)).current;
+  const { idioma } = useIdioma();
+  const [pos] = useState(() => new Animated.ValueXY());
+  const [escala] = useState(() => new Animated.Value(1));
+  const [entrada] = useState(() => new Animated.Value(0));
   const [arrastando, setArrastando] = useState(false);
 
   // entra com um pequeno "pop"
@@ -338,8 +356,8 @@ function AppArrastavel({
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={app.nome}
-      accessibilityHint="Arraste até uma caixa, ou use as ações para escolher"
-      accessibilityActions={CAIXAS.map((c) => ({ name: c.id, label: c.rotulo }))}
+      accessibilityHint={TEXTOS[idioma].arraste}
+      accessibilityActions={CAIXAS.map((c) => ({ name: c.id, label: TEXTOS[idioma].caixas[c.id] }))}
       onAccessibilityAction={(e) => {
         const caixa = CAIXAS.find((c) => c.id === e.nativeEvent.actionName);
         if (caixa) aoSoltar(caixa.id);
@@ -381,7 +399,8 @@ function CaixaAlvo({
   refCaixa: (v: Medivel | null) => void;
 }) {
   const coresSvg = useCoresSvg();
-  const escala = useRef(new Animated.Value(1)).current;
+  const { idioma } = useIdioma();
+  const [escala] = useState(() => new Animated.Value(1));
 
   useEffect(() => {
     Animated.spring(escala, { toValue: destacada ? 1.12 : 1, useNativeDriver: false, speed: 14 }).start();
@@ -402,7 +421,7 @@ function CaixaAlvo({
           transform: [{ rotate: `${c.rotuloPos.giro}deg` }],
         }}
       >
-        {c.rotulo}
+        {TEXTOS[idioma].caixas[c.id]}
       </Texto>
       <Animated.View
         ref={refCaixa as never}

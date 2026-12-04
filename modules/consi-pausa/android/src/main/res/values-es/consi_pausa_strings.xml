@@ -1,0 +1,37 @@
+<resources>
+  <string name="consi_pausa_canal_vigia">Pausas en las aplicaciones</string>
+  <string name="consi_pausa_canal_vigia_desc">Permanece visible mientras Consi cuida tus pausas y muestra el tiempo en la aplicación.</string>
+  <string name="consi_pausa_canal_lembretes">Recordatorios de tiempo</string>
+  <string name="consi_pausa_canal_lembretes_desc">Avisos para cuidar tu tiempo y pausas que no pueden abrirse solas.</string>
+  <string name="consi_pausa_canal_tela">Cuidado del tiempo de pantalla</string>
+  <string name="consi_pausa_canal_tela_desc">Una sugerencia para descansar después de usar el celular durante un buen rato.</string>
+  <string name="consi_pausa_canal_piloto">Prueba piloto</string>
+  <string name="consi_pausa_canal_piloto_desc">La invitación para contar cómo fue tu semana de prueba de Consi.</string>
+  <string name="consi_pausa_canal_diario">Recordatorio del Diario</string>
+  <string name="consi_pausa_canal_diario_desc">Una pregunta para escribir en el Diario, los días y a la hora que elegiste.</string>
+  <string name="consi_pausa_canal_atividades">Recordatorios de actividades</string>
+  <string name="consi_pausa_canal_atividades_desc">Un aviso a la hora que elegiste para una actividad.</string>
+  <string name="consi_pausa_fixa_ativa">Cuidando tus pausas antes de abrir tus aplicaciones.</string>
+  <string name="consi_pausa_fixa_tela">Recordándote que descanses del celular.</string>
+  <string name="consi_pausa_tempo_app">Tiempo en la aplicación</string>
+  <string name="consi_pausa_ate_lembrete">Hasta el próximo recordatorio</string>
+  <string name="consi_pausa_tempo_escolhido">El tiempo que elegiste</string>
+  <string name="consi_pausa_lembrete_titulo">Llevas %1$d min en %2$s</string>
+  <string name="consi_pausa_lembrete_texto">¿Qué tal una pausa para ver cómo estás?</string>
+  <string name="consi_pausa_tela_titulo">%1$d min de celular sin parar</string>
+  <string name="consi_pausa_pendente_titulo">Una pausa antes de %1$s</string>
+  <string name="consi_pausa_pendente_texto">Toca para hacer una pausa.</string>
+  <string name="consi_pausa_atividade_texto">¿Un ratito para tu actividad? Sin prisa si hoy no puedes.</string>
+  <string name="consi_pausa_atividade_padrao">Tu actividad</string>
+  <string name="consi_pausa_diario_titulo">¿Un minuto para tu diario?</string>
+  <string name="consi_pausa_diario_pergunta">¿Cómo ha ido tu día hasta ahora?</string>
+  <string name="consi_pausa_piloto_titulo">¿Cómo fue tu semana con Consi?</string>
+  <string name="consi_pausa_piloto_texto">Cuéntanos cómo fue. Toma unos 6 minutos.</string>
+  <string-array name="consi_pausa_sugestoes">
+    <item>Ajusta tu postura: relaja los hombros y acerca el celular a la altura de los ojos.</item>
+    <item>Mira algo a lo lejos durante 20 segundos. Tus ojos te lo agradecerán.</item>
+    <item>Cierra los ojos unos segundos y parpadea despacio algunas veces.</item>
+    <item>¿Qué tal levantarte y estirar el cuello, los hombros y las manos durante un minuto?</item>
+    <item>Respira profundo tres veces, despacio, antes de continuar.</item>
+  </string-array>
+</resources>

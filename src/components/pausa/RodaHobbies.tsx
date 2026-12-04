@@ -13,6 +13,7 @@ import { Icone } from '@/components/Icone';
 import { Texto } from '@/components/Texto';
 import { vibrar } from '@/components/hobbies/Arraste';
 import { hobbyInfo, type HobbyId } from '@/data/catalogo';
+import { useIdioma } from '@/i18n';
 import { borderWidth, radius, size, spaceFixo as space, useTema } from '@/theme';
 
 const nativo = Platform.OS !== 'web';
@@ -62,6 +63,7 @@ export function RodaHobbies({
   onMudar: (hobby: HobbyId) => void;
 }) {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   const [area, setArea] = useState({ largura: 0, altura: 0 });
   const [pos] = useState(() => new Animated.Value(inicial));
   const vivo = useRef({ atual: inicial, inicio: inicial, n: hobbies.length, hobbies, onMudar });
@@ -127,8 +129,8 @@ export function RodaHobbies({
       {...gesto.panHandlers}
       accessible
       accessibilityRole="adjustable"
-      accessibilityLabel="Hobbies"
-      accessibilityValue={{ text: hobbyInfo(escolhido).nome }}
+      accessibilityLabel={t('pausa.hobbies')}
+      accessibilityValue={{ text: hobbyInfo(escolhido, idioma).nome }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => {
         const passo = e.nativeEvent.actionName === 'increment' ? 1 : -1;
@@ -160,7 +162,7 @@ export function RodaHobbies({
           {hobbies.map((id, i) => {
             const perto = (fora: number, centro: number, longe = fora) =>
               pos.interpolate({ inputRange: [i - 1, i, i + 1], outputRange: [longe, centro, fora], extrapolate: 'clamp' });
-            const info = hobbyInfo(id);
+            const info = hobbyInfo(id, idioma);
             return (
               <Animated.View
                 key={id}

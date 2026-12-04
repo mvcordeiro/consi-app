@@ -5,7 +5,9 @@ import { StyleSheet, View } from 'react-native';
 import { Botao, Folha } from '@/components';
 import { deixarAviso } from '@/components/diario/avisoPendente';
 import { EditorMomento } from '@/components/diario/EditarMomento';
-import { apagarMomento, atualizarMomento, restaurarMomento, useMomentos } from '@/data/momentos';
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
+import { apagarMomento, atualizarMomento, marcadoresUnicos, restaurarMomento, useMomentos } from '@/data/momentos';
+import { useIdioma } from '@/i18n';
 import { space, useTema } from '@/theme';
 
 /**
@@ -16,26 +18,34 @@ import { space, useTema } from '@/theme';
  */
 export default function EditarMomento() {
   const { cores } = useTema();
+  const { t } = useIdioma();
   const { em } = useLocalSearchParams<{ em: string }>();
   const todos = useMomentos();
   const momento = todos.find((m) => m.em === Number(em));
-  const marcadoresUsados = useMemo(() => [...new Set(todos.flatMap((m) => m.marcadores ?? []))], [todos]);
+  const marcadoresUsados = useMemo(() => marcadoresUnicos(todos.flatMap((m) => m.marcadores ?? [])), [todos]);
   const [descartar, setDescartar] = useState(false);
   const [apagar, setApagar] = useState(false);
 
-  if (!momento) return <View style={[styles.tela, { backgroundColor: cores.bg.sunken }]} />;
+  if (!momento) {
+    return (
+      <View style={[styles.tela, { backgroundColor: cores.bg.sunken }]}>
+        <FundoGranulado contexto="diario" />
+      </View>
+    );
+  }
 
   const confirmarApagar = () => {
     setApagar(false);
     const antes = momento;
     apagarMomento(antes.em);
-    deixarAviso({ titulo: 'Momento apagado', momento: antes, desfazer: () => restaurarMomento(antes) });
+    deixarAviso({ titulo: t('diario.apagado'), momento: antes, desfazer: () => restaurarMomento(antes) });
     // fecha a edição e a entrada (que não existe mais)
     router.dismiss(2);
   };
 
   return (
-    <View style={styles.tela}>
+    <View style={[styles.tela, { backgroundColor: cores.bg.sunken }]}>
+      <FundoGranulado contexto="diario" />
       <EditorMomento
         key={momento.em}
         momento={momento}
@@ -46,7 +56,7 @@ export default function EditarMomento() {
           atualizarMomento(emAntes, mudancas);
           const depois = { ...antes, ...mudancas };
           deixarAviso({
-            titulo: 'Alterações salvas',
+            titulo: t('diario.salvoAlteracoes'),
             momento: depois,
             desfazer: () => {
               // volta exatamente ao que era (inclusive o horário)
@@ -62,13 +72,13 @@ export default function EditarMomento() {
       <Folha
         visivel={descartar}
         onFechar={() => setDescartar(false)}
-        titulo="Descartar alterações?"
-        descricao="O que você mudou neste momento não será salvo."
+        titulo={t('diario.descartarAlteracoes')}
+        descricao={t('diario.descartarDescricao')}
       >
         <View style={styles.botoes}>
-          <Botao rotulo="Continuar editando" onPress={() => setDescartar(false)} />
+          <Botao rotulo={t('diario.continuarEditando')} onPress={() => setDescartar(false)} />
           <Botao
-            rotulo="Descartar"
+            rotulo={t('diario.descartar')}
             estilo="secundario"
             estado="erro"
             onPress={() => {
@@ -82,12 +92,12 @@ export default function EditarMomento() {
       <Folha
         visivel={apagar}
         onFechar={() => setApagar(false)}
-        titulo="Apagar este momento?"
-        descricao="Ele sai do seu diário e da sua semana. Você ainda pode desfazer logo depois."
+        titulo={t('diario.apagarPergunta')}
+        descricao={t('diario.apagarDescricao')}
       >
         <View style={styles.botoes}>
-          <Botao rotulo="Apagar momento" estado="erro" onPress={confirmarApagar} />
-          <Botao rotulo="Manter" estilo="secundario" onPress={() => setApagar(false)} />
+          <Botao rotulo={t('diario.apagar')} estado="erro" onPress={confirmarApagar} />
+          <Botao rotulo={t('diario.manter')} estilo="secundario" onPress={() => setApagar(false)} />
         </View>
       </Folha>
     </View>

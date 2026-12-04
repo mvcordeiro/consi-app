@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { appPorId } from '@/data/apps';
 import { bloqueadoAte } from '@/data/pausa';
+import { useIdioma } from '@/i18n';
 import { space, useTema } from '@/theme';
 
 import { Aparecer, TextoAnimado, fimDoTexto } from '../animacao';
@@ -10,7 +11,6 @@ import { Botao } from '../Botao';
 import { Icone } from '../Icone';
 import { Texto } from '../Texto';
 
-const DESCRICAO = 'Você escolheu não abrir há pouco.\nO Consi segura essa escolha por você.';
 
 function relogio(ms: number) {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -33,10 +33,12 @@ export function PausaBloqueada({
   onConsi: () => void;
 }) {
   const { cores } = useTema();
+  const { t } = useIdioma();
   const [ate] = useState(() => bloqueadoAte(app));
   const [agora, setAgora] = useState(Date.now);
-  const nome = (app && appPorId(app)?.nome) || 'Esse app';
-  const titulo = `${nome} volta a abrir em`;
+  const nome = (app && appPorId(app)?.nome) || t('pausa.appGenerico');
+  const titulo = t('pausa.voltaAbrir', { app: nome });
+  const descricao = t('pausa.bloqueadaDescricao');
   const fimTitulo = fimDoTexto(titulo, 250);
   const restante = ate - agora;
 
@@ -69,12 +71,12 @@ export function PausaBloqueada({
               {relogio(restante)}
             </Texto>
           </Aparecer>
-          <TextoAnimado texto={DESCRICAO} estilo="Texto/Médio" cor={cores.text.secondary} atraso={fimTitulo + 200} />
+          <TextoAnimado texto={descricao} estilo="Texto/Médio" cor={cores.text.secondary} atraso={fimTitulo + 200} />
         </View>
       </View>
-      <Aparecer atraso={fimDoTexto(DESCRICAO, fimTitulo + 200)} style={styles.rodape}>
-        <Botao rotulo="Voltar ao início" corRotulo={cores.icon.primary} onPress={onInicio} />
-        <Botao rotulo="Abrir o Consi" estilo="secundario" apagado onPress={onConsi} />
+      <Aparecer atraso={fimDoTexto(descricao, fimTitulo + 200)} style={styles.rodape}>
+        <Botao rotulo={t('pausa.inicio')} corRotulo={cores.icon.primary} onPress={onInicio} />
+        <Botao rotulo={t('pausa.abrirConsi')} estilo="secundario" apagado onPress={onConsi} />
       </Aparecer>
     </View>
   );

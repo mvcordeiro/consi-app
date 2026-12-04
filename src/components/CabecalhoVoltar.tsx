@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { size, space, useTema } from '@/theme';
+import { useIdioma } from '@/i18n';
 
 import { SetaVoltar } from './onboarding/assets';
 import { Texto } from './Texto';
@@ -21,13 +22,14 @@ export function CabecalhoVoltar({
   onVoltar?: () => void;
 }) {
   const { cores } = useTema();
+  const { t } = useIdioma();
   return (
     <View style={styles.linha}>
       <Pressable
         onPress={onVoltar}
         hitSlop={8}
         accessibilityRole="button"
-        accessibilityLabel="Voltar"
+        accessibilityLabel={t('comum.voltar')}
         style={styles.botao}
       >
         <SetaVoltar width={7.06} height={12.71} corTraco={cores.icon.primary} />

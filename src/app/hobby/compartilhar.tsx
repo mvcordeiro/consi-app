@@ -8,12 +8,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { captureRef } from 'react-native-view-shot';
 
 import { Avatar, Botao, CabecalhoVoltar, Icone, Texto, useAviso } from '@/components';
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { Aparecer } from '@/components/animacao';
 import { IconeHobby } from '@/components/hobbies';
 import { vibrar } from '@/components/hobbies/Arraste';
+import { textosAtividades } from '@/components/hobbies/textosAtividades';
 import { Marca } from '@/components/marca/Marca';
 import { useHobbies } from '@/data/hobbiesEstado';
 import { useAutorExibido } from '@/data/perfil';
+import { useIdioma } from '@/i18n';
 import { borderWidth, inset, radius, space, useTema } from '@/theme';
 
 /**
@@ -23,6 +26,8 @@ import { borderWidth, inset, radius, space, useTema } from '@/theme';
  */
 export default function Compartilhar() {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const textos = textosAtividades[idioma];
   const { id } = useLocalSearchParams<{ id?: string }>();
   const h = useHobbies();
   const exibir = useAutorExibido();
@@ -44,9 +49,9 @@ export default function Compartilhar() {
       const base64 = await capturar('base64');
       await Clipboard.setImageAsync(base64);
       vibrar('sucesso');
-      mostrarAviso('Imagem copiada');
+      mostrarAviso(textos.copiada);
     } catch {
-      mostrarAviso('Não deu para copiar a imagem');
+      mostrarAviso(textos.erroCopiar);
     } finally {
       setOcupado(null);
     }
@@ -64,15 +69,15 @@ export default function Compartilhar() {
       } else {
         const permissao = await requestPermissionsAsync(true);
         if (!permissao.granted) {
-          mostrarAviso('Permita o acesso às fotos para salvar');
+          mostrarAviso(textos.permissao);
           return;
         }
         await Asset.create(await capturar('tmpfile'));
       }
       vibrar('sucesso');
-      mostrarAviso('Imagem salva nas suas fotos');
+      mostrarAviso(textos.salva);
     } catch {
-      mostrarAviso('Não deu para salvar a imagem');
+      mostrarAviso(textos.erroSalvar);
     } finally {
       setOcupado(null);
     }
@@ -84,7 +89,7 @@ export default function Compartilhar() {
       const uri = await capturar('tmpfile');
       if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri, { mimeType: 'image/png' });
     } catch {
-      mostrarAviso('Não deu para compartilhar agora');
+      mostrarAviso(textos.erroCompartilhar);
     } finally {
       setOcupado(null);
     }
@@ -92,8 +97,9 @@ export default function Compartilhar() {
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.sunken }]} edges={['top', 'bottom', 'left', 'right']}>
+      <FundoGranulado contexto="hobbies" />
       <View style={styles.margemTopo}>
-        <CabecalhoVoltar rotulo="Compartilhar" />
+        <CabecalhoVoltar rotulo={textos.compartilhar} />
       </View>
       <ScrollView contentContainerStyle={styles.conteudo} showsVerticalScrollIndicator={false}>
         <Aparecer escalaInicial={0.94} deslocamento={0} duracao={700}>
@@ -123,7 +129,7 @@ export default function Compartilhar() {
             <View style={styles.marca}>
               <Marca />
               <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.direita}>
-                Você consigo,{'\n'}no seu ritmo.
+                {textos.assinatura}
               </Texto>
             </View>
           </View>
@@ -133,7 +139,7 @@ export default function Compartilhar() {
         <View style={styles.botoes}>
           <View style={styles.flex}>
             <Botao
-              rotulo={ocupado === 'copiar' ? 'Copiando…' : 'Copiar imagem'}
+              rotulo={ocupado === 'copiar' ? textos.copiando : textos.copiar}
               estilo="secundario"
               icone={(cor) => <Icone nome="area-transferencia" tamanho={20} cor={cor} />}
               disabled={!!ocupado}
@@ -142,7 +148,7 @@ export default function Compartilhar() {
           </View>
           <View style={styles.flex}>
             <Botao
-              rotulo={ocupado === 'baixar' ? 'Salvando…' : 'Baixar imagem'}
+              rotulo={ocupado === 'baixar' ? textos.salvando : textos.baixar}
               corRotulo={cores.text['on-primary']}
               icone={(cor) => <Icone nome="baixar" tamanho={20} cor={cor} />}
               disabled={!!ocupado}
@@ -152,7 +158,7 @@ export default function Compartilhar() {
         </View>
         {Platform.OS !== 'web' ? (
           <Botao
-            rotulo="Enviar para…"
+            rotulo={textos.enviar}
             estilo="secundario"
             icone={(cor) => <Icone nome="compartilhar" tamanho={20} cor={cor} />}
             disabled={!!ocupado}

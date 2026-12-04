@@ -3,6 +3,9 @@
  * É a lista que o onboarding (D4), o canvas de "Novo hobby", os filtros e as abas usam.
  * Num app com servidor, vem de GET /hobbies (ver fonte.ts); os ids são estáveis.
  */
+import type { Idioma } from '@/i18n';
+
+import { textosCategorias, textosHobbies } from './hobbiesTextos';
 import type { Categoria, CategoriaId, HobbyId, HobbyInfo } from './tipos';
 
 export const categorias: Categoria[] = [
@@ -110,14 +113,22 @@ export function registrarHobby(h: HobbyInfo) {
  * Hobby do catálogo. Um hobby criado (`meu:Nome`) ainda não carregado mostra o nome do id;
  * um id desconhecido (removido do servidor) vira um hobby genérico.
  */
-export function hobbyInfo(id: HobbyId): HobbyInfo {
+export function hobbyInfo(id: HobbyId, idioma: Idioma = 'pt-BR'): HobbyInfo {
   const h = porId.get(id);
-  if (h) return h;
+  if (h) {
+    const texto = idioma === 'pt-BR' ? undefined : textosHobbies[id]?.[idioma];
+    return texto ? { ...h, ...texto } : h;
+  }
   if (id.startsWith('meu:')) return { id, nome: id.slice(4), categoria: 'meus', icone: 'lampada' };
   return { id, nome: id, categoria: 'maos', icone: 'lampada', iconeProvisorio: true };
 }
 
-export function hobbiesDaCategoria(c: CategoriaId) {
+export function categoriasNoIdioma(idioma: Idioma): Categoria[] {
+  if (idioma === 'pt-BR') return categorias;
+  return categorias.map((c) => ({ ...c, ...textosCategorias[c.id][idioma] }));
+}
+
+export function hobbiesDaCategoria(c: CategoriaId): HobbyInfo[] {
   return catalogoHobbies.filter((h) => h.categoria === c);
 }
 
@@ -125,9 +136,9 @@ export function hobbiesDaCategoria(c: CategoriaId) {
 export const HOBBIES_ORIGINAIS: HobbyId[] = ['leitura', 'cinema', 'musica', 'escrita', 'jogos', 'atividade'];
 
 /** Busca por nome ou termo, sem diferenciar acentos e maiúsculas. */
-export function buscarHobbies(consulta: string) {
+export function buscarHobbies(consulta: string, idioma: Idioma = 'pt-BR'): HobbyInfo[] {
   const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const q = norm(consulta.trim());
-  if (!q) return catalogoHobbies;
-  return catalogoHobbies.filter((h) => [h.nome, ...(h.termos ?? [])].some((t) => norm(t).includes(q)));
+  const lista = idioma === 'pt-BR' ? catalogoHobbies : catalogoHobbies.map((h) => hobbyInfo(h.id, idioma));
+  return q ? lista.filter((h) => [h.nome, ...(h.termos ?? [])].some((t) => norm(t).includes(q))) : lista;
 }

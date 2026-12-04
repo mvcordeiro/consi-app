@@ -17,22 +17,9 @@ import { Divisoria } from '@/components/ajustes';
 import { listarSugestoes, type AbaSugestoes } from '@/data/nuvem/sugestoes';
 import type { Sugestao } from '@/data/nuvem/tipos';
 import { space, useTema } from '@/theme';
+import { useIdioma } from '@/i18n';
+import { TEXTOS_SUGESTOES } from '@/components/comunidade/textosSugestoes';
 
-const ABAS: [AbaSugestoes, string][] = [
-  ['alta', 'Em alta'],
-  ['recentes', 'Recentes'],
-  ['planejadas', 'Planejadas'],
-  ['lancadas', 'Lançadas'],
-  ['minhas', 'Minhas'],
-];
-
-const VAZIO: Record<AbaSugestoes, { titulo: string; descricao: string }> = {
-  alta: { titulo: 'Nenhuma sugestão ainda', descricao: 'Seja a primeira pessoa a sugerir algo para o Consi.' },
-  recentes: { titulo: 'Nenhuma sugestão ainda', descricao: 'Seja a primeira pessoa a sugerir algo para o Consi.' },
-  planejadas: { titulo: 'Nada planejado ainda', descricao: 'Quando uma ideia entrar nos planos, ela aparece aqui.' },
-  lancadas: { titulo: 'Nada lançado ainda', descricao: 'Ideias da comunidade que já estão no app aparecem aqui.' },
-  minhas: { titulo: 'Você ainda não sugeriu nada', descricao: 'Suas ideias aparecem aqui, inclusive enquanto aguardam revisão.' },
-};
 
 /**
  * Ajustes → Sugerir uma ideia. Lista pública (só as publicadas; em "Minhas" também as suas que
@@ -40,7 +27,11 @@ const VAZIO: Record<AbaSugestoes, { titulo: string; descricao: string }> = {
  */
 export default function Sugestoes() {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const textos = TEXTOS_SUGESTOES[idioma];
+  const abas: AbaSugestoes[] = ['alta', 'recentes', 'planejadas', 'lancadas', 'minhas'];
   const [aba, setAba] = useState<AbaSugestoes>('alta');
+  const indiceAba = abas.indexOf(aba);
   const [aviso, mostrarAviso] = useAviso({ comBarra: false });
   const [extras, setExtras] = useState<{ itens: Sugestao[]; temMais: boolean; carregando: boolean }>({
     itens: [],
@@ -80,7 +71,7 @@ export default function Sugestoes() {
       setExtras((e) => ({ itens: [...e.itens, ...r.itens], temMais: r.temMais, carregando: false }));
     } catch {
       setExtras((e) => ({ ...e, carregando: false }));
-      mostrarAviso('Sem conexão. Tente de novo.');
+      mostrarAviso(textos.offline);
     }
   };
 
@@ -90,13 +81,13 @@ export default function Sugestoes() {
   };
 
   const cabecalho = (
-    <TituloLista titulo="Sugestões">
+    <TituloLista titulo={textos.sugestoes}>
       <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
-        Vote nas ideias que você quer ver no Consi. Novas sugestões aparecem para todos depois de revisadas.
+        {textos.intro}
       </Texto>
       <View style={styles.abas} accessibilityRole="tablist">
-        {ABAS.map(([id, rotulo]) => (
-          <Filtro key={id} rotulo={rotulo} ativo={aba === id} onPress={() => setAba(id)} />
+        {abas.map((id, indice) => (
+          <Filtro key={id} rotulo={textos.abas[indice]} ativo={aba === id} onPress={() => setAba(id)} />
         ))}
       </View>
     </TituloLista>
@@ -104,8 +95,8 @@ export default function Sugestoes() {
 
   return (
     <TelaAjustes
-      titulo="Sugestões"
-      voltar="Comunidade"
+      titulo={textos.sugestoes}
+      voltar={textos.comunidade}
       lista={
         <FlatList
           data={carregando || erro ? [] : itens}
@@ -124,17 +115,17 @@ export default function Sugestoes() {
           )}
           ListEmptyComponent={
             carregando ? (
-              <Carregando rotulo="Carregando sugestões" />
+              <Carregando rotulo={textos.carregar} />
             ) : erro ? (
               <FalhaNuvem erro={erro} onTentar={tentarDeNovo} />
             ) : (
-              <Vazio {...VAZIO[aba]} />
+              <Vazio titulo={textos.vazio[indiceAba][0]} descricao={textos.vazio[indiceAba][1]} />
             )
           }
           ListFooterComponent={
             extras.temMais && !carregando ? (
               <Botao
-                rotulo={extras.carregando ? 'Carregando…' : 'Carregar mais'}
+                rotulo={extras.carregando ? textos.carregando : textos.mais}
                 estilo="secundario"
                 onPress={carregarMais}
                 estado={extras.carregando ? 'desabilitado' : 'normal'}
@@ -143,7 +134,7 @@ export default function Sugestoes() {
           }
         />
       }
-      rodape={<Botao rotulo="Sugerir uma ideia" onPress={() => router.push('/ajustes/sugestoes/nova')} />}
+      rodape={<Botao rotulo={textos.sugerir} onPress={() => router.push('/ajustes/sugestoes/nova')} />}
       aviso={aviso}
     />
   );

@@ -8,6 +8,8 @@ import { apagarTudo, exportarTudo } from '@/data/banco';
 import { desligarTrava, destravarComAparelho, useTravaDiario } from '@/data/travaDiario';
 import { chaveDia } from '@/data/momentos';
 import { useTema } from '@/theme';
+import { useIdioma } from '@/i18n';
+import { textoAjustes } from './textosLocais';
 
 import { Botao } from '../Botao';
 import { Folha } from '../Folha';
@@ -20,6 +22,8 @@ import { Ajuste } from './Cartao';
  */
 export function SeusDados() {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const tr = (texto: Parameters<typeof textoAjustes>[1]) => textoAjustes(idioma, texto);
   const [confirmar, setConfirmar] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -37,12 +41,12 @@ export function SeusDados() {
       arquivo.create();
       arquivo.write(JSON.stringify(dados, null, 2));
       if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(arquivo.uri, { mimeType: 'application/json', dialogTitle: 'Exportar meus dados', UTI: 'public.json' });
+        await Sharing.shareAsync(arquivo.uri, { mimeType: 'application/json', dialogTitle: tr('Exportar meus dados'), UTI: 'public.json' });
       } else {
-        setAviso('Não deu para abrir o compartilhamento neste aparelho.');
+        setAviso(tr('Não deu para abrir o compartilhamento neste aparelho.'));
       }
     } catch {
-      setAviso('Não deu para exportar agora. Tente de novo.');
+      setAviso(tr('Não deu para exportar agora. Tente de novo.'));
     } finally {
       setOcupado(false);
     }
@@ -64,12 +68,12 @@ export function SeusDados() {
   return (
     <View>
       <Ajuste
-        titulo="Guardados neste celular"
+        titulo={tr('Guardados neste celular')}
         icone="area-transferencia"
-        descricao="Tudo o que você registra no Consi fica só aqui, criptografado. Se desinstalar o app, os dados somem: exporte antes para guardar uma cópia."
+        descricao={tr('Tudo o que você registra no Consi fica só aqui, criptografado. Se desinstalar o app, os dados somem: exporte antes para guardar uma cópia.')}
       >
-        <Botao rotulo="Exportar meus dados" onPress={exportar} estado={estado} disabled={ocupado} />
-        <Botao rotulo="Apagar tudo" estilo="secundario" onPress={() => setConfirmar(true)} estado={estado} disabled={ocupado} />
+        <Botao rotulo={tr('Exportar meus dados')} onPress={exportar} estado={estado} disabled={ocupado} />
+        <Botao rotulo={tr('Apagar tudo')} estilo="secundario" onPress={() => setConfirmar(true)} estado={estado} disabled={ocupado} />
         {aviso ? (
           <Texto estilo="Texto/Pequeno" cor={cores.text.secondary} accessibilityLiveRegion="polite">
             {aviso}
@@ -80,11 +84,11 @@ export function SeusDados() {
       <Folha
         visivel={confirmar}
         onFechar={() => setConfirmar(false)}
-        titulo="Apagar tudo?"
-        descricao="Seus momentos, áudios, fotos, grupos, hobbies e preferências saem deste celular e não dá para desfazer. Se quiser guardar uma cópia, exporte antes."
+        titulo={tr('Apagar tudo?')}
+        descricao={tr('Seus momentos, áudios, fotos, grupos, hobbies e preferências saem deste celular e não dá para desfazer. Se quiser guardar uma cópia, exporte antes.')}
       >
-        <Botao rotulo="Apagar tudo" onPress={apagar} estado={estado} disabled={ocupado} />
-        <Botao rotulo="Cancelar" estilo="secundario" onPress={() => setConfirmar(false)} />
+        <Botao rotulo={tr('Apagar tudo')} onPress={apagar} estado={estado} disabled={ocupado} />
+        <Botao rotulo={tr('Cancelar')} estilo="secundario" onPress={() => setConfirmar(false)} />
       </Folha>
     </View>
   );

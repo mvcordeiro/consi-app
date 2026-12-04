@@ -4,17 +4,21 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { ImagemLocal } from '@/components/ImagemLocal';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { Avatar, Botao, CabecalhoVoltar, Etiqueta, Icone, IconeDuracao, Texto, useAviso } from '@/components';
 import { Aparecer } from '@/components/animacao';
 import { Blocos } from '@/components/blocos';
 import { ChevronDireita } from '@/components/home/assets';
 import { IconeHobby, irPara, useAcoesAtividade } from '@/components/hobbies';
-import { rotuloDuracao } from '@/data/duracao';
-import { hobbyInfo, sentimentos } from '@/data/catalogo';
+import { nivelDuracao } from '@/data/duracao';
+import { hobbyInfo } from '@/data/catalogo';
 import { emocaoPorId } from '@/data/emocoes';
+import { nomeDaEmocaoNoIdioma } from '@/data/nomesEmocoesTextos';
 import { dataCurta, useHobbies } from '@/data/hobbiesEstado';
 import { useAutorExibido } from '@/data/perfil';
 import { Atualizacoes } from '@/components/hobbies/Atualizacoes';
+import { useIdioma } from '@/i18n';
+import { hobbyDetalheMensagens } from '@/i18n/hobbyDetalhe';
 import { borderWidth, inset, radius, space, useTema } from '@/theme';
 
 /**
@@ -25,6 +29,8 @@ import { borderWidth, inset, radius, space, useTema } from '@/theme';
  */
 export default function Detalhe() {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const m = hobbyDetalheMensagens[idioma];
   // `visao`: abre direto em "Suas atualizações" (botão do meio do card de Suas atividades).
   const { id, visao: visaoInicial } = useLocalSearchParams<{ id?: string; visao?: string }>();
   const h = useHobbies();
@@ -33,7 +39,7 @@ export default function Detalhe() {
   const [aviso, mostrarAviso] = useAviso({ comBarra: false });
   const acoes = useAcoesAtividade({
     aoApagar: () => router.back(),
-    aoAgendar: (r) => mostrarAviso(r ? `Lembrete para ${r}` : 'Lembrete removido'),
+    aoAgendar: (r) => mostrarAviso(r ? `${m.lembretePara} ${r}` : m.lembreteRemovido),
   });
 
   const encontrado = h.item(id);
@@ -45,22 +51,24 @@ export default function Detalhe() {
   const minha = item.minha;
   const naPilha = item.tipo === 'catalogo' && h.pilha(a.hobby).some((s) => s.id === a.id);
   const editavel = minha ? h.podeEditar(minha) : false;
-  const autor = a.permissoes.mostrarAutor ? exibir(a.autor) : { usuario: 'Alguém da comunidade', iniciais: '·' };
+  const emocao = minha?.emocao ? emocaoPorId(minha.emocao) : undefined;
+  const autor = a.permissoes.mostrarAutor ? exibir(a.autor) : { usuario: m.comunidade, iniciais: '·' };
   const total = h.totalComentarios(a.id);
   const capa = a.capa;
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'bottom', 'left', 'right']}>
+      <FundoGranulado contexto="hobbies" />
       <View style={styles.margem}>
         <CabecalhoVoltar
-          rotulo={hobbyInfo(a.hobby).nome}
+          rotulo={hobbyInfo(a.hobby, idioma).nome}
           direita={
             minha ? (
-              <Pressable onPress={() => acoes.abrirMenu(minha)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Mais opções">
+              <Pressable onPress={() => acoes.abrirMenu(minha)} hitSlop={8} accessibilityRole="button" accessibilityLabel={m.mais}>
                 <Icone nome="menu-horizontal" />
               </Pressable>
             ) : (
-              <Pressable onPress={() => irPara.compartilhar(a.id)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Compartilhar">
+              <Pressable onPress={() => irPara.compartilhar(a.id)} hitSlop={8} accessibilityRole="button" accessibilityLabel={m.compartilhar}>
                 <Icone nome="compartilhar" />
               </Pressable>
             )
@@ -71,8 +79,8 @@ export default function Detalhe() {
         <View style={[styles.margem, styles.visoes]} accessibilityRole="tablist">
           {(
             [
-              ['atividade', 'Atividade'],
-              ['atualizacoes', 'Suas atualizações'],
+              ['atividade', m.atividade],
+              ['atualizacoes', m.atualizacoes],
             ] as const
           ).map(([v, rotulo]) => {
             const ativo = visao === v;
@@ -119,10 +127,10 @@ export default function Detalhe() {
               <Avatar tamanho={24} foto={autor.foto} iniciais={autor.iniciais} consi={autor.usuario === 'Consi'} />
               <Texto estilo="Texto/Pequeno" cor={cores.text.secondary} style={styles.flex}>
                 {minha?.remixDe
-                  ? `Remix seu de ${minha.remixDe.usuario}`
+                  ? `${m.remixSeu} ${minha.remixDe.usuario}`
                   : item.tipo === 'catalogo' && item.a.quando
-                    ? `Sugerido por ${autor.usuario} · ${item.a.quando}`
-                    : `Sugerido por ${autor.usuario}`}
+                    ? `${m.sugerido} ${autor.usuario} · ${item.a.quando}`
+                    : `${m.sugerido} ${autor.usuario}`}
               </Texto>
             </View>
           )}
@@ -135,15 +143,15 @@ export default function Detalhe() {
         {minha?.status === 'concluida' ? (
           <Aparecer atraso={200} style={[styles.cartao, { backgroundColor: cores.bg.raised }]}>
             <Texto estilo="Títulos/Pequeno">
-              {minha.concluidaEm ? `Você concluiu em ${dataCurta(minha.concluidaEm)}` : 'Você concluiu'}
+              {minha.concluidaEm ? `${m.concluiuEm} ${idioma === 'pt-BR' ? dataCurta(minha.concluidaEm) : new Date(minha.concluidaEm).toLocaleDateString(idioma)}` : m.concluiu}
             </Texto>
             {minha.emocao ? (
               <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
-                {`Sentiu: ${emocaoPorId(minha.emocao)?.nome ?? ''}`}
+                {`${m.sentiu}: ${emocao ? nomeDaEmocaoNoIdioma(emocao, idioma) : ''}`}
               </Texto>
             ) : minha.sentimento ? (
               <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
-                {`Sentiu: ${sentimentos[minha.sentimento].rotulo}`}
+                {`${m.sentiu}: ${m.sentimentos[minha.sentimento]}`}
               </Texto>
             ) : null}
             {minha.nota ? <Texto estilo="Texto/Médio">{`“${minha.nota}”`}</Texto> : null}
@@ -163,9 +171,9 @@ export default function Detalhe() {
             >
               <Icone nome="conversa" />
               <View style={styles.flex}>
-                <Texto estilo="Texto/Botões e rótulos">Conversa</Texto>
+                <Texto estilo="Texto/Botões e rótulos">{m.conversa}</Texto>
                 <Texto estilo="Legenda/Pequena" cor={cores.text.secondary}>
-                  {total === 1 ? '1 comentário' : `${total} comentários`}
+                  {`${total} ${total === 1 ? m.comentario : m.comentarios}`}
                 </Texto>
               </View>
               <ChevronDireita width={12} height={12} corTraco={cores.text.tertiary} />
@@ -174,7 +182,7 @@ export default function Detalhe() {
             <View style={[styles.cartao, styles.linhaConversa, { borderColor: cores.border.subtle }]}>
               <Icone nome="cadeado" cor={cores.text.tertiary} />
               <Texto estilo="Texto/Pequeno" cor={cores.text.tertiary} style={styles.flex}>
-                Os comentários estão desativados nesta atividade.
+                {m.comentariosDesativados}
               </Texto>
             </View>
           )}
@@ -183,19 +191,19 @@ export default function Detalhe() {
         <Aparecer atraso={280} style={styles.etiquetas}>
           <Etiqueta
             fundo={cores.bg.raised}
-            rotulo={hobbyInfo(a.hobby).nome}
+            rotulo={hobbyInfo(a.hobby, idioma).nome}
             iconeNode={<IconeHobby hobby={a.hobby} icone={a.icone} caixa={16} cor={cores.text.primary} />}
           />
-          <Etiqueta fundo={cores.bg.raised} rotulo={rotuloDuracao(a.minutos)} tom="info" iconeNode={<IconeDuracao minutos={a.minutos} />} />
+          <Etiqueta fundo={cores.bg.raised} rotulo={m.duracoes[nivelDuracao(a.minutos).id]} tom="info" iconeNode={<IconeDuracao minutos={a.minutos} />} />
           {minha?.lembrete && minha.status === 'andamento' ? (
             <Etiqueta fundo={cores.bg.raised} rotulo={minha.lembrete.rotulo} tom="info" iconeNode={<Icone nome="calendario" tamanho={16} />} />
           ) : null}
-          {minha?.status === 'concluida' ? <Etiqueta fundo={cores.bg.raised} rotulo="Concluída" tom="sucesso" /> : null}
+          {minha?.status === 'concluida' ? <Etiqueta fundo={cores.bg.raised} rotulo={m.concluida} tom="sucesso" /> : null}
           {a.permissoes.remix ? (
-            <Etiqueta fundo={cores.bg.raised} rotulo="Remix liberado" iconeNode={<Icone nome="repetir" tamanho={16} />} />
+            <Etiqueta fundo={cores.bg.raised} rotulo={m.remixLiberado} iconeNode={<Icone nome="repetir" tamanho={16} />} />
           ) : null}
           {minha?.visibilidade === 'privada' && minha.criadaPorMim ? (
-            <Etiqueta fundo={cores.bg.raised} rotulo="Só você vê" iconeNode={<Icone nome="cadeado" tamanho={16} />} />
+            <Etiqueta fundo={cores.bg.raised} rotulo={m.soVoce} iconeNode={<Icone nome="cadeado" tamanho={16} />} />
           ) : null}
         </Aparecer>
       </ScrollView>
@@ -207,7 +215,7 @@ export default function Detalhe() {
           <View style={styles.botoes}>
             <View style={styles.flex}>
               <Botao
-                rotulo="Ignorar"
+                rotulo={m.ignorar}
                 estilo="secundario"
                 onPress={() => {
                   h.ignorar(item.a);
@@ -217,7 +225,7 @@ export default function Detalhe() {
             </View>
             <View style={styles.flex}>
               <Botao
-                rotulo="Aceitar"
+                rotulo={m.aceitar}
                 corRotulo={cores.text['on-primary']}
                 onPress={() => {
                   h.aceitar(item.a);
@@ -232,27 +240,27 @@ export default function Detalhe() {
               <Pressable
                 onPress={() => irPara.editarAtividade(minha.id)}
                 accessibilityRole="button"
-                accessibilityLabel={minha.criadaPorMim ? 'Editar' : 'Editar (remix)'}
+                accessibilityLabel={minha.criadaPorMim ? m.editar : m.editarRemix}
                 style={[styles.botaoIcone, { borderColor: cores.vidro.borda }]}
               >
                 <Icone nome="lapis" />
               </Pressable>
             ) : null}
             <View style={styles.flex}>
-              <Botao rotulo="Apagar" estilo="secundario" estado="erro" onPress={() => acoes.confirmarApagar(minha)} />
+              <Botao rotulo={m.apagar} estilo="secundario" estado="erro" onPress={() => acoes.confirmarApagar(minha)} />
             </View>
             <View style={styles.flex}>
-              <Botao rotulo="Finalizar" corRotulo={cores.text['on-primary']} onPress={() => irPara.finalizar(minha.id)} />
+              <Botao rotulo={m.finalizar} corRotulo={cores.text['on-primary']} onPress={() => irPara.finalizar(minha.id)} />
             </View>
           </View>
         ) : (
           <Texto estilo="Texto/Pequeno" cor={cores.text.secondary} style={styles.centro}>
-            {minha?.status === 'concluida' ? 'Essa atividade já foi concluída.' : 'Você já decidiu sobre essa sugestão.'}
+            {minha?.status === 'concluida' ? m.jaConcluida : m.jaDecidiu}
           </Texto>
         )}
         {minha && !editavel && minha.status === 'andamento' ? (
           <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.centro}>
-            Quem criou esta atividade não liberou remix, então ela não pode ser editada.
+            {m.semRemix}
           </Texto>
         ) : null}
       </View>

@@ -10,6 +10,8 @@ import {
   usePermissoes,
 } from '@/data/vigia';
 import { borderWidth, space, useTema } from '@/theme';
+import { useIdioma } from '@/i18n';
+import { textoAjustes } from './ajustes/textosLocais';
 
 import { IconeAjuste } from './ajustes/Cartao';
 import { Botao } from './Botao';
@@ -21,6 +23,8 @@ import { Texto } from './Texto';
  */
 export function AjustesPausa() {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const tr = (texto: Parameters<typeof textoAjustes>[1]) => textoAjustes(idioma, texto);
   const { permissoes, reler } = usePermissoes();
   if (!temPausaDeVerdade) return null;
 
@@ -34,41 +38,40 @@ export function AjustesPausa() {
       <View style={styles.linha}>
         <IconeAjuste nome="engrenagem" />
         <Texto estilo="Títulos/Pequeno" style={styles.flex} accessibilityRole="header">
-          Pausa nos apps
+          {tr('Pausa nos apps')}
         </Texto>
       </View>
       <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
-        O Consi abre uma pausa antes dos apps dos seus grupos. Para isso, o Android pede algumas permissões.
+        {tr('O Consi abre uma pausa antes dos apps dos seus grupos. Para isso, o Android pede algumas permissões.')}
       </Texto>
 
       {permissoes.restritas && !permissoes.acessoUso ? (
         <View style={styles.permissao}>
           <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
-            O Android bloqueia o Acesso de uso em apps instalados fora da loja. Em Informações do app, toque no ⋮ e em
-            Permitir configurações restritas.
+            {tr('O Android bloqueia o Acesso de uso em apps instalados fora da loja. Em Informações do app, toque no ⋮ e em Permitir configurações restritas.')}
           </Texto>
-          <Botao rotulo="Abrir informações do Consi" estilo="secundario" onPress={abrirInfoDoApp} />
+          <Botao rotulo={tr('Abrir informações do Consi')} estilo="secundario" onPress={abrirInfoDoApp} />
         </View>
       ) : null}
       <Permissao
-        titulo="Acesso de uso"
+        titulo={tr('Acesso de uso')}
         ligada={permissoes.acessoUso}
-        semEla="Sem ele, o Consi não sabe que app você abriu e nada é pausado."
-        rotulo="Permitir acesso de uso"
+        semEla={tr('Sem ele, o Consi não sabe que app você abriu e nada é pausado.')}
+        rotulo={tr('Permitir acesso de uso')}
         onPedir={pedirAcessoUso}
       />
       <Permissao
-        titulo="Sobrepor a outros apps"
+        titulo={tr('Sobrepor a outros apps')}
         ligada={permissoes.sobrepor}
-        semEla="Sem ela, a pausa chega como notificação em vez de abrir sozinha."
-        rotulo="Permitir sobrepor"
+        semEla={tr('Sem ela, a pausa chega como notificação em vez de abrir sozinha.')}
+        rotulo={tr('Permitir sobrepor')}
         onPedir={pedirSobrepor}
       />
       <Permissao
-        titulo="Notificações"
+        titulo={tr('Notificações')}
         ligada={permissoes.notificacoes}
-        semEla="Sem elas, os lembretes do Cuidar tempo não aparecem."
-        rotulo="Permitir notificações"
+        semEla={tr('Sem elas, os lembretes do Cuidar tempo não aparecem.')}
+        rotulo={tr('Permitir notificações')}
         onPedir={async () => {
           await pedirNotificacoes();
           reler();
@@ -76,7 +79,7 @@ export function AjustesPausa() {
       />
 
       <Botao
-        rotulo={permissoes.ligada ? 'Desligar a pausa nos apps' : 'Ligar a pausa nos apps'}
+        rotulo={permissoes.ligada ? tr('Desligar a pausa nos apps') : tr('Ligar a pausa nos apps')}
         estilo={permissoes.ligada ? 'secundario' : 'primario'}
         onPress={alternar}
         estado={permissoes.acessoUso ? 'normal' : 'desabilitado'}
@@ -100,6 +103,7 @@ function Permissao({
   onPedir: () => void;
 }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
   return (
     <View style={styles.permissao}>
       <View style={styles.linha}>
@@ -115,7 +119,7 @@ function Permissao({
           ]}
         />
         <Texto estilo="Legenda/Pequena" cor={ligada ? cores.text.secondary : cores.text.tertiary}>
-          {ligada ? 'Ligado' : 'Desligado'}
+          {textoAjustes(idioma, ligada ? 'Ligado' : 'Desligado')}
         </Texto>
       </View>
       {ligada ? null : (

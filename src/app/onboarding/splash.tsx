@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   Animated,
@@ -10,6 +10,8 @@ import {
   StyleSheet,
   useWindowDimensions,
   View,
+  type GestureResponderEvent,
+  type PanResponderGestureState,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -19,6 +21,7 @@ import { Marca } from '@/components/marca/Marca';
 import { TelaOnboarding } from '@/components/onboarding';
 import { emocaoPorId } from '@/data/emocoes';
 import { useMovimentoReduzido } from '@/data/preferencias';
+import { useIdioma } from '@/i18n';
 import { easing, spaceFixo as space, tipografia, useTema } from '@/theme';
 
 /**
@@ -28,12 +31,11 @@ import { easing, spaceFixo as space, tipografia, useTema } from '@/theme';
  * marca, balões e texto sobem junto (em velocidades diferentes) e somem.
  */
 const LIMITE_PX = 120;
-const TEXTO = 'Você consigo, no seu ritmo, do seu jeito.';
 
 /**
  * Balões do frame (390 × 844): centro em relação ao centro da tela e lado em px.
  * No Figma: Medo, Esperança, Desprezo, Desejo, Tristeza, Orgulho e Satisfeito; no app,
- * as emoções que usam essas artes (Esperança ainda sem arte: Tranquilidade).
+ * as emoções que usam essas artes, incluindo Esperança no balão de Tranquilidade.
  */
 const BALOES = [
   { id: 'orgulho', x: 220 - 195, y: 362 - 422, lado: 50 },
@@ -50,17 +52,51 @@ const SAIDA_MS = [0, 180, 60, 300, 120, 240, 360];
 
 const nativo = Platform.OS !== 'web';
 
+function useAvancoSplash(arraste: Animated.Value, altura: number) {
+  const saindo = useRef(false);
+
+  const mover = useCallback((_: GestureResponderEvent, g: PanResponderGestureState) => {
+    if (!saindo.current) arraste.setValue(Math.max(0, -g.dy));
+  }, [arraste]);
+
+  const soltar = useCallback((_: GestureResponderEvent, g: PanResponderGestureState) => {
+    if (saindo.current) return;
+    // passou do limite, ou foi um movimento rápido e de tamanho razoável
+    if (-g.dy > LIMITE_PX || (g.vy < -0.8 && -g.dy > LIMITE_PX / 2)) {
+      saindo.current = true;
+      Animated.timing(arraste, {
+        toValue: altura,
+        duration: 650,
+        easing: Easing.bezier(...easing.standard),
+        useNativeDriver: nativo,
+      }).start(() => router.replace('/onboarding/nome'));
+    } else {
+      Animated.spring(arraste, { toValue: 0, useNativeDriver: nativo }).start();
+    }
+  }, [arraste, altura]);
+
+  const comecar = useCallback(() => {
+    if (saindo.current) return;
+    saindo.current = true;
+    router.replace('/onboarding/nome');
+  }, []);
+
+  return { mover, soltar, comecar };
+}
+
 export default function A1Splash() {
   const { cores } = useTema();
+  const { t } = useIdioma();
+  const texto = t('onboarding.splash');
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const escala = Math.min(width / 390, 1.2);
 
   // quanto o dedo subiu (px, sempre ≥ 0)
-  const arraste = useRef(new Animated.Value(0)).current;
+  const [arraste] = useState(() => new Animated.Value(0));
   // convite: a dica "Arraste para cima" flutua levemente
-  const convite = useRef(new Animated.Value(0)).current;
-  const saindo = useRef(false);
+  const [convite] = useState(() => new Animated.Value(0));
+  const { mover, soltar, comecar } = useAvancoSplash(arraste, height);
 
   const parado = useMovimentoReduzido();
   // Com leitor de tela o arraste não chega ao app: um botão "Começar" cobre a tela no lugar dele.
@@ -92,26 +128,10 @@ export default function A1Splash() {
         onMoveShouldSetPanResponderCapture: (_, g) => g.dy < -4 && Math.abs(g.dy) > Math.abs(g.dx),
         onMoveShouldSetPanResponder: (_, g) => g.dy < -4 && Math.abs(g.dy) > Math.abs(g.dx),
         onPanResponderTerminationRequest: () => false,
-        onPanResponderMove: (_, g) => {
-          if (!saindo.current) arraste.setValue(Math.max(0, -g.dy));
-        },
-        onPanResponderRelease: (_, g) => {
-          if (saindo.current) return;
-          // passou do limite, ou foi um movimento rápido e de tamanho razoável
-          if (-g.dy > LIMITE_PX || (g.vy < -0.8 && -g.dy > LIMITE_PX / 2)) {
-            saindo.current = true;
-            Animated.timing(arraste, {
-              toValue: height,
-              duration: 650,
-              easing: Easing.bezier(...easing.standard),
-              useNativeDriver: nativo,
-            }).start(() => router.replace('/onboarding/nome'));
-          } else {
-            Animated.spring(arraste, { toValue: 0, useNativeDriver: nativo }).start();
-          }
-        },
+        onPanResponderMove: mover,
+        onPanResponderRelease: soltar,
       }),
-    [arraste, height],
+    [mover, soltar],
   );
 
   // cada camada sobe numa velocidade (parallax) e some aos poucos
@@ -146,7 +166,7 @@ export default function A1Splash() {
         </Animated.View>
 
         <Animated.View style={[styles.centro, subir(0.9), sumir(260)]} pointerEvents="none">
-          <TextoAnimado texto={TEXTO} estilo="Títulos/Médio" atraso={250} style={styles.texto} />
+          <TextoAnimado texto={texto} estilo="Títulos/Médio" atraso={250} style={styles.texto} />
         </Animated.View>
 
         <Animated.View
@@ -160,7 +180,7 @@ export default function A1Splash() {
                 { transform: [{ translateY: convite.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) }] },
               ]}
             >
-              Arraste para cima
+              {t('onboarding.arraste')}
             </Animated.Text>
           </Aparecer>
         </Animated.View>
@@ -170,12 +190,8 @@ export default function A1Splash() {
         <Pressable
           style={StyleSheet.absoluteFill}
           accessibilityRole="button"
-          accessibilityLabel={`${TEXTO} Começar`}
-          onPress={() => {
-            if (saindo.current) return;
-            saindo.current = true;
-            router.replace('/onboarding/nome');
-          }}
+          accessibilityLabel={`${texto} ${t('onboarding.comecar')}`}
+          onPress={comecar}
         />
       ) : null}
     </TelaOnboarding>

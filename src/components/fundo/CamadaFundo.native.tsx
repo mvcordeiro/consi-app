@@ -13,6 +13,7 @@ export type PropsCamada = {
   altura: number;
   mover: boolean;
   grao: boolean;
+  capturavel?: boolean;
 };
 
 const CICLOS_MS = [24000, 30000, 40000, 20000];
@@ -41,7 +42,7 @@ function Mancha({ mancha, modo, indice, tempo }: {
   );
 }
 
-export function CamadaFundo({ receita, modo, largura, altura, mover, grao }: PropsCamada) {
+export function CamadaFundo({ receita, modo, largura, altura, mover, grao, capturavel }: PropsCamada) {
   const tempo = useSharedValue(0);
   const atualizar = useCallback((quadro: FrameInfo) => {
     'worklet';
@@ -54,7 +55,7 @@ export function CamadaFundo({ receita, modo, largura, altura, mover, grao }: Pro
   }, [mover, relogio]);
 
   return (
-    <Canvas style={StyleSheet.absoluteFill}>
+    <Canvas style={StyleSheet.absoluteFill} android={capturavel ? { surfaceType: 'TextureView' } : undefined}>
       <Fill>
         <LinearGradient start={vec(0, 0)} end={vec(0, altura)}
           colors={receita.gradiente.map(({ cor }) => cor[modo])}

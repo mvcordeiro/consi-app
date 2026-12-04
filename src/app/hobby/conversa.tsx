@@ -5,6 +5,7 @@ import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View, t
 import { ImagemLocal } from '@/components/ImagemLocal';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { CabecalhoVoltar, CampoTexto, Folha, Icone, ItemFolha, Texto } from '@/components';
 import { Aparecer } from '@/components/animacao';
 import { montarArvore, PainelReacoes, Thread, type Ancora } from '@/components/conversa';
@@ -13,6 +14,7 @@ import { vibrar } from '@/components/hobbies/Arraste';
 import { guardarArquivo } from '@/data/arquivos';
 import type { Comentario } from '@/data/catalogo';
 import { useHobbies } from '@/data/hobbiesEstado';
+import { useIdioma } from '@/i18n';
 import { borderWidth, inset, primitivas, radius, size, space, useTema } from '@/theme';
 
 /**
@@ -23,6 +25,7 @@ import { borderWidth, inset, primitivas, radius, size, space, useTema } from '@/
  */
 export default function ConversaTela() {
   const { cores } = useTema();
+  const { t } = useIdioma();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const h = useHobbies();
   const [texto, setTexto] = useState('');
@@ -80,10 +83,11 @@ export default function ConversaTela() {
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'bottom', 'left', 'right']}>
+      <FundoGranulado contexto="hobbies" />
       {/* "padding" nas duas plataformas: com o edge-to-edge do Android, é o que mantém o campo acima do teclado */}
       <KeyboardAvoidingView style={styles.tela} behavior="padding">
         <View style={styles.margemTopo}>
-          <CabecalhoVoltar rotulo={total === 1 ? '1 comentário' : `${total} comentários`} />
+          <CabecalhoVoltar rotulo={t(total === 1 ? 'conversa.comentarioUm' : 'conversa.comentarioOutros', { n: total })} />
         </View>
         <ScrollView
           ref={(r: unknown) => {
@@ -105,20 +109,20 @@ export default function ConversaTela() {
             <View style={styles.vazio}>
               <Icone nome="cadeado" cor={cores.text.tertiary} />
               <Texto estilo="Texto/Pequeno" cor={cores.text.secondary} style={styles.centro}>
-                Quem criou esta atividade desativou os comentários.
+                {t('conversa.desativada')}
               </Texto>
             </View>
           ) : (
             <>
               {anteriores > 0 ? (
                 <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.centro}>
-                  {`${anteriores} comentários anteriores`}
+                  {t(anteriores === 1 ? 'conversa.comentarioAnteriorUm' : 'conversa.comentarioAnteriorOutros', { n: anteriores })}
                 </Texto>
               ) : null}
               {arvore.length ? (
                 <>
                   <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.centro}>
-                    Segure para reagir · arraste para a esquerda para responder
+                    {t('conversa.instrucoes')}
                   </Texto>
                   {arvore.map((no, i) => (
                     <Aparecer key={no.c.id} atraso={Math.min(i, 6) * 60}>
@@ -137,7 +141,7 @@ export default function ConversaTela() {
                 </>
               ) : (
                 <Texto estilo="Texto/Pequeno" cor={cores.text.secondary} style={[styles.centro, styles.vazio]}>
-                  Ninguém comentou ainda. Conte como está sendo para você.
+                  {t('conversa.vazia')}
                 </Texto>
               )}
             </>
@@ -150,9 +154,9 @@ export default function ConversaTela() {
               <View style={[styles.faixa, { backgroundColor: cores.bg.raised }]}>
                 <Icone nome="responder" tamanho={16} cor={cores.text.secondary} />
                 <Texto estilo="Legenda/Pequena" cor={cores.text.secondary} style={styles.flex} numberOfLines={1}>
-                  {`Respondendo a ${respondendo.autor.usuario}${respondendo.texto ? `: ${respondendo.texto}` : ''}`}
+                  {t('conversa.respondendo', { usuario: respondendo.autor.usuario })}{respondendo.texto ? `: ${respondendo.texto}` : ''}
                 </Texto>
-                <Pressable onPress={() => setRespondendo(null)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Cancelar resposta">
+                <Pressable onPress={() => setRespondendo(null)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('conversa.cancelarResposta')}>
                   <Icone nome="excluir" tamanho={16} cor={cores.text.secondary} />
                 </Pressable>
               </View>
@@ -163,7 +167,7 @@ export default function ConversaTela() {
                 <Pressable
                   onPress={() => setImagem(null)}
                   accessibilityRole="button"
-                  accessibilityLabel="Remover imagem"
+                  accessibilityLabel={t('conversa.removerImagem')}
                   style={[styles.removerPrevia, { backgroundColor: cores.bg.scrim }]}
                 >
                   <Icone nome="excluir" tamanho={12} cor={primitivas.neutral[0]} />
@@ -174,7 +178,7 @@ export default function ConversaTela() {
               <Pressable
                 onPress={() => setAnexar(true)}
                 accessibilityRole="button"
-                accessibilityLabel="Enviar imagem"
+                accessibilityLabel={t('conversa.enviarImagem')}
                 style={[styles.botaoRedondo, { borderColor: cores.border.subtle }]}
               >
                 <Icone nome="anexar-imagem" tamanho={22} />
@@ -182,8 +186,8 @@ export default function ConversaTela() {
               <View style={styles.flex}>
                 <CampoTexto
                   ref={campo}
-                  acessibilidade={respondendo ? `Responder a ${respondendo.autor.usuario}` : 'Seu comentário'}
-                  placeholder={respondendo ? 'Escreva sua resposta…' : 'Escreva algo gentil…'}
+                  acessibilidade={respondendo ? t('conversa.responder', { usuario: respondendo.autor.usuario }) : t('conversa.seuComentario')}
+                  placeholder={t(respondendo ? 'conversa.escrevaResposta' : 'conversa.escrevaGentil')}
                   value={texto}
                   onChangeText={setTexto}
                   multiline
@@ -194,7 +198,7 @@ export default function ConversaTela() {
                 onPress={enviar}
                 disabled={!podeEnviar}
                 accessibilityRole="button"
-                accessibilityLabel="Enviar"
+                accessibilityLabel={t('conversa.enviar')}
                 style={({ pressed }) => [
                   styles.botaoRedondo,
                   {
@@ -224,15 +228,15 @@ export default function ConversaTela() {
         }}
       />
 
-      <Folha visivel={anexar} onFechar={() => setAnexar(false)} titulo="Enviar imagem">
+      <Folha visivel={anexar} onFechar={() => setAnexar(false)} titulo={t('conversa.enviarImagem')}>
         <View>
-          <ItemFolha rotulo="Escolher da galeria" icone={(cor) => <Icone nome="anexar-imagem" cor={cor} />} onPress={() => pegarImagem('galeria')} />
-          <ItemFolha rotulo="Tirar uma foto" icone={(cor) => <Icone nome="camera" cor={cor} />} onPress={() => pegarImagem('camera')} />
+          <ItemFolha rotulo={t('conversa.galeria')} icone={(cor) => <Icone nome="anexar-imagem" cor={cor} />} onPress={() => pegarImagem('galeria')} />
+          <ItemFolha rotulo={t('conversa.camera')} icone={(cor) => <Icone nome="camera" cor={cor} />} onPress={() => pegarImagem('camera')} />
         </View>
       </Folha>
 
       <Modal visible={!!vendo} transparent animationType="fade" onRequestClose={() => setVendo(null)}>
-        <Pressable style={[styles.visor, { backgroundColor: primitivas.overlay['black-60'] }]} onPress={() => setVendo(null)} accessibilityRole="button" accessibilityLabel="Fechar imagem">
+        <Pressable style={[styles.visor, { backgroundColor: primitivas.overlay['black-60'] }]} onPress={() => setVendo(null)} accessibilityRole="button" accessibilityLabel={t('conversa.fecharImagem')}>
           {vendo ? <ImagemLocal source={{ uri: vendo }} style={styles.visorImagem} resizeMode="contain" /> : null}
         </Pressable>
       </Modal>

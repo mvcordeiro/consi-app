@@ -5,6 +5,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
+import type { PreferenciaIdioma } from '@/i18n/mensagens';
 import type { Modo } from '@/theme/tokens';
 
 import { apagarEstado, gravarEstado, lerEstado } from './banco';
@@ -39,6 +40,7 @@ export function ordemDasAbas(abaInicial: AbaInicial): Aba[] {
 }
 
 export type Preferencias = {
+  idioma: PreferenciaIdioma;
   aparencia: Aparencia;
   movimento: Movimento;
   vibracao: boolean;
@@ -63,6 +65,7 @@ export const NOMES_SECOES: Record<SecaoHome, string> = {
 const SECOES: SecaoHome[] = ['drops', 'grupos', 'semana'];
 
 const PADRAO: Preferencias = {
+  idioma: 'sistema',
   aparencia: 'sistema',
   movimento: 'sistema',
   vibracao: true,
@@ -87,6 +90,7 @@ const avisar = () => ouvintes.forEach((o) => o());
 /** Aceita o que estiver gravado, descartando valores desconhecidos e completando seções novas. */
 function normalizar(dado: unknown): Preferencias {
   const d = (dado && typeof dado === 'object' ? dado : {}) as Partial<Preferencias>;
+  const idioma = d.idioma === 'pt-BR' || d.idioma === 'en' || d.idioma === 'es' ? d.idioma : 'sistema';
   const aparencia = d.aparencia === 'light' || d.aparencia === 'dark' ? d.aparencia : 'sistema';
   const movimento = d.movimento === 'reduzido' || d.movimento === 'normal' ? d.movimento : 'sistema';
   const vibracao = typeof d.vibracao === 'boolean' ? d.vibracao : true;
@@ -104,7 +108,7 @@ function normalizar(dado: unknown): Preferencias {
   for (const id of SECOES) if (!vistas.has(id)) secoesHome.push({ id, visivel: true });
   const nomesEmocoes = normalizarNomes(d.nomesEmocoes);
   const genero = normalizarGenero(d.genero);
-  return { aparencia, movimento, vibracao, tamanhoTexto, abaInicial, iconePorEmocao, secoesHome, nomesEmocoes, genero };
+  return { idioma, aparencia, movimento, vibracao, tamanhoTexto, abaInicial, iconePorEmocao, secoesHome, nomesEmocoes, genero };
 }
 
 async function carregar() {

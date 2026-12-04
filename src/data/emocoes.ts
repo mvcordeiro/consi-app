@@ -16,12 +16,12 @@
  * A emoção escolhida fica salva no aparelho e vale só para o dia.
  */
 
-import Admiracao from '../../assets/home/emocoes/emocao-admiracao.svg';
-import AdmiracaoTextura from '../../assets/home/emocoes/emocao-admiracao-textura.svg';
 import Alegria from '../../assets/home/emocoes/emocao-alegria.svg';
 import Desejo from '../../assets/home/emocoes/emocao-desejo.svg';
 import Desprezo from '../../assets/home/emocoes/emocao-desprezo.svg';
 import DesprezoTextura from '../../assets/home/emocoes/emocao-desprezo-textura.svg';
+import Esperanca from '../../assets/home/emocoes/emocao-esperanca.svg';
+import EsperancaTextura from '../../assets/home/emocoes/emocao-esperanca-textura.svg';
 import Fascinacao from '../../assets/home/emocoes/emocao-fascinacao.svg';
 import Medo from '../../assets/home/emocoes/emocao-medo.svg';
 import Orgulho from '../../assets/home/emocoes/emocao-orgulho.svg';
@@ -49,7 +49,6 @@ import {
   apagarMomento,
   atualizarMomento,
   carregarMomentos,
-  MARCADOR_PAUSA,
   restaurarMomento,
   type Momento,
   type OrigemMomento,
@@ -103,8 +102,8 @@ const VARIACOES: Base[] = [
   { id: 'nojo', Svg: Raiva, Textura: RaivaTextura, circulo: { cx: 43.4922, cy: 44.8477 }, principal: 'repulsa' },
   // PROVISÓRIO: usa a arte de Desprezo (olhos apertados, tenso); falta o SVG e a textura de Preocupação
   { id: 'preocupacao', Svg: Desprezo, Textura: DesprezoTextura, circulo: { cx: 43.8896, cy: 44.8481 }, principal: 'ansioso' },
-  // PROVISÓRIO: usa a arte de Admiração (sorriso leve); falta o SVG e a textura de Tranquilidade
-  { id: 'tranquilidade', Svg: Admiracao, Textura: AdmiracaoTextura, circulo: C2, principal: 'deboa' },
+  // A arte de Esperança também representa Tranquilidade no ícone e no widget nativos.
+  { id: 'tranquilidade', Svg: Esperanca, Textura: EsperancaTextura, circulo: C2, principal: 'deboa' },
   { id: 'orgulho', Svg: Orgulho, Textura: OrgulhoTextura, circulo: C2, principal: 'alegria' },
   { id: 'desejo', Svg: Desejo, Textura: DesejoTextura, circulo: { cx: 43.4932, cy: 44.8477 }, principal: 'empolgacao' },
 ];
@@ -201,7 +200,7 @@ const daSemana = (l: Momento[]) => {
  * para a mais antiga. Da pausa, o momento ganha o marcador "Depois de uma pausa".
  */
 export async function salvarEmocao(id: string, origem: OrigemMomento = 'home'): Promise<RegistroEmocao[]> {
-  await adicionarMomento({ id, origem, marcadores: origem === 'pausa' ? [MARCADOR_PAUSA] : undefined });
+  await adicionarMomento({ id, origem, marcadores: origem === 'pausa' ? [{ tipo: 'sugerido', id: 'pausa' }] : undefined });
   return emocoesDeHoje();
 }
 

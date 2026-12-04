@@ -2,6 +2,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ID_LIVRE, limiteDoGrupo, linhasDaGrade, useGrupos, type Grupo as GrupoHome } from '@/data/gruposHome';
 import { borderWidth, radius, space, useTema, type Cores } from '@/theme';
+import { useIdioma, type Idioma } from '@/i18n';
+import { modoGrupo, nomeGrupo, textoGrupo } from '../grupos/textos';
 
 import { Etiqueta, fundoDoTom, type TomEtiqueta } from '../Etiqueta';
 import { Icone } from '../Icone';
@@ -23,6 +25,7 @@ type Props = {
  * "Criar grupo" fica sempre por último.
  */
 export function Grupos({ onAbrir, onCriar, onAjustes }: Props) {
+  const { idioma } = useIdioma();
   // O "Livre" só aparece quando tem apps (os acompanhados que não estão em nenhum grupo).
   const grupos = useGrupos().filter((g) => !g.oculto && !(g.id === ID_LIVRE && !g.apps.length));
   const linhas = linhasDaGrade(grupos);
@@ -32,13 +35,13 @@ export function Grupos({ onAbrir, onCriar, onAjustes }: Props) {
       <View style={styles.cabecalho}>
         <View style={styles.tituloLinha}>
           <Texto estilo="Títulos/Médio" style={styles.flex}>
-            Seus aplicativos
+            {textoGrupo(idioma, 'Seus aplicativos')}
           </Texto>
           <Pressable
             onPress={onAjustes}
             hitSlop={12}
             accessibilityRole="button"
-            accessibilityLabel="Escolher quais grupos aparecem"
+            accessibilityLabel={textoGrupo(idioma, 'Escolher quais grupos aparecem')}
             style={({ pressed }) => [styles.engrenagem, { opacity: pressed ? 0.6 : 1 }]}
           >
             <Icone nome="engrenagem" />
@@ -73,13 +76,13 @@ function corDoTom(c: Cores, tom: TomEtiqueta) {
   return c.text.primary;
 }
 
-function rotuloApps(n: number) {
-  if (n === 0) return 'Nenhum app';
+function rotuloApps(n: number, idioma: Idioma) {
+  if (n === 0) return textoGrupo(idioma, 'Nenhum app');
   return n === 1 ? '1 app' : `${n} apps`;
 }
 
-function descricao(g: GrupoHome) {
-  return `${g.nome}, ${rotuloApps(g.apps.length)}, ${limiteDoGrupo(g).rotulo}`;
+function descricao(g: GrupoHome, idioma: Idioma) {
+  return `${nomeGrupo(idioma, g)}, ${rotuloApps(g.apps.length, idioma)}, ${modoGrupo(idioma, g.modo)}`;
 }
 
 /** Círculo de 30 px com o ícone do grupo, na cor da regra. */
@@ -96,9 +99,10 @@ function Marcador({ grupo }: { grupo: GrupoHome }) {
 /** Quantidade de apps. */
 function Contagem({ grupo }: { grupo: GrupoHome }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
   return (
     <Texto estilo="Legenda/Pequena" cor={cores.text.secondary} numberOfLines={1}>
-      {rotuloApps(grupo.apps.length)}
+      {rotuloApps(grupo.apps.length, idioma)}
     </Texto>
   );
 }
@@ -140,8 +144,9 @@ function useEstiloCard() {
 /** Card 0.5fr (o "Group tile" do Figma): ícone e contagem, nome, apps e limite empilhados. */
 function CardGrupoMetade({ grupo, onPress }: { grupo: GrupoHome; onPress: () => void }) {
   const estilo = useEstiloCard();
+  const { idioma } = useIdioma();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={descricao(grupo)} style={estilo}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={descricao(grupo, idioma)} style={estilo}>
       <View style={styles.topo}>
         <Marcador grupo={grupo} />
         <View style={styles.encolher}>
@@ -150,11 +155,11 @@ function CardGrupoMetade({ grupo, onPress }: { grupo: GrupoHome; onPress: () => 
       </View>
       <View style={styles.meio}>
         <Texto estilo="Títulos/Pequeno" numberOfLines={1}>
-          {grupo.nome}
+          {nomeGrupo(idioma, grupo)}
         </Texto>
         <Apps grupo={grupo} />
       </View>
-      <Etiqueta {...limiteDoGrupo(grupo)} linhaUnica />
+      <Etiqueta {...limiteDoGrupo(grupo)} rotulo={modoGrupo(idioma, grupo.modo)} linhaUnica />
     </Pressable>
   );
 }
@@ -165,20 +170,21 @@ function CardGrupoMetade({ grupo, onPress }: { grupo: GrupoHome; onPress: () => 
  */
 function CardGrupoInteiro({ grupo, onPress }: { grupo: GrupoHome; onPress: () => void }) {
   const estilo = useEstiloCard();
+  const { idioma } = useIdioma();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={descricao(grupo)} style={estilo}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={descricao(grupo, idioma)} style={estilo}>
       <View style={styles.inteiroTopo}>
         <Marcador grupo={grupo} />
         <View style={styles.flex}>
           <Texto estilo="Títulos/Pequeno" numberOfLines={1}>
-            {grupo.nome}
+            {nomeGrupo(idioma, grupo)}
           </Texto>
           <Contagem grupo={grupo} />
         </View>
       </View>
       <View style={styles.inteiroBase}>
         <Apps grupo={grupo} />
-        <Etiqueta {...limiteDoGrupo(grupo)} linhaUnica style={styles.encolher} />
+        <Etiqueta {...limiteDoGrupo(grupo)} rotulo={modoGrupo(idioma, grupo.modo)} linhaUnica style={styles.encolher} />
       </View>
     </Pressable>
   );
@@ -187,11 +193,12 @@ function CardGrupoInteiro({ grupo, onPress }: { grupo: GrupoHome; onPress: () =>
 /** Criar grupo — linha inteira, tracejada, sempre no fim da grade. */
 function CardCriarGrupo({ onPress }: { onPress: () => void }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel="Criar grupo"
+      accessibilityLabel={textoGrupo(idioma, 'Criar grupo')}
       style={({ pressed }) => [
         styles.criar,
         { backgroundColor: cores.vidro.suave, borderColor: cores.vidro.borda, opacity: pressed ? 0.85 : 1 },
@@ -199,9 +206,9 @@ function CardCriarGrupo({ onPress }: { onPress: () => void }) {
     >
       <Icone nome="adicionar" tamanho={20} />
       <View style={styles.flex}>
-        <Texto estilo="Texto/Pequeno">Criar grupo</Texto>
+        <Texto estilo="Texto/Pequeno">{textoGrupo(idioma, 'Criar grupo')}</Texto>
         <Texto estilo="Legenda/Pequena" cor={cores.text.secondary}>
-          Agrupe novos aplicativos
+          {textoGrupo(idioma, 'Agrupe novos aplicativos')}
         </Texto>
       </View>
     </Pressable>

@@ -46,6 +46,7 @@ internal object Notificacoes {
     val nm = context.getSystemService(NotificationManager::class.java)
     nm.deleteNotificationChannel(CANAL_VIGIA_ANTIGO)
     CANAIS_ANTIGOS.forEach { nm.deleteNotificationChannel(it) }
+    val texto = IdiomaNativo.contexto(context)
     fun alto(id: String, nome: String, descricao: String) =
       NotificationChannel(id, nome, NotificationManager.IMPORTANCE_HIGH).apply {
         this.description = descricao
@@ -53,16 +54,16 @@ internal object Notificacoes {
         lockscreenVisibility = Notification.VISIBILITY_PRIVATE
       }
     nm.createNotificationChannel(
-      NotificationChannel(CANAL_VIGIA, "Pausa nos apps", NotificationManager.IMPORTANCE_LOW).apply {
-        description = "Fica sempre no topo enquanto o Consi cuida das pausas e mostra o tempo no app."
+      NotificationChannel(CANAL_VIGIA, texto.getString(R.string.consi_pausa_canal_vigia), NotificationManager.IMPORTANCE_LOW).apply {
+        description = texto.getString(R.string.consi_pausa_canal_vigia_desc)
         setShowBadge(false)
       },
     )
-    nm.createNotificationChannel(alto(CANAL_LEMBRETES, "Lembretes de tempo", "Avisos do Cuidar tempo e a pausa quando ela não pode abrir sozinha."))
-    nm.createNotificationChannel(alto(CANAL_CUIDADO_TELA, "Cuidado com o tempo de tela", "Uma sugestão de pausa depois de muito tempo seguido no celular."))
-    nm.createNotificationChannel(alto(CANAL_CONVITE, "Piloto de teste", "O convite para contar como foi a semana de teste do Consi."))
-    nm.createNotificationChannel(alto(CANAL_DIARIO, "Lembrete do Diário", "Uma pergunta para escrever no Diário, nos dias e no horário que você escolheu."))
-    nm.createNotificationChannel(alto(CANAL_ATIVIDADES, "Lembretes de atividades", "Um aviso no horário que você marcou para uma atividade."))
+    nm.createNotificationChannel(alto(CANAL_LEMBRETES, texto.getString(R.string.consi_pausa_canal_lembretes), texto.getString(R.string.consi_pausa_canal_lembretes_desc)))
+    nm.createNotificationChannel(alto(CANAL_CUIDADO_TELA, texto.getString(R.string.consi_pausa_canal_tela), texto.getString(R.string.consi_pausa_canal_tela_desc)))
+    nm.createNotificationChannel(alto(CANAL_CONVITE, texto.getString(R.string.consi_pausa_canal_piloto), texto.getString(R.string.consi_pausa_canal_piloto_desc)))
+    nm.createNotificationChannel(alto(CANAL_DIARIO, texto.getString(R.string.consi_pausa_canal_diario), texto.getString(R.string.consi_pausa_canal_diario_desc)))
+    nm.createNotificationChannel(alto(CANAL_ATIVIDADES, texto.getString(R.string.consi_pausa_canal_atividades), texto.getString(R.string.consi_pausa_canal_atividades_desc)))
   }
 
   /** Convite do piloto (dia 7). Tocar abre o Consi, onde a folha leva ao formulário. */
@@ -129,6 +130,7 @@ internal object Notificacoes {
    * frente e sem o flutuante): o nome do app e um cronômetro do próprio Android.
    */
   fun fixa(context: Context, contagem: Contagem? = null): Notification {
+    val idioma = IdiomaNativo.contexto(context)
     val b = NotificationCompat.Builder(context, CANAL_VIGIA)
       .setSmallIcon(R.drawable.consi_notificacao)
       .setColor(COR_MARCA)
@@ -150,13 +152,13 @@ internal object Notificacoes {
         ),
       )
     if (contagem == null) {
-      val texto = if (Preferencias(context).ativa) "Cuidando das pausas antes dos seus apps." else "Lembrando você de fazer pausas no celular."
+      val texto = idioma.getString(if (Preferencias(context).ativa) R.string.consi_pausa_fixa_ativa else R.string.consi_pausa_fixa_tela)
       b.setContentTitle("Consi").setContentText(texto).setShowWhen(false)
     } else {
       val texto = when {
-        contagem.paraCima -> "Tempo no app"
-        contagem.modo == "cuidar-tempo" -> "Até o próximo lembrete"
-        else -> "Tempo que você escolheu"
+        contagem.paraCima -> idioma.getString(R.string.consi_pausa_tempo_app)
+        contagem.modo == "cuidar-tempo" -> idioma.getString(R.string.consi_pausa_ate_lembrete)
+        else -> idioma.getString(R.string.consi_pausa_tempo_escolhido)
       }
       b.setContentTitle(contagem.nome)
         .setContentText(texto)
@@ -181,8 +183,8 @@ internal object Notificacoes {
       NotificationCompat.Builder(context, CANAL_LEMBRETES)
         .setSmallIcon(R.drawable.consi_notificacao)
         .setColor(COR_MARCA)
-        .setContentTitle("Você está há $minutos min no ${regra.nome}")
-        .setContentText("Que tal uma pausa para ver como você está?")
+        .setContentTitle(IdiomaNativo.contexto(context).getString(R.string.consi_pausa_lembrete_titulo, minutos, regra.nome))
+        .setContentText(IdiomaNativo.contexto(context).getString(R.string.consi_pausa_lembrete_texto))
         .setAutoCancel(true)
         .setSilent(calado)
         .setPriority(if (calado) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_HIGH)
@@ -203,7 +205,7 @@ internal object Notificacoes {
       NotificationCompat.Builder(context, CANAL_CUIDADO_TELA)
         .setSmallIcon(R.drawable.consi_notificacao)
         .setColor(COR_MARCA)
-        .setContentTitle("$minutos min de celular sem parar")
+        .setContentTitle(IdiomaNativo.contexto(context).getString(R.string.consi_pausa_tela_titulo, minutos))
         .setContentText(sugestao)
         .setStyle(NotificationCompat.BigTextStyle().bigText(sugestao))
         .setAutoCancel(true)
@@ -230,8 +232,8 @@ internal object Notificacoes {
       NotificationCompat.Builder(context, CANAL_LEMBRETES)
         .setSmallIcon(R.drawable.consi_notificacao)
         .setColor(COR_MARCA)
-        .setContentTitle("Uma pausa antes do ${regra.nome}")
-        .setContentText("Toque para fazer sua pausa.")
+        .setContentTitle(IdiomaNativo.contexto(context).getString(R.string.consi_pausa_pendente_titulo, regra.nome))
+        .setContentText(IdiomaNativo.contexto(context).getString(R.string.consi_pausa_pendente_texto))
         .setAutoCancel(true)
         .setOnlyAlertOnce(true)
         .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -253,7 +255,7 @@ internal object Notificacoes {
       NotificationCompat.Builder(context, CANAL_DIARIO)
         .setSmallIcon(R.drawable.consi_notificacao)
         .setColor(COR_MARCA)
-        .setContentTitle("Um minuto para o seu diário?")
+        .setContentTitle(Preferencias(context).diarioTitulo)
         .setContentText(pergunta)
         .setStyle(NotificationCompat.BigTextStyle().bigText(pergunta))
         .setAutoCancel(true)
@@ -279,7 +281,7 @@ internal object Notificacoes {
         .setSmallIcon(R.drawable.consi_notificacao)
         .setColor(COR_MARCA)
         .setContentTitle(titulo)
-        .setContentText("Um tempinho para a sua atividade? Sem pressa, se hoje não der.")
+        .setContentText(IdiomaNativo.contexto(context).getString(R.string.consi_pausa_atividade_texto))
         .setAutoCancel(true)
         .setPriority(NotificationCompat.PRIORITY_HIGH)
         .setDefaults(NotificationCompat.DEFAULT_ALL)

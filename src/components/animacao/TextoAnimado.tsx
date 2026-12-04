@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Animated,
   Easing,
@@ -103,7 +103,7 @@ export function TextoAnimado({
 }
 
 function Palavra({ texto, atraso, estilo }: { texto: string; atraso: number; estilo: object }) {
-  const v = useRef(new Animated.Value(0)).current;
+  const [v] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     const a = Animated.timing(v, {

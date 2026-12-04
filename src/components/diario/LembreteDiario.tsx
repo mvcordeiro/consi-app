@@ -3,16 +3,14 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import {
-  descreverDias,
   gravarLembreteDiario,
   horario,
-  LETRAS_DIAS,
   lerLembreteDiario,
-  NOMES_DIAS,
   temLembreteDiario,
   useLembreteDiario,
   type LembreteDiario,
 } from '@/data/lembreteDiario';
+import { useIdioma } from '@/i18n';
 import { radius, space, useTema } from '@/theme';
 
 import { Alternancia } from '../Alternancia';
@@ -20,6 +18,7 @@ import { Botao } from '../Botao';
 import { Folha } from '../Folha';
 import { Icone } from '../Icone';
 import { Texto } from '../Texto';
+import { textosDiario } from './textos';
 
 /** Passo do horário: de 15 em 15 minutos. */
 const PASSO_MIN = 15;
@@ -35,19 +34,23 @@ function somarMinutos(l: LembreteDiario, delta: number) {
  */
 function EscolhaHorario({ lembrete, onMudar }: { lembrete: LembreteDiario; onMudar: (m: Partial<LembreteDiario>) => void }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const texto = textosDiario[idioma];
+  const dias = [...lembrete.dias].sort((a, b) => a - b);
+  const descricao = dias.length === 7 ? texto.todos : dias.join(',') === '1,2,3,4,5' ? texto.uteis : dias.join(',') === '0,6' ? texto.fimSemana : dias.map((d) => texto.dias[d]).join(', ');
   const alternarDia = (d: number) =>
     onMudar({ dias: lembrete.dias.includes(d) ? lembrete.dias.filter((x) => x !== d) : [...lembrete.dias, d] });
   return (
     <View style={styles.escolha}>
       <View style={styles.horario}>
-        <Passo icone="subtrair" rotulo="15 minutos mais cedo" onPress={() => onMudar(somarMinutos(lembrete, -PASSO_MIN))} />
+        <Passo icone="subtrair" rotulo={texto.cedo} onPress={() => onMudar(somarMinutos(lembrete, -PASSO_MIN))} />
         <Texto estilo="Títulos/Médio" style={styles.hora} accessibilityLiveRegion="polite">
           {horario(lembrete)}
         </Texto>
-        <Passo icone="adicionar" rotulo="15 minutos mais tarde" onPress={() => onMudar(somarMinutos(lembrete, PASSO_MIN))} />
+        <Passo icone="adicionar" rotulo={texto.tarde} onPress={() => onMudar(somarMinutos(lembrete, PASSO_MIN))} />
       </View>
       <View style={styles.dias}>
-        {LETRAS_DIAS.map((letra, d) => {
+        {texto.letras.map((letra, d) => {
           const ativo = lembrete.dias.includes(d);
           return (
             <Pressable
@@ -55,7 +58,7 @@ function EscolhaHorario({ lembrete, onMudar }: { lembrete: LembreteDiario; onMud
               onPress={() => alternarDia(d)}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: ativo }}
-              accessibilityLabel={NOMES_DIAS[d]}
+              accessibilityLabel={texto.dias[d]}
               style={({ pressed }) => [
                 styles.dia,
                 {
@@ -71,7 +74,7 @@ function EscolhaHorario({ lembrete, onMudar }: { lembrete: LembreteDiario; onMud
         })}
       </View>
       <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-        {lembrete.dias.length ? `Às ${horario(lembrete)}, ${descreverDias(lembrete.dias)}.` : 'Escolha ao menos um dia.'}
+        {dias.length ? `${idioma === 'en' ? 'At' : idioma === 'es' ? 'A las' : 'Às'} ${horario(lembrete)}, ${descricao}.` : texto.escolhaDia}
       </Texto>
     </View>
   );
@@ -95,6 +98,8 @@ function Passo({ icone, rotulo, onPress }: { icone: 'adicionar' | 'subtrair'; ro
 /** Nos ajustes do Diário (o botão de controles): liga/desliga, horário e dias. Só no APK Android 12+. */
 export function AjustesLembreteDiario() {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const texto = textosDiario[idioma];
   const l = useLembreteDiario();
   if (!temLembreteDiario) return null;
   const mudar = (m: Partial<LembreteDiario>) => void gravarLembreteDiario({ ...m, perguntado: true });
@@ -102,12 +107,12 @@ export function AjustesLembreteDiario() {
     <View style={styles.secao}>
       <View style={styles.linha}>
         <View style={styles.flex}>
-          <Texto estilo="Texto/Médio">Pergunta do dia</Texto>
+          <Texto estilo="Texto/Médio">{texto.pergunta}</Texto>
           <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-            Uma notificação com uma pergunta para escrever
+            {texto.notificacao}
           </Texto>
         </View>
-        <Alternancia rotulo="Pergunta do dia" ligado={l.ligado} onMudar={(ligado) => mudar({ ligado })} />
+        <Alternancia rotulo={texto.pergunta} ligado={l.ligado} onMudar={(ligado) => mudar({ ligado })} />
       </View>
       {l.ligado ? <EscolhaHorario lembrete={l} onMudar={mudar} /> : null}
     </View>
@@ -121,6 +126,8 @@ export function AjustesLembreteDiario() {
  */
 export function AvisoLembreteDiario() {
   const segmentos = useSegments();
+  const { idioma } = useIdioma();
+  const texto = textosDiario[idioma];
   // Só na primeira vez que a pessoa abre o Diário (não na primeira tela do app).
   const nasAbas = (segmentos[0] as string | undefined) === '(abas)' && (segmentos[1] as string | undefined) === 'diario';
   const [visivel, setVisivel] = useState(false);
@@ -153,13 +160,13 @@ export function AvisoLembreteDiario() {
     <Folha
       visivel={visivel}
       onFechar={() => responder(false)}
-      titulo="Quer uma pergunta por dia?"
-      descricao="Uma notificação com uma pergunta para escrever no Diário, no horário e nos dias que você escolher. Dá para mudar depois nos ajustes do Diário."
+      titulo={texto.convite}
+      descricao={texto.conviteDesc}
     >
       <EscolhaHorario lembrete={rascunho} onMudar={(m) => setRascunho({ ...rascunho, ...m })} />
       <View style={styles.botoes}>
-        <Botao rotulo="Quero receber" onPress={() => responder(true)} />
-        <Botao rotulo="Agora não" estilo="secundario" apagado onPress={() => responder(false)} />
+        <Botao rotulo={texto.receber} onPress={() => responder(true)} />
+        <Botao rotulo={texto.agoraNao} estilo="secundario" apagado onPress={() => responder(false)} />
       </View>
     </Folha>
   );

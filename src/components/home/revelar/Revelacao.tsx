@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 
 import type { HobbyId } from '@/data/catalogo';
+import { useIdioma } from '@/i18n';
 import { radius, tempo, useTema } from '@/theme';
 
 import { IconeHobby } from '../../hobbies/IconeHobby';
 import { Texto } from '../../Texto';
 import { IconeHobbies } from '../assets';
+import { textosInteracoes } from '../textosInteracoes';
 import { Casca, ICONE_DROP, vibrar } from './comum';
 
 const nativo = Platform.OS !== 'web';
@@ -29,6 +31,7 @@ export function Revelacao({
   onFim: () => void;
 }) {
   const { cores } = useTema();
+  const texto = textosInteracoes[useIdioma().idioma];
   const [t] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -59,7 +62,7 @@ export function Revelacao({
   };
 
   return (
-    <Animated.View style={card} accessibilityLiveRegion="polite" accessibilityLabel="Revelando seu drop">
+    <Animated.View style={card} accessibilityLiveRegion="polite" accessibilityLabel={texto.revelando}>
       <Casca style={styles.casca}>
         <View style={styles.areaIcone}>
         <Animated.View style={[styles.icone, { backgroundColor: cores.action.primary.default }, icone]}>
@@ -71,7 +74,7 @@ export function Revelacao({
         </Animated.View>
         </View>
         <Texto estilo="Títulos/Médio" style={styles.texto}>
-          Seu drop chegou!
+          {texto.chegou}
         </Texto>
       </Casca>
     </Animated.View>

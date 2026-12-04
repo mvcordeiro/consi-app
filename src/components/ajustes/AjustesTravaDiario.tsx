@@ -4,6 +4,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { definirBiometria, desligarTrava, destravarComAparelho, temBiometria, useTravaDiario } from '@/data/travaDiario';
 import { space, useTema } from '@/theme';
+import { useIdioma } from '@/i18n';
+import { textoAjustes } from './textosLocais';
 
 import { Alternancia } from '../Alternancia';
 import { Botao } from '../Botao';
@@ -16,6 +18,8 @@ import { Ajuste } from './Cartao';
  */
 export function AjustesTravaDiario() {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const tr = (texto: Parameters<typeof textoAjustes>[1]) => textoAjustes(idioma, texto);
   const trava = useTravaDiario();
   const [bio, setBio] = useState(false);
   useEffect(() => {
@@ -29,12 +33,12 @@ export function AjustesTravaDiario() {
 
   return (
     <Ajuste
-      titulo="Trancar o Diário"
+      titulo={tr('Trancar o Diário')}
       icone="caderno"
-      descricao="Pede o PIN sempre que você abre o Diário. Escrever um momento novo continua livre. Se esquecer o PIN, o bloqueio do celular abre."
+      descricao={tr('Pede o PIN sempre que você abre o Diário. Escrever um momento novo continua livre. Se esquecer o PIN, o bloqueio do celular abre.')}
       acessorio={
         <Alternancia
-          rotulo="Trancar o Diário"
+          rotulo={tr('Trancar o Diário')}
           ligado={trava.ligada}
           onMudar={async (v) => {
             if (v) await irParaPin();
@@ -48,15 +52,15 @@ export function AjustesTravaDiario() {
           {bio ? (
             <View style={styles.linha}>
               <View style={styles.flex}>
-                <Texto estilo="Texto/Médio">Abrir com digital ou rosto</Texto>
+                <Texto estilo="Texto/Médio">{tr('Abrir com digital ou rosto')}</Texto>
                 <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-                  No lugar do PIN, quando o celular reconhecer você.
+                  {tr('No lugar do PIN, quando o celular reconhecer você.')}
                 </Texto>
               </View>
-              <Alternancia rotulo="Abrir com digital ou rosto" ligado={trava.biometria} onMudar={(v) => void definirBiometria(v)} />
+              <Alternancia rotulo={tr('Abrir com digital ou rosto')} ligado={trava.biometria} onMudar={(v) => void definirBiometria(v)} />
             </View>
           ) : null}
-          <Botao rotulo="Trocar o PIN" estilo="secundario" onPress={() => void irParaPin()} />
+          <Botao rotulo={tr('Trocar o PIN')} estilo="secundario" onPress={() => void irParaPin()} />
         </View>
       ) : null}
     </Ajuste>

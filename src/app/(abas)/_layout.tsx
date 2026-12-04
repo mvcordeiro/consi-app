@@ -13,6 +13,7 @@ import {
   type AbaInicial,
 } from '@/data/preferencias';
 import { useTema } from '@/theme';
+import { useIdioma } from '@/i18n';
 
 /** Abre em Início, mesmo com Hobbies e Diário antes dele na barra (ou na aba escolhida em Ajustes). */
 export const unstable_settings = { initialRouteName: 'index' };
@@ -24,6 +25,7 @@ export const unstable_settings = { initialRouteName: 'index' };
  */
 export default function LayoutAbas() {
   const { cores } = useTema();
+  const { t } = useIdioma();
   const [estado, setEstado] = useState<'carregando' | 'pendente' | 'feito'>('carregando');
   // Aba de abertura lida uma vez: mudar em Ajustes vale na próxima vez que o app abrir.
   const [abaInicial, setAbaInicial] = useState<AbaInicial>('index');
@@ -56,11 +58,11 @@ export default function LayoutAbas() {
             animation: reduzido ? 'none' : 'shift',
           }}
         >
-          <Tabs.Screen name="hobbies" options={{ title: 'Hobbies' }} />
-          <Tabs.Screen name="diario" options={{ title: 'Diário' }} />
-          <Tabs.Screen name="index" options={{ title: 'Início' }} />
-          <Tabs.Screen name="social" options={{ title: 'Social' }} />
-          <Tabs.Screen name="ajustes" options={{ title: 'Ajustes' }} />
+          <Tabs.Screen name="hobbies" options={{ title: t('abas.hobbies') }} />
+          <Tabs.Screen name="diario" options={{ title: t('abas.diario') }} />
+          <Tabs.Screen name="index" options={{ title: t('abas.inicio') }} />
+          <Tabs.Screen name="social" options={{ title: t('abas.social') }} />
+          <Tabs.Screen name="ajustes" options={{ title: t('abas.ajustes') }} />
         </Tabs>
       </ComGesto>
     </ModoImersivoProvider>

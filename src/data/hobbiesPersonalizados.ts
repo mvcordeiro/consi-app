@@ -7,9 +7,10 @@ import { useSyncExternalStore } from 'react';
 
 import type { NomeIcone } from '@/components/icones';
 import { icones } from '@/components/icones';
+import type { Idioma } from '@/i18n';
 
 import { gravarEstado, lerEstado } from './banco';
-import { catalogoHobbies, registrarHobby } from './catalogo/hobbies';
+import { catalogoHobbies, hobbyInfo, registrarHobby } from './catalogo/hobbies';
 import type { HobbyInfo } from './catalogo/tipos';
 import { hobbies as paraBolha } from './hobbies';
 
@@ -67,12 +68,16 @@ export function useHobbiesPersonalizados() {
 const normalizar = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
 /** Já existe um hobby (do catálogo ou criado) com esse nome? */
-export const hobbyComNome = (nome: string) => catalogoHobbies.find((h) => normalizar(h.nome) === normalizar(nome));
+export function hobbyComNome(nome: string, idioma: Idioma = 'pt-BR'): HobbyInfo | undefined {
+  const alvo = normalizar(nome);
+  const h = catalogoHobbies.find((h) => normalizar(hobbyInfo(h.id, idioma).nome) === alvo || normalizar(h.nome) === alvo);
+  return h ? hobbyInfo(h.id, idioma) : undefined;
+}
 
 /** Cria um hobby (ou devolve o que já tem esse nome) e grava no aparelho. */
-export function criarHobby(nome: string, icone: NomeIcone): HobbyInfo {
+export function criarHobby(nome: string, icone: NomeIcone, idioma: Idioma = 'pt-BR'): HobbyInfo {
   const limpo = nome.trim().replace(/\s+/g, ' ');
-  const existente = hobbyComNome(limpo);
+  const existente = hobbyComNome(limpo, idioma);
   if (existente) return existente;
   const nomeBonito = limpo.charAt(0).toUpperCase() + limpo.slice(1);
   const h: HobbyInfo = { id: `${PREFIXO_MEU}${nomeBonito}`, nome: nomeBonito, categoria: 'meus', icone };

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Botao, CampoTexto, Texto } from '@/components';
 import { mensagemErro, TelaAjustes } from '@/components/comunidade';
 import { entrarAdmin } from '@/data/nuvem/moderacao';
+import { useIdioma } from '@/i18n';
 import { useTema } from '@/theme';
 
 /** As rotas index de app/ajustes saem como "…/index" nos tipos gerados; o caminho real é este. */
@@ -15,6 +16,7 @@ const ROTA_MODERACAO = '/ajustes/moderacao' as Href;
  * Uma conta que não é admin sai na hora.
  */
 export default function AdminEntrar() {
+  const { t, idioma } = useIdioma();
   const { cores } = useTema();
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
@@ -28,9 +30,9 @@ export default function AdminEntrar() {
     setErro(null);
     try {
       if (await entrarAdmin(email, senha)) router.replace(ROTA_MODERACAO);
-      else setErro('Esta conta não tem acesso à moderação.');
+      else setErro(t('ajustes.adminSemAcesso'));
     } catch (e) {
-      setErro(mensagemErro(e));
+      setErro(mensagemErro(e, idioma));
     } finally {
       setEntrando(false);
     }
@@ -38,7 +40,7 @@ export default function AdminEntrar() {
 
   return (
     <TelaAjustes
-      titulo="Moderação"
+      titulo={t('ajustes.moderacao')}
       rodape={
         <>
           {erro ? (
@@ -46,32 +48,32 @@ export default function AdminEntrar() {
               {erro}
             </Texto>
           ) : null}
-          <Botao rotulo={entrando ? 'Entrando…' : 'Entrar'} onPress={entrar} estado={pronto ? 'normal' : 'desabilitado'} disabled={!pronto} />
+          <Botao rotulo={entrando ? t('ajustes.entrando') : t('ajustes.entrar')} onPress={entrar} estado={pronto ? 'normal' : 'desabilitado'} disabled={!pronto} />
         </>
       }
     >
       <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
-        Acesso só para quem modera as sugestões do Consi.
+        {t('ajustes.adminDesc')}
       </Texto>
       <CampoTexto
-        titulo="E-mail"
+        titulo={t('ajustes.email')}
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
         autoComplete="email"
         keyboardType="email-address"
         textContentType="username"
-        acessibilidade="E-mail"
+        acessibilidade={t('ajustes.email')}
       />
       <CampoTexto
-        titulo="Senha"
+        titulo={t('ajustes.senha')}
         value={senha}
         onChangeText={setSenha}
         secureTextEntry
         autoComplete="current-password"
         textContentType="password"
         onSubmitEditing={entrar}
-        acessibilidade="Senha"
+        acessibilidade={t('ajustes.senha')}
       />
     </TelaAjustes>
   );

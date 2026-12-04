@@ -12,7 +12,7 @@ import {
   ChipStatus,
   FalhaNuvem,
   mensagemErro,
-  NOME_CATEGORIA,
+  ROTULOS_COMUNIDADE,
   quando,
   RespostaConsi,
   TelaAjustes,
@@ -21,7 +21,9 @@ import {
 } from '@/components/comunidade';
 import { apagarMinhaSugestao, denunciar, detalheSugestao } from '@/data/nuvem/sugestoes';
 import { LIMITES } from '@/data/nuvem/tipos';
+import { useIdioma } from '@/i18n';
 import { space, useTema } from '@/theme';
+import { TEXTOS_SUGESTOES } from '@/components/comunidade/textosSugestoes';
 
 /**
  * Detalhe de uma sugestão. O título da sugestão é o título da página; embaixo, chips (status e
@@ -32,6 +34,8 @@ import { space, useTema } from '@/theme';
 export default function DetalheSugestao() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const textos = TEXTOS_SUGESTOES[idioma];
   const [aviso, mostrarAviso] = useAviso({ comBarra: false });
   const { dados: s, setDados, erro, carregando, tentarDeNovo } = useCarregar(() => detalheSugestao(id), [id]);
   const [folha, setFolha] = useState<'denunciar' | 'apagar' | null>(null);
@@ -46,16 +50,16 @@ export default function DetalheSugestao() {
       mostrarAviso(sucesso);
       depois?.();
     } catch (e) {
-      mostrarAviso(mensagemErro(e));
+      mostrarAviso(mensagemErro(e, idioma));
     } finally {
       setOcupado(false);
     }
   };
 
   let corpo;
-  if (carregando) corpo = <Carregando rotulo="Carregando sugestão" />;
+  if (carregando) corpo = <Carregando rotulo={textos.carregandoUma} />;
   else if (erro) corpo = <FalhaNuvem erro={erro} onTentar={tentarDeNovo} />;
-  else if (!s) corpo = <Vazio titulo="Sugestão não encontrada" descricao="Ela pode ter sido removida ou juntada com outra parecida." />;
+  else if (!s) corpo = <Vazio titulo={textos.naoEncontrada} descricao={textos.removida} />;
   else {
     const publicada = s.moderacao === 'publicada';
     corpo = (
@@ -67,10 +71,10 @@ export default function DetalheSugestao() {
           </Texto>
           <View style={styles.chips}>
             {publicada ? <ChipStatus status={s.status} /> : <ChipModeracao moderacao={s.moderacao} />}
-            {s.categoria ? <Chip rotulo={NOME_CATEGORIA[s.categoria]} /> : null}
+            {s.categoria ? <Chip rotulo={ROTULOS_COMUNIDADE[idioma].categoria[s.categoria]} /> : null}
           </View>
           <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-            {`Enviada ${quando(s.criadaEm)}${s.minha ? ' por você' : ''}`}
+            {textos.enviada(quando(s.criadaEm, idioma), s.minha)}
           </Texto>
         </View>
 
@@ -80,21 +84,21 @@ export default function DetalheSugestao() {
           <View style={styles.votos}>
             <BotoesVoto sugestao={s} desligado={s.minha} onMudar={(m) => setDados((d) => (d ? { ...d, ...m } : d))} onErro={mostrarAviso} />
             <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-              {s.minha ? 'Você não vota na sua própria ideia' : `${s.votosPos} a favor · ${s.votosNeg} contra`}
+              {s.minha ? textos.proprioVoto : textos.votos(s.votosPos, s.votosNeg)}
             </Texto>
           </View>
         ) : s.minha && s.moderacao === 'pendente' ? (
           <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
-            Só você vê esta sugestão por enquanto. Ela fica pública depois de revisada.
+            {textos.privada}
           </Texto>
         ) : null}
 
         {s.resposta || s.versao ? <Divisoria /> : null}
 
-        {s.resposta ? <RespostaConsi texto={s.resposta} titulo={publicada ? 'Consi respondeu' : 'Motivo da revisão'} /> : null}
+        {s.resposta ? <RespostaConsi texto={s.resposta} titulo={publicada ? textos.respondeu : textos.motivoRevisao} /> : null}
 
         {s.versao ? (
-          <Botao rotulo={`Saiu na versão ${s.versao.versao}`} estilo="secundario" onPress={() => router.push('/ajustes/novidades' as Href)} />
+          <Botao rotulo={textos.versao(s.versao.versao)} estilo="secundario" onPress={() => router.push('/ajustes/novidades' as Href)} />
         ) : null}
 
         {/* Ação discreta no fim, só para quem pode */}
@@ -106,7 +110,7 @@ export default function DetalheSugestao() {
             style={({ pressed }) => [styles.acaoDiscreta, pressed && { opacity: 0.6 }]}
           >
             <Texto estilo="Texto/Botões e rótulos" cor={s.minha ? cores.feedback.error : cores.text.tertiary}>
-              {s.minha ? 'Apagar sugestão' : 'Denunciar sugestão'}
+              {s.minha ? textos.apagarSugestao : textos.denunciarSugestao}
             </Texto>
           </Pressable>
         ) : null}
@@ -115,36 +119,36 @@ export default function DetalheSugestao() {
   }
 
   return (
-    <TelaAjustes voltar="Sugestões" aviso={aviso}>
+    <TelaAjustes voltar={textos.sugestoes} aviso={aviso}>
       <View style={styles.pagina}>{corpo}</View>
       <Folha
         visivel={folha === 'denunciar'}
         onFechar={() => setFolha(null)}
-        titulo="Denunciar sugestão?"
-        descricao="Conte o que há de errado, se quiser. Com 3 denúncias ela sai do ar até ser revisada."
+        titulo={textos.denunciarTitulo}
+        descricao={textos.denunciarDescricao}
       >
-        <CampoTexto placeholder="Motivo (opcional)" value={motivo} onChangeText={setMotivo} maxLength={LIMITES.motivoMax} acessibilidade="Motivo da denúncia" />
+        <CampoTexto placeholder={textos.motivo} value={motivo} onChangeText={setMotivo} maxLength={LIMITES.motivoMax} acessibilidade={textos.motivoDenuncia} />
         <Botao
-          rotulo="Denunciar"
-          onPress={() => fazer(() => denunciar(id, motivo), 'Denúncia enviada. Obrigado por avisar.')}
+          rotulo={textos.denunciar}
+          onPress={() => fazer(() => denunciar(id, motivo), textos.denunciaEnviada)}
           estado={ocupado ? 'desabilitado' : 'normal'}
           disabled={ocupado}
         />
-        <Botao rotulo="Cancelar" estilo="secundario" onPress={() => setFolha(null)} />
+        <Botao rotulo={textos.cancelar} estilo="secundario" onPress={() => setFolha(null)} />
       </Folha>
       <Folha
         visivel={folha === 'apagar'}
         onFechar={() => setFolha(null)}
-        titulo="Apagar sugestão?"
-        descricao="Ela ainda não foi revisada, então ninguém mais viu. Não dá para desfazer."
+        titulo={textos.apagarTitulo}
+        descricao={textos.apagarDescricao}
       >
         <Botao
-          rotulo="Apagar"
-          onPress={() => fazer(() => apagarMinhaSugestao(id), 'Sugestão apagada.', () => router.back())}
+          rotulo={textos.apagar}
+          onPress={() => fazer(() => apagarMinhaSugestao(id), textos.apagada, () => router.back())}
           estado={ocupado ? 'desabilitado' : 'normal'}
           disabled={ocupado}
         />
-        <Botao rotulo="Cancelar" estilo="secundario" onPress={() => setFolha(null)} />
+        <Botao rotulo={textos.cancelar} estilo="secundario" onPress={() => setFolha(null)} />
       </Folha>
     </TelaAjustes>
   );

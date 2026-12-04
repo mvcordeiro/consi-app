@@ -1,7 +1,8 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
 import { borderWidth, radius, spaceFixo as space, useCoresSvg, useTema } from '@/theme';
+import { useIdioma } from '@/i18n';
 
 import { Texto } from '../Texto';
 import { AnelProgresso } from './AnelProgresso';
@@ -30,9 +31,10 @@ const nativo = false; // largura e props de SVG não rodam no driver nativo
 
 export function OpcaoSegurar({ Icone, texto, duracaoMs, esmaecida, onInicio, onCancelar, onCompleto }: Props) {
   const { cores } = useTema();
+  const { t } = useIdioma();
   const coresSvg = useCoresSvg();
-  const progresso = useRef(new Animated.Value(0)).current;
-  const pressao = useRef(new Animated.Value(0)).current;
+  const [progresso] = useState(() => new Animated.Value(0));
+  const [pressao] = useState(() => new Animated.Value(0));
   const animacao = useRef<Animated.CompositeAnimation | null>(null);
   const completou = useRef(false);
 
@@ -65,7 +67,7 @@ export function OpcaoSegurar({ Icone, texto, duracaoMs, esmaecida, onInicio, onC
   };
 
   return (
-    <Pressable onPressIn={iniciar} onPressOut={soltar} accessibilityRole="button" accessibilityHint="Segure para escolher">
+    <Pressable onPressIn={iniciar} onPressOut={soltar} accessibilityRole="button" accessibilityHint={t('onboarding.segureInstante')}>
       <Animated.View
         style={[
           styles.card,

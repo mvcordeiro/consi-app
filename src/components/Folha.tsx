@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, Keyboard, Modal, Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useIdioma } from '@/i18n';
 import { duration, easing, inset, radius, space, useTema } from '@/theme';
 import { desfoqueForte } from '@/theme/vidro';
 
@@ -47,6 +48,7 @@ type Props = {
 
 export function Folha({ visivel, onFechar, titulo, descricao, children }: Props) {
   const { cores } = useTema();
+  const { t } = useIdioma();
   const { bottom, top } = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const [montada, setMontada] = useState(visivel);
@@ -72,7 +74,7 @@ export function Folha({ visivel, onFechar, titulo, descricao, children }: Props)
   return (
     <Modal transparent visible animationType="none" onRequestClose={onFechar} statusBarTranslucent>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: cores.bg.scrim, opacity: v }]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onFechar} accessibilityRole="button" accessibilityLabel="Fechar" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={onFechar} accessibilityRole="button" accessibilityLabel={t('comum.fechar')} />
       </Animated.View>
       <View style={styles.base} pointerEvents="box-none">
         <Animated.View

@@ -3,12 +3,14 @@ import { useMemo } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FundoGranulado } from '@/components/fundo/FundoGranulado';
 import { Botao, CabecalhoVoltar, Texto } from '@/components';
 import { ItemIndice } from '@/components/diario/Indice';
 import { OrigemReflexao } from '@/components/diario/OrigemReflexao';
-import { plural, useMomentos } from '@/data/momentos';
+import { useMomentos } from '@/data/momentos';
 import { useDesfechos } from '@/data/pausa';
 import { momentosDoFiltro, type FiltroReflexao } from '@/data/reflexoes';
+import { useIdioma } from '@/i18n';
 import { space, useTema } from '@/theme';
 
 function lerFiltro(bruto?: string): FiltroReflexao {
@@ -26,6 +28,7 @@ function lerFiltro(bruto?: string): FiltroReflexao {
  */
 export default function DiarioDaReflexao() {
   const { cores } = useTema();
+  const { t } = useIdioma();
   const { titulo, filtro } = useLocalSearchParams<{ titulo?: string; filtro?: string }>();
   const f = useMemo(() => lerFiltro(filtro), [filtro]);
   const todos = useMomentos();
@@ -34,8 +37,9 @@ export default function DiarioDaReflexao() {
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'bottom', 'left', 'right']}>
+      <FundoGranulado contexto="diario" />
       <View style={styles.topo}>
-        <CabecalhoVoltar rotulo="Início" />
+        <CabecalhoVoltar rotulo={t('abas.inicio')} />
       </View>
       <FlatList
         data={lista}
@@ -46,8 +50,8 @@ export default function DiarioDaReflexao() {
             {titulo ? <OrigemReflexao titulo={titulo} /> : null}
             <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
               {lista.length
-                ? `${plural(lista.length, 'momento', 'momentos')} nos últimos ${f.dias} dias`
-                : `Nenhum momento nos últimos ${f.dias} dias`}
+                ? t(lista.length === 1 ? 'diario.reflexaoUm' : 'diario.reflexaoOutros', { n: lista.length, dias: f.dias })
+                : t('diario.reflexaoVazia', { dias: f.dias })}
             </Texto>
           </View>
         }
@@ -57,9 +61,9 @@ export default function DiarioDaReflexao() {
         ListEmptyComponent={
           <View style={styles.vazio}>
             <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
-              Os check-ins e textos desse recorte aparecem aqui. Que tal escrever sobre isso agora?
+              {t('diario.reflexaoConvite')}
             </Texto>
-            <Botao rotulo="Escrever agora" onPress={() => router.push(titulo ? { pathname: '/diario/novo', params: { pergunta: titulo } } : '/diario/novo')} />
+            <Botao rotulo={t('diario.escreverAgora')} onPress={() => router.push(titulo ? { pathname: '/diario/novo', params: { pergunta: titulo } } : '/diario/novo')} />
           </View>
         }
       />

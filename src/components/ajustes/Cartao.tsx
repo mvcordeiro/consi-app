@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { size, space, useTema } from '@/theme';
+import { useIdioma } from '@/i18n';
 
 import { Icone, type NomeIcone } from '../Icone';
 import { Texto } from '../Texto';
@@ -81,11 +82,12 @@ export function LinhaLink({
   onPress: () => void;
 }) {
   const { cores } = useTema();
+  const { t } = useIdioma();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={[titulo, valor, selo ? 'novo' : null].filter(Boolean).join(', ')}
+      accessibilityLabel={[titulo, valor, selo ? t('comum.novo') : null].filter(Boolean).join(', ')}
       accessibilityHint={descricao}
       style={({ pressed }) => [styles.link, pressed && { opacity: 0.7 }]}
     >

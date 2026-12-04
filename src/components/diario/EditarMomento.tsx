@@ -11,15 +11,18 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { emocoes } from '@/data/emocoes';
+import { emocoes, useNomesEmocoes } from '@/data/emocoes';
+import { nomeDaEmocaoNoIdioma } from '@/data/nomesEmocoesTextos';
+import { useIdioma } from '@/i18n';
 import {
-  diasAtras,
-  editado,
+  chaveMarcador,
   hora,
   MARCADORES_SUGERIDOS,
-  MESES,
+  marcadoresUnicos,
+  nomeMarcador,
   type Anexo,
   type Destaque,
+  type Marcador,
   type Momento,
 } from '@/data/momentos';
 import { borderWidth, radius, space, tipografia, useTema } from '@/theme';
@@ -30,14 +33,8 @@ import { PlayerAudio } from './Audio';
 import { CampoMomento } from './CampoMomento';
 import { FotoAnexada } from './Fotos';
 import { Premo } from './Premo';
+import { editadoLocalizado, quandoLocalizado, textosDiario } from './textos';
 
-/** "Hoje, 13:05" · "Ontem, 08:20" · "12 nov, 21:00" */
-function rotuloQuando(em: number) {
-  const n = diasAtras(em);
-  const d = new Date(em);
-  const dia = n === 0 ? 'Hoje' : n === 1 ? 'Ontem' : `${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`;
-  return `${dia}, ${hora(em)}`;
-}
 
 /**
  * Etiqueta do Figma (125:34) tocável: fundo bg/base, ou bg/selected quando ativa
@@ -76,13 +73,16 @@ export function EditorMomento({
   onApagar,
 }: {
   momento: Momento;
-  marcadoresUsados: string[];
+  marcadoresUsados: Marcador[];
   /** Cancelar: diz se havia alterações (para a tela perguntar antes de descartar). */
   onFechar: (alterado: boolean) => void;
   onSalvar: (em: number, mudancas: Partial<Momento>) => void;
   onApagar: (m: Momento) => void;
 }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const trad = textosDiario[idioma];
+  useNomesEmocoes();
   const { top, bottom } = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const emocoesRef = useRef<ScrollViewInstance | null>(null);
@@ -92,7 +92,7 @@ export function EditorMomento({
   const [em, setEm] = useState(momento.em);
   const [texto, setTexto] = useState(momento.texto ?? '');
   const [destaques, setDestaques] = useState<Destaque[]>(momento.destaques ?? []);
-  const [marcadores, setMarcadores] = useState<string[]>(momento.marcadores ?? []);
+  const [marcadores, setMarcadores] = useState<Marcador[]>(momento.marcadores ?? []);
   const [anexos, setAnexos] = useState<Anexo[]>(momento.anexos ?? []);
   const [editadoEm, setEditadoEm] = useState<number | undefined>(momento.editadoEm);
   const [ajustarHora, setAjustarHora] = useState(false);
@@ -131,7 +131,8 @@ export function EditorMomento({
     });
   };
 
-  const sugestoes = [...new Set([...marcadoresUsados, ...MARCADORES_SUGERIDOS])].filter((m) => !marcadores.includes(m));
+  const sugestoes = marcadoresUnicos([...marcadoresUsados, ...MARCADORES_SUGERIDOS])
+    .filter((m) => !marcadores.some((x) => chaveMarcador(x) === chaveMarcador(m)));
   const criarMarcador = () => {
     const m = novoMarcador?.trim();
     if (m && !marcadores.includes(m)) setMarcadores((l) => [...l, m]);
@@ -139,7 +140,7 @@ export function EditorMomento({
   };
 
   return (
-    <View style={[styles.fundo, { backgroundColor: cores.bg.sunken, paddingTop: top }]}>
+    <View style={[styles.fundo, { paddingTop: top }]}>
         <View style={styles.premoFundo} pointerEvents="none">
           <Premo id={momento.id} tamanho={62} />
         </View>
@@ -148,13 +149,13 @@ export function EditorMomento({
           <View style={styles.cabecalho}>
             <Pressable onPress={() => onFechar(alterado)} hitSlop={10} accessibilityRole="button">
               <Texto estilo="Texto/Botões e rótulos" cor={cores.text.secondary}>
-                Cancelar
+                {trad.cancelar}
               </Texto>
             </Pressable>
-            <Texto estilo="Títulos/Pequeno">Editar momento</Texto>
+            <Texto estilo="Títulos/Pequeno">{trad.editar}</Texto>
             <Pressable onPress={salvar} hitSlop={10} accessibilityRole="button">
               <Texto estilo="Texto/Botões e rótulos" cor={cores.text.accent}>
-                Salvar
+                {trad.salvar}
               </Texto>
             </Pressable>
           </View>
@@ -177,7 +178,7 @@ export function EditorMomento({
                     key={e.id}
                     onPress={() => setId(e.id)}
                     accessibilityRole="button"
-                    accessibilityLabel={e.nome}
+                    accessibilityLabel={nomeDaEmocaoNoIdioma(e, idioma)}
                     accessibilityState={{ selected: sel }}
                     style={[styles.opcaoEmocao, !sel && { opacity: 0.5 }]}
                   >
@@ -191,7 +192,7 @@ export function EditorMomento({
                     </View>
                     {/* o nome embaixo de cada balão, para saber qual emoção é qual */}
                     <Texto estilo="Legenda/Pequena" cor={sel ? cores.text.primary : cores.text.secondary} numberOfLines={1}>
-                      {e.nome}
+                      {nomeDaEmocaoNoIdioma(e, idioma)}
                     </Texto>
                   </Pressable>
                 );
@@ -200,17 +201,17 @@ export function EditorMomento({
 
             {/* Quando e marcadores */}
             <View style={styles.chips}>
-              <Chip rotulo={rotuloQuando(em)} ativo onPress={() => setAjustarHora((v) => !v)} />
+              <Chip rotulo={quandoLocalizado(em, idioma, true)} ativo onPress={() => setAjustarHora((v) => !v)} />
               {marcadores.map((m) => (
-                <Chip key={m} rotulo={`${m}  ×`} onPress={() => setMarcadores((l) => l.filter((x) => x !== m))} />
+                <Chip key={chaveMarcador(m)} rotulo={`${nomeMarcador(m, idioma)}  ×`} onPress={() => setMarcadores((l) => l.filter((x) => chaveMarcador(x) !== chaveMarcador(m)))} />
               ))}
-              <Chip rotulo="+ marcador" onPress={() => setNovoMarcador((v) => (v === null ? '' : null))} />
+              <Chip rotulo={trad.marcador} onPress={() => setNovoMarcador((v) => (v === null ? '' : null))} />
             </View>
 
             {ajustarHora ? (
               <View style={[styles.painel, { backgroundColor: cores.vidro.base }]}>
                 <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-                  Quando foi esse momento?
+                  {trad.quando}
                 </Texto>
                 <View style={styles.horas}>
                   <Chip rotulo="− 15 min" onPress={() => mudarHora(-15)} />
@@ -223,17 +224,17 @@ export function EditorMomento({
             {novoMarcador !== null ? (
               <View style={[styles.painel, { backgroundColor: cores.vidro.base }]}>
                 <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-                  Marque onde ou com quem você estava
+                  {trad.marcar}
                 </Texto>
                 <View style={styles.chips}>
                   {sugestoes.map((m) => (
                     <Pressable
-                      key={m}
+                      key={chaveMarcador(m)}
                       onPress={() => setMarcadores((l) => [...l, m])}
                       accessibilityRole="button"
                       style={[styles.chip, { backgroundColor: cores.bg.raised }]}
                     >
-                      <Texto estilo="Texto/Botões e rótulos" textBreakStrategy="simple">{m}</Texto>
+                      <Texto estilo="Texto/Botões e rótulos" textBreakStrategy="simple">{nomeMarcador(m, idioma)}</Texto>
                     </Pressable>
                   ))}
                 </View>
@@ -241,7 +242,7 @@ export function EditorMomento({
                   value={novoMarcador}
                   onChangeText={setNovoMarcador}
                   onSubmitEditing={criarMarcador}
-                  placeholder="Criar marcador"
+                  placeholder={trad.criar}
                   placeholderTextColor={cores.text.tertiary}
                   returnKeyType="done"
                   maxLength={24}
@@ -260,7 +261,7 @@ export function EditorMomento({
                   setDestaques(ds);
                   setEditadoEm(Date.now());
                 }}
-                placeholder="Escreva sobre esse momento"
+                placeholder={trad.escrever}
                 minimo={52}
               />
               {anexos.length ? (
@@ -281,7 +282,7 @@ export function EditorMomento({
                             onPress={() => setAnexos((l) => l.filter((x) => x !== a))}
                             hitSlop={8}
                             accessibilityRole="button"
-                            accessibilityLabel="Remover foto"
+                            accessibilityLabel={trad.removerFoto}
                             style={[styles.tirarFoto, { backgroundColor: cores.bg.inverse }]}
                           >
                             <Texto estilo="Legenda/Pequena" cor={cores.text['on-inverse']}>
@@ -295,11 +296,11 @@ export function EditorMomento({
                 </View>
               ) : null}
               <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.editado}>
-                {editado(editadoEm)}
+                {editadoLocalizado(editadoEm, idioma)}
               </Texto>
             </View>
 
-            <Botao rotulo="Apagar momento" estilo="secundario" estado="erro" onPress={() => onApagar(momento)} />
+            <Botao rotulo={trad.apagarMomento} estilo="secundario" estado="erro" onPress={() => onApagar(momento)} />
           </ScrollView>
         </KeyboardAvoidingView>
     </View>

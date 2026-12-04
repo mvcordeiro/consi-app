@@ -11,7 +11,8 @@ import { useEffect, useState } from 'react';
 
 import { ConsiPausa } from '../../modules/consi-pausa';
 import { gravarEstado, lerEstado } from './banco';
-import { PERGUNTAS_DO_DIA } from './momentos';
+import { PERGUNTAS_DO_DIA } from './perguntasDiario';
+import type { Idioma } from '../i18n/mensagens';
 import { pedirNotificacoes } from './vigia';
 
 export type LembreteDiario = {
@@ -34,6 +35,12 @@ export const NOMES_DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', '
 
 let atual: LembreteDiario | null = null;
 const ouvintes = new Set<(l: LembreteDiario) => void>();
+let idiomaAtual: Idioma = 'pt-BR';
+const TITULOS: Record<Idioma, string> = {
+  'pt-BR': 'Um minuto para o seu diário?',
+  en: 'A minute for your journal?',
+  es: '¿Un minuto para tu diario?',
+};
 
 export async function lerLembreteDiario(): Promise<LembreteDiario> {
   if (atual) return atual;
@@ -46,20 +53,23 @@ export async function lerLembreteDiario(): Promise<LembreteDiario> {
   return atual;
 }
 
-/** Embaralha a partir de hoje: cada lembrete traz uma pergunta diferente, sem repetir por semanas. */
-function perguntasEmbaralhadas() {
-  const l = [...PERGUNTAS_DO_DIA];
-  for (let i = l.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [l[i], l[j]] = [l[j], l[i]];
+
+/** Atualiza o texto persistido no Android sem alterar o alarme existente. */
+export function atualizarIdiomaLembreteDiario(idioma: Idioma): void {
+  idiomaAtual = idioma;
+  try {
+    ConsiPausa?.definirTextoLembreteDiario?.(TITULOS[idioma], JSON.stringify(PERGUNTAS_DO_DIA.map((pergunta) => pergunta[idioma])));
+  } catch {
+    // APKs anteriores não oferecem atualização independente do texto.
   }
-  return l;
 }
 
 function mandarParaOAndroid(l: LembreteDiario) {
   try {
     const bits = l.dias.reduce((b, d) => b | (1 << d), 0);
-    ConsiPausa?.definirLembreteDiario?.(l.ligado, l.hora, l.minuto, bits, JSON.stringify(perguntasEmbaralhadas()));
+    const perguntas = JSON.stringify(PERGUNTAS_DO_DIA.map((pergunta) => pergunta[idiomaAtual]));
+    ConsiPausa?.definirTextoLembreteDiario?.(TITULOS[idiomaAtual], perguntas);
+    ConsiPausa?.definirLembreteDiario?.(l.ligado, l.hora, l.minuto, bits, perguntas);
   } catch {
     // sem o módulo, nada é agendado
   }

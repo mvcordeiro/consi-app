@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
+import { useIdioma } from '@/i18n';
 import { space, tempo, useTema } from '@/theme';
 
 import { Aparecer, TextoAnimado, fimDoTexto } from '../animacao';
@@ -11,10 +12,6 @@ import { AnelProgresso } from '../onboarding/AnelProgresso';
 /** Quanto tempo a tela fica antes de sumir sozinha. */
 export const DURACAO_NAO_ABRI = tempo.naoAbri;
 
-const TITULO = 'Boa! Dessa vez você não abriu.';
-/** Quando a pessoa já estava usando o app e escolheu parar. */
-const TITULO_DEPOIS_DE_USAR = 'Boa! Você soube a hora de parar.';
-const DESCRICAO = 'Registramos essa escolha no Consi.\nQue tal aproveitar e contar como você está?';
 const LADO_ANEL = 152;
 
 /**
@@ -34,9 +31,11 @@ export function NaoAbri({
   onFim: () => void;
 }) {
   const { cores } = useTema();
+  const { t } = useIdioma();
   const [restante] = useState(() => new Animated.Value(1));
   const saiu = useRef(false);
-  const titulo = depoisDeUsar ? TITULO_DEPOIS_DE_USAR : TITULO;
+  const titulo = t(depoisDeUsar ? 'pausa.parouTitulo' : 'pausa.naoAbriTitulo');
+  const descricao = t('pausa.naoAbriDescricao');
   const fimTitulo = fimDoTexto(titulo, 250);
 
   useEffect(() => {
@@ -70,7 +69,7 @@ export function NaoAbri({
             style={styles.anel}
             accessible
             accessibilityRole="progressbar"
-            accessibilityLabel={`A tela fecha sozinha em ${DURACAO_NAO_ABRI / 1000} segundos`}
+            accessibilityLabel={t('pausa.fechaEm', { tempo: t(DURACAO_NAO_ABRI / 1000 === 1 ? 'pausa.segundo' : 'pausa.segundos', { n: DURACAO_NAO_ABRI / 1000 }) })}
           >
             <View style={StyleSheet.absoluteFill}>
               <AnelProgresso
@@ -86,12 +85,12 @@ export function NaoAbri({
         </Aparecer>
         <View style={styles.textos}>
           <TextoAnimado texto={titulo} estilo="Títulos/Grande" atraso={250} />
-          <TextoAnimado texto={DESCRICAO} estilo="Texto/Médio" cor={cores.text.secondary} atraso={fimTitulo} />
+          <TextoAnimado texto={descricao} estilo="Texto/Médio" cor={cores.text.secondary} atraso={fimTitulo} />
         </View>
       </View>
-      <Aparecer atraso={fimDoTexto(DESCRICAO, fimTitulo)} style={styles.rodape}>
-        <Botao rotulo="Fazer check-in" corRotulo={cores.text.primary} onPress={sair(onCheckin)} />
-        <Botao rotulo="Sair" estilo="secundario" apagado onPress={sair(onFim)} />
+      <Aparecer atraso={fimDoTexto(descricao, fimTitulo)} style={styles.rodape}>
+        <Botao rotulo={t('pausa.fazerCheckin')} corRotulo={cores.text.primary} onPress={sair(onCheckin)} />
+        <Botao rotulo={t('pausa.sair')} estilo="secundario" apagado onPress={sair(onFim)} />
       </Aparecer>
     </View>
   );

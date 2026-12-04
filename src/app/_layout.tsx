@@ -17,6 +17,7 @@ import { carregarHobbiesPersonalizados } from '@/data/hobbiesPersonalizados';
 import { useVigia } from '@/data/vigia';
 import { useIconeEmocao } from '@/data/iconeEmocao';
 import { useWidgets } from '@/data/widgets';
+import { IdiomaProvider } from '@/i18n';
 import { arquivosDeFonte, ModoDeCor, useTema } from '@/theme';
 
 // Mantém a splash na tela até as fontes carregarem.
@@ -41,11 +42,13 @@ export default function RootLayout() {
   if (!carregou && !erro) return null;
 
   return (
-    <ComAparencia>
-      <HobbiesProvider>
-        <Pilha />
-      </HobbiesProvider>
-    </ComAparencia>
+    <IdiomaProvider>
+      <ComAparencia>
+        <HobbiesProvider>
+          <Pilha />
+        </HobbiesProvider>
+      </ComAparencia>
+    </IdiomaProvider>
   );
 }
 

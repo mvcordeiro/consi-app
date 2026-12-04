@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { inset, space, useTema } from '@/theme';
 import { FundoGranulado } from '@/components/fundo/FundoGranulado';
+import { useIdioma } from '@/i18n';
 
 import { CabecalhoVoltar } from '../CabecalhoVoltar';
 
@@ -14,7 +15,7 @@ import { CabecalhoVoltar } from '../CabecalhoVoltar';
  */
 export function TelaAjustes({
   titulo,
-  voltar = 'Ajustes',
+  voltar,
   direita,
   children,
   lista,
@@ -36,12 +37,13 @@ export function TelaAjustes({
   travarRolagem?: boolean;
 }) {
   const { cores } = useTema();
+  const { t } = useIdioma();
   return (
     <SafeAreaView style={[styles.fundo, { backgroundColor: cores.bg.base }]} edges={['top', 'left', 'right', 'bottom']}>
       <FundoGranulado contexto="ajustes" />
       <KeyboardAvoidingView style={styles.fundo} behavior="padding">
         <View style={styles.topo}>
-          <CabecalhoVoltar rotulo={voltar} direita={direita} />
+          <CabecalhoVoltar rotulo={voltar ?? t('abas.ajustes')} direita={direita} />
         </View>
         {lista ?? (
           <ScrollView contentContainerStyle={styles.conteudo} keyboardShouldPersistTaps="handled" scrollEnabled={!travarRolagem}>

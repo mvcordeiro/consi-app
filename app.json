@@ -84,7 +84,9 @@
             "enableMinifyInReleaseBuilds": false
           }
         }
-      ]
+      ],
+      "expo-localization",
+      "./plugins/withIosPermissionLocalizations"
     ],
     "scheme": "consi",
     "experiments": {

@@ -5,9 +5,11 @@ import { Alternancia } from '@/components';
 import { Ajuste, Divisoria, LinhaLink, SeusDados, TelaAjustes } from '@/components/ajustes';
 import { AjustesTravaDiario } from '@/components/ajustes/AjustesTravaDiario';
 import { definirColeta, pilotoCarregado } from '@/data/piloto';
+import { useIdioma } from '@/i18n';
 
 /** Ajustes → Privacidade e dados: o que fica onde, exportar tudo e apagar tudo. */
 export default function PaginaPrivacidade() {
+  const { t } = useIdioma();
   const [coleta, setColeta] = useState(true);
   useEffect(() => {
     let vivo = true;
@@ -20,26 +22,26 @@ export default function PaginaPrivacidade() {
   }, []);
 
   return (
-    <TelaAjustes titulo="Privacidade e dados">
+    <TelaAjustes titulo={t('ajustes.privacidade')}>
       <Ajuste
-        titulo="Sem conta, sem login"
+        titulo={t('ajustes.semConta')}
         icone="cadeado"
-        descricao="O Consi não pede e-mail nem senha. Diário, emoções, hobbies e grupos ficam só neste celular, num banco criptografado."
+        descricao={t('ajustes.semContaDesc')}
       />
       <Divisoria />
       <Ajuste
-        titulo="Comunidade"
+        titulo={t('ajustes.comunidade')}
         icone="conversa"
-        descricao="Sugestões e votos vão para o nosso servidor sem seu nome. Ninguém consegue ligar uma sugestão ao seu diário."
+        descricao={t('ajustes.privComunidadeDesc')}
       />
       <Divisoria />
       <Ajuste
-        titulo="Dados de uso do piloto"
+        titulo={t('ajustes.dadosPiloto')}
         icone="sincronizar-setas"
-        descricao="Durante o teste, o app avisa quais telas e recursos foram usados (por exemplo, 'fez uma pausa'), ligado a um código aleatório. Nunca envia o que você escreve nem os nomes dos seus apps e hobbies."
+        descricao={t('ajustes.dadosPilotoDesc')}
       >
         <Alternancia
-          rotulo="Enviar dados de uso anônimos"
+          rotulo={t('ajustes.enviarDados')}
           ligado={coleta}
           onMudar={(v) => {
             setColeta(v);
@@ -51,9 +53,9 @@ export default function PaginaPrivacidade() {
       <AjustesTravaDiario />
       <Divisoria />
       <LinhaLink
-        titulo="Como o Consi cuida de você"
+        titulo={t('ajustes.cuida')}
         icone="olho"
-        descricao="Como o app foi feito, o que é seguro e por quê, em palavras simples."
+        descricao={t('ajustes.cuidaDesc')}
         onPress={() => router.push('/ajustes/seguranca' as Href)}
       />
       <Divisoria />

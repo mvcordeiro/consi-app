@@ -9,10 +9,12 @@ import {
   View,
 } from 'react-native';
 
+import { useIdioma } from '@/i18n';
 import { easing, radius, spaceFixo as space, useTema } from '@/theme';
 
 import { Texto } from '../../Texto';
 import { IconeHobbies } from '../assets';
+import { textosInteracoes } from '../textosInteracoes';
 import { Casca, Convite, vibrar, type PropsMecanica } from './comum';
 
 const nativo = Platform.OS !== 'web';
@@ -25,6 +27,7 @@ const curva = Easing.bezier(...easing.standard);
  */
 export function VirarCarta({ onRevelar, onArrastando, hobbyPrevia }: PropsMecanica) {
   const { cores } = useTema();
+  const texto = textosInteracoes[useIdioma().idioma];
   const { width } = useWindowDimensions();
   // Meia volta com ~45 % da largura da tela: um deslize curto, sem cansar.
   const percurso = Math.max(140, width * 0.45);
@@ -93,8 +96,8 @@ export function VirarCarta({ onRevelar, onArrastando, hobbyPrevia }: PropsMecani
       {...pan.panHandlers}
       accessible
       accessibilityRole="adjustable"
-      accessibilityLabel="Carta virada para baixo. Deslize para o lado para virar e revelar o drop"
-      accessibilityActions={[{ name: 'activate', label: 'Revelar drop' }]}
+      accessibilityLabel={texto.cartaAcessivel}
+      accessibilityActions={[{ name: 'activate', label: texto.revelar }]}
       onAccessibilityAction={onRevelar}
     >
       {/* Verso (o que aparece depois de virar). */}
@@ -114,13 +117,13 @@ export function VirarCarta({ onRevelar, onArrastando, hobbyPrevia }: PropsMecani
             <IconeHobbies width={28} height={28} corTraco={cores.text.primary} />
           </View>
           <Texto estilo="Títulos/Médio" style={styles.centro}>
-            Seu próximo drop está virado.
+            {texto.cartaTitulo}
           </Texto>
           <Texto estilo="Texto/Pequeno" style={styles.centro}>
-            Deslize a carta para o lado e vire para descobrir.
+            {texto.cartaInstrucao}
           </Texto>
           <View style={styles.setas}>
-            <Texto estilo="Texto/Botões e rótulos">‹  Vire  ›</Texto>
+            <Texto estilo="Texto/Botões e rótulos">{texto.virar}</Texto>
           </View>
         </Casca>
       </Animated.View>

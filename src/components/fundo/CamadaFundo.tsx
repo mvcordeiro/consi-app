@@ -10,6 +10,7 @@ type Props = {
   altura: number;
   mover: boolean;
   grao: boolean;
+  capturavel?: boolean;
 };
 
 const CICLOS = [24, 30, 40, 20];

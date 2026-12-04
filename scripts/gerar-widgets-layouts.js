@@ -255,11 +255,11 @@ escrever(
   raizWidget(`
   <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
     <LinearLayout android:id="@+id/atividades_topo" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-      ${txt(null, 'Títulos/Pequeno', 'consi_widget_texto', 'android:layout_width="0dp" android:layout_weight="1" android:gravity="start" android:text="Suas atividades"')}
+      ${txt('atividades_titulo', 'Títulos/Pequeno', 'consi_widget_texto', 'android:layout_width="0dp" android:layout_weight="1" android:gravity="start" android:text="Suas atividades"')}
       ${txt('atividades_total', 'Legenda/Pequena', 'consi_widget_texto_2')}
     </LinearLayout>${[0, 1, 2].map(linhaAtividade).join('')}
     <LinearLayout android:id="@+id/atividades_vazio" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:visibility="gone">
-      ${txt(null, 'Texto/Pequeno', 'consi_widget_texto_2', 'android:maxLines="2" android:text="Nenhuma atividade em andamento"')}
+      ${txt('atividades_vazio_texto', 'Texto/Pequeno', 'consi_widget_texto_2', 'android:maxLines="2" android:text="Nenhuma atividade em andamento"')}
       ${botao('atividades_explorar', 'Explorar atividades', false, 'atividade', { largura: 'wrap_content', extra: 'android:layout_marginTop="12dp"' })}
     </LinearLayout>
   </LinearLayout>`),
@@ -292,7 +292,7 @@ escrever(
   raizWidget(`
   <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-      ${txt(null, 'Legenda/Pequena', 'consi_widget_texto_2', 'android:layout_width="0dp" android:layout_weight="1" android:gravity="start" android:text="Para você"')}
+      ${txt('sugestao_rotulo', 'Legenda/Pequena', 'consi_widget_texto_2', 'android:layout_width="0dp" android:layout_weight="1" android:gravity="start" android:text="Para você"')}
       <LinearLayout android:id="@+id/sugestao_etiqueta" android:layout_width="wrap_content" android:layout_height="28dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="12dp" android:background="@drawable/consi_widget_etiqueta">
         ${txt('sugestao_hobby', 'Texto/Botões e rótulos', 'consi_widget_texto')}
       </LinearLayout>

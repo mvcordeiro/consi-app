@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { HobbyInfo } from '@/data/catalogo';
 import { criarHobby, hobbyComNome, ICONES_HOBBY_NOVO } from '@/data/hobbiesPersonalizados';
+import { useIdioma } from '@/i18n';
 import { borderWidth, radius, space, useTema } from '@/theme';
 
 import { Botao } from '../Botao';
@@ -30,6 +31,7 @@ export function BuscaHobbies({
   onCriado: (h: HobbyInfo) => void;
 }) {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   const [criando, setCriando] = useState<string | null>(null);
   const termo = consulta.trim();
 
@@ -38,8 +40,8 @@ export function BuscaHobbies({
       <View style={styles.linha}>
         <View style={styles.flex}>
           <CampoTexto
-            acessibilidade="Buscar hobby"
-            placeholder="Buscar: fotografia, xadrez, dança…"
+            acessibilidade={t('hobbies.busca')}
+            placeholder={t('hobbies.exemplosBusca')}
             value={consulta}
             onChangeText={onConsulta}
             returnKeyType="search"
@@ -49,7 +51,7 @@ export function BuscaHobbies({
         <Pressable
           onPress={() => setCriando(termo)}
           accessibilityRole="button"
-          accessibilityLabel="Criar um hobby"
+          accessibilityLabel={t('hobbies.criar')}
           hitSlop={6}
           style={({ pressed }) => [
             styles.mais,
@@ -62,10 +64,10 @@ export function BuscaHobbies({
       {semResultado && termo ? (
         <View style={styles.vazio}>
           <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.centro}>
-            Nenhum hobby com esse nome ainda.
+            {t('hobbies.semBusca')}
           </Texto>
           <Botao
-            rotulo={`Criar “${termo}”`}
+            rotulo={t('hobbies.criarComNome', { nome: termo })}
             estilo="secundario"
             icone={(c) => <Icone nome="adicionar" tamanho={18} cor={c} />}
             onPress={() => setCriando(termo)}
@@ -77,7 +79,7 @@ export function BuscaHobbies({
         nomeInicial={criando}
         onFechar={() => setCriando(null)}
         onCriar={(nome, icone) => {
-          const h = criarHobby(nome, icone);
+          const h = criarHobby(nome, icone, idioma);
           setCriando(null);
           onConsulta('');
           onCriado(h);
@@ -98,6 +100,7 @@ function FolhaCriarHobby({
   onCriar: (nome: string, icone: NomeIcone) => void;
 }) {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   const [nome, setNome] = useState('');
   const [icone, setIcone] = useState<NomeIcone>('lampada');
   const [aberta, setAberta] = useState<string | null>(null);
@@ -108,23 +111,23 @@ function FolhaCriarHobby({
       setIcone('lampada');
     }
   }
-  const jaExiste = nome.trim() ? hobbyComNome(nome) : undefined;
+  const jaExiste = nome.trim() ? hobbyComNome(nome, idioma) : undefined;
 
   return (
     <Folha
       visivel={nomeInicial !== null}
       onFechar={onFechar}
-      titulo="Novo hobby"
-      descricao="Algo que você gosta de fazer e não está na lista."
+      titulo={t('hobbies.novo')}
+      descricao={t('hobbies.novoDesc')}
     >
-      <CampoTexto rotulo="Nome" placeholder="Ex.: Crochê, Surfe, Origami" value={nome} onChangeText={setNome} maxLength={32} />
+      <CampoTexto rotulo={t('hobbies.nome')} placeholder={t('hobbies.exemplosNome')} value={nome} onChangeText={setNome} maxLength={32} />
       {jaExiste ? (
         <Texto estilo="Legenda/Pequena" cor={cores.text.secondary}>
-          “{jaExiste.nome}” já existe: ele vai ser escolhido.
+          {t('hobbies.jaExiste', { nome: jaExiste.nome })}
         </Texto>
       ) : null}
       <Texto estilo="Legenda/Pequena" cor={cores.text.secondary}>
-        Ícone
+        {t('hobbies.icone')}
       </Texto>
       <View style={styles.icones}>
         {ICONES_HOBBY_NOVO.map((i) => {
@@ -144,7 +147,7 @@ function FolhaCriarHobby({
         })}
       </View>
       <Botao
-        rotulo={jaExiste ? `Escolher ${jaExiste.nome}` : 'Criar hobby'}
+        rotulo={jaExiste ? t('hobbies.escolher', { nome: jaExiste.nome }) : t('hobbies.criarHobby')}
         estado={nome.trim() ? 'normal' : 'desabilitado'}
         disabled={!nome.trim()}
         onPress={() => onCriar(nome, icone)}

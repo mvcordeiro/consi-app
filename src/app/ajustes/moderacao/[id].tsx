@@ -10,8 +10,7 @@ import {
   ChipStatus,
   FalhaNuvem,
   mensagemErro,
-  NOME_CATEGORIA,
-  NOME_STATUS,
+  ROTULOS_COMUNIDADE,
   quando,
   RespostaConsi,
   TelaAjustes,
@@ -39,6 +38,8 @@ import {
   type StatusSugestao,
   type Sugestao,
 } from '@/data/nuvem/tipos';
+import { useIdioma } from '@/i18n';
+import { moderacaoMensagens } from '@/i18n/moderacao';
 import { radius, space, useTema } from '@/theme';
 
 type FolhaAberta = 'rejeitar' | 'editar' | 'versao' | 'mesclar' | 'apagar' | null;
@@ -49,6 +50,8 @@ type FolhaAberta = 'rejeitar' | 'editar' | 'versao' | 'mesclar' | 'apagar' | nul
  * escrever a resposta oficial, juntar com uma parecida e apagar spam. Mostra as denúncias.
  */
 export default function ModerarSugestao() {
+  const { idioma } = useIdioma();
+  const t = moderacaoMensagens[idioma];
   const { id } = useLocalSearchParams<{ id: string }>();
   const { cores } = useTema();
   const [aviso, mostrarAviso] = useAviso({ comBarra: false });
@@ -70,15 +73,15 @@ export default function ModerarSugestao() {
       if (depois) depois();
       else await recarregar();
     } catch (e) {
-      mostrarAviso(mensagemErro(e));
+      mostrarAviso(mensagemErro(e, idioma));
     } finally {
       setOcupado(false);
     }
   };
 
-  if (carregando) return <TelaAjustes voltar="Moderação"><Carregando /></TelaAjustes>;
-  if (erro) return <TelaAjustes voltar="Moderação"><FalhaNuvem erro={erro} onTentar={tentarDeNovo} /></TelaAjustes>;
-  if (!dados) return <TelaAjustes voltar="Moderação"><Vazio titulo="Sugestão não encontrada" /></TelaAjustes>;
+  if (carregando) return <TelaAjustes voltar={t.mod}><Carregando /></TelaAjustes>;
+  if (erro) return <TelaAjustes voltar={t.mod}><FalhaNuvem erro={erro} onTentar={tentarDeNovo} /></TelaAjustes>;
+  if (!dados) return <TelaAjustes voltar={t.mod}><Vazio titulo={t.naoEncontrada} /></TelaAjustes>;
 
   const { s, denuncias } = dados;
   const textoResposta = resposta ?? s.resposta ?? '';
@@ -87,11 +90,11 @@ export default function ModerarSugestao() {
   const mudarStatus = (status: StatusSugestao) => {
     if (status === s.status) return;
     if (status === 'lancada') setFolha('versao');
-    else void fazer(() => definirStatus(s.id, status), `Status: ${NOME_STATUS[status]}.`);
+    else void fazer(() => definirStatus(s.id, status), `Status: ${ROTULOS_COMUNIDADE[idioma].status[status]}.`);
   };
 
   return (
-    <TelaAjustes voltar="Moderação" aviso={aviso}>
+    <TelaAjustes voltar={t.mod} aviso={aviso}>
       {/* A sugestão, como a pessoa vê: título, chips e quando */}
       <View style={styles.cabecalho}>
         <Texto estilo="Títulos/Grande" accessibilityRole="header">
@@ -100,10 +103,10 @@ export default function ModerarSugestao() {
         <View style={styles.chips}>
           <ChipModeracao moderacao={s.moderacao} />
           <ChipStatus status={s.status} />
-          {s.categoria ? <Chip rotulo={NOME_CATEGORIA[s.categoria]} /> : null}
+          {s.categoria ? <Chip rotulo={ROTULOS_COMUNIDADE[idioma].categoria[s.categoria]} /> : null}
         </View>
         <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-          {`Enviada ${quando(s.criadaEm)} · ${s.pontos} ${Math.abs(s.pontos) === 1 ? 'ponto' : 'pontos'}${s.duplicadaDe ? ' · juntada com outra' : ''}`}
+          {`${t.enviada} ${quando(s.criadaEm, idioma)} · ${s.pontos} ${Math.abs(s.pontos) === 1 ? t.ponto : t.pontos}${s.duplicadaDe ? ` · ${t.juntadaOutra}` : ''}`}
         </Texto>
       </View>
       {s.descricao ? <Texto cor={cores.text.secondary}>{s.descricao}</Texto> : null}
@@ -113,50 +116,50 @@ export default function ModerarSugestao() {
         {s.moderacao === 'pendente' ? (
           <>
             <View style={styles.flex}>
-              <Botao rotulo="Rejeitar" estilo="secundario" onPress={() => setFolha('rejeitar')} estado={estado} disabled={ocupado} />
+              <Botao rotulo={t.rejeitar} estilo="secundario" onPress={() => setFolha('rejeitar')} estado={estado} disabled={ocupado} />
             </View>
             <View style={styles.flex}>
-              <Botao rotulo="Aprovar" onPress={() => fazer(() => aprovar(s.id), 'Publicada.')} estado={estado} disabled={ocupado} />
+              <Botao rotulo={t.aprovar} onPress={() => fazer(() => aprovar(s.id), t.publicadaSucesso)} estado={estado} disabled={ocupado} />
             </View>
           </>
         ) : s.moderacao === 'publicada' ? (
           <View style={styles.flex}>
-            <Botao rotulo="Esconder" estilo="secundario" onPress={() => fazer(() => esconder(s.id), 'Escondida.')} estado={estado} disabled={ocupado} />
+            <Botao rotulo={t.esconder} estilo="secundario" onPress={() => fazer(() => esconder(s.id), t.escondidaSucesso)} estado={estado} disabled={ocupado} />
           </View>
         ) : (
           <View style={styles.flex}>
-            <Botao rotulo="Publicar" onPress={() => fazer(() => aprovar(s.id), 'Publicada.')} estado={estado} disabled={ocupado} />
+            <Botao rotulo={t.publicar} onPress={() => fazer(() => aprovar(s.id), t.publicadaSucesso)} estado={estado} disabled={ocupado} />
           </View>
         )}
       </View>
 
       {denuncias.length ? (
-        <Secao titulo={`Denúncias · ${denuncias.length}`}>
+        <Secao titulo={`${t.denuncias} · ${denuncias.length}`}>
           {denuncias.map((d, i) => (
             <Texto key={i} estilo="Texto/Pequeno" cor={cores.text.secondary}>
-              {`${d.motivo ?? 'Sem motivo'} · ${quando(d.criadaEm)}`}
+              {`${d.motivo ?? t.semMotivo} · ${quando(d.criadaEm, idioma)}`}
             </Texto>
           ))}
         </Secao>
       ) : null}
 
-      <Secao titulo="Status" descricao="Todos veem na lista e no detalhe.">
+      <Secao titulo="Status" descricao={t.statusDescricao}>
         <View style={styles.chips} accessibilityRole="radiogroup">
           {STATUS_SUGESTAO.map((st) => (
-            <Filtro key={st} rotulo={NOME_STATUS[st]} ativo={s.status === st} onPress={() => mudarStatus(st)} />
+            <Filtro key={st} rotulo={ROTULOS_COMUNIDADE[idioma].status[st]} ativo={s.status === st} onPress={() => mudarStatus(st)} />
           ))}
         </View>
       </Secao>
 
       <Secao
-        titulo={s.moderacao === 'rejeitada' ? 'Motivo para quem enviou' : 'Resposta do Consi'}
-        descricao={s.moderacao === 'rejeitada' ? 'Só a pessoa que enviou vê.' : 'Aparece como mensagem no detalhe da sugestão.'}
+        titulo={s.moderacao === 'rejeitada' ? t.motivoEnviou : t.respostaConsi}
+        descricao={s.moderacao === 'rejeitada' ? t.motivoDescricao : t.respostaDescricao}
       >
         {/* Com resposta: só a mensagem e "Editar". Sem resposta (ou editando): o campo. */}
         {s.resposta && resposta === null ? (
           <>
-            <RespostaConsi texto={s.resposta} titulo={s.moderacao === 'rejeitada' ? 'Motivo da revisão' : 'Consi respondeu'} />
-            <AcaoTexto rotulo="Editar resposta" onPress={() => setResposta(s.resposta ?? '')} />
+            <RespostaConsi texto={s.resposta} titulo={s.moderacao === 'rejeitada' ? t.motivoRevisao : t.consiRespondeu} />
+            <AcaoTexto rotulo={t.editarResposta} onPress={() => setResposta(s.resposta ?? '')} />
           </>
         ) : (
           <>
@@ -166,21 +169,21 @@ export default function ModerarSugestao() {
               multiline
               alturaMinima={88}
               maxLength={LIMITES.respostaMax}
-              placeholder="Ex.: Obrigado! Isso entra no próximo mês."
-              acessibilidade="Resposta do Consi"
+              placeholder={t.respostaExemplo}
+              acessibilidade={t.respostaConsi}
             />
             {resposta !== null && (resposta.trim() || s.resposta) ? (
               <View style={styles.decisao}>
                 {s.resposta ? (
                   <View style={styles.flex}>
-                    <Botao rotulo="Cancelar" estilo="secundario" onPress={() => setResposta(null)} disabled={ocupado} />
+                    <Botao rotulo={t.cancelar} estilo="secundario" onPress={() => setResposta(null)} disabled={ocupado} />
                   </View>
                 ) : null}
                 <View style={styles.flex}>
                   <Botao
-                    rotulo={resposta.trim() ? 'Enviar' : 'Apagar resposta'}
+                    rotulo={resposta.trim() ? t.enviar : t.apagarResposta}
                     onPress={() =>
-                      fazer(() => responder(s.id, resposta), resposta.trim() ? 'Resposta enviada.' : 'Resposta apagada.', () => {
+                      fazer(() => responder(s.id, resposta), resposta.trim() ? t.respostaEnviada : t.respostaApagada, () => {
                         setResposta(null);
                         void recarregar();
                       })
@@ -196,25 +199,25 @@ export default function ModerarSugestao() {
       </Secao>
 
       {/* Ações raras: texto simples, sem peso visual */}
-      <Secao titulo="Outras ações">
-        <AcaoTexto rotulo="Editar texto" onPress={() => setFolha('editar')} />
-        <AcaoTexto rotulo="Juntar com uma parecida" onPress={() => setFolha('mesclar')} />
-        <AcaoTexto rotulo="Apagar de vez" perigo onPress={() => setFolha('apagar')} />
+      <Secao titulo={t.outrasAcoes}>
+        <AcaoTexto rotulo={t.editarTexto} onPress={() => setFolha('editar')} />
+        <AcaoTexto rotulo={t.juntar} onPress={() => setFolha('mesclar')} />
+        <AcaoTexto rotulo={t.apagarDeVez} perigo onPress={() => setFolha('apagar')} />
       </Secao>
 
-      <Folha visivel={folha === 'rejeitar'} onFechar={() => setFolha(null)} titulo="Rejeitar sugestão?" descricao="Ela não fica pública. O motivo aparece só para quem enviou.">
-        <CampoTexto value={motivo} onChangeText={setMotivo} placeholder="Motivo (opcional)" maxLength={LIMITES.respostaMax} acessibilidade="Motivo" />
-        <Botao rotulo="Rejeitar" onPress={() => fazer(() => rejeitar(s.id, motivo), 'Rejeitada.')} estado={estado} disabled={ocupado} />
-        <Botao rotulo="Cancelar" estilo="secundario" onPress={() => setFolha(null)} />
+      <Folha visivel={folha === 'rejeitar'} onFechar={() => setFolha(null)} titulo={t.rejeitarPergunta} descricao={t.rejeitarDescricao}>
+        <CampoTexto value={motivo} onChangeText={setMotivo} placeholder={t.motivoOpcional} maxLength={LIMITES.respostaMax} acessibilidade={t.motivo} />
+        <Botao rotulo={t.rejeitar} onPress={() => fazer(() => rejeitar(s.id, motivo), t.rejeitadaSucesso)} estado={estado} disabled={ocupado} />
+        <Botao rotulo={t.cancelar} estilo="secundario" onPress={() => setFolha(null)} />
       </Folha>
 
-      <FolhaEditar visivel={folha === 'editar'} sugestao={s} onFechar={() => setFolha(null)} ocupado={ocupado} onSalvar={(c) => fazer(() => editar(s.id, c), 'Texto salvo.')} />
+      <FolhaEditar visivel={folha === 'editar'} sugestao={s} onFechar={() => setFolha(null)} ocupado={ocupado} onSalvar={(c) => fazer(() => editar(s.id, c), t.textoSalvo)} />
 
       <FolhaVersao
         visivel={folha === 'versao'}
         onFechar={() => setFolha(null)}
         ocupado={ocupado}
-        onEscolher={(versaoId) => fazer(() => definirStatus(s.id, 'lancada', versaoId), 'Marcada como lançada.')}
+        onEscolher={(versaoId) => fazer(() => definirStatus(s.id, 'lancada', versaoId), t.lancadaSucesso)}
       />
 
       <FolhaMesclar
@@ -222,12 +225,12 @@ export default function ModerarSugestao() {
         sugestao={s}
         onFechar={() => setFolha(null)}
         ocupado={ocupado}
-        onEscolher={(destino) => fazer(() => mesclar(s.id, destino.id), `Juntada com "${destino.titulo}".`, () => router.back())}
+        onEscolher={(destino) => fazer(() => mesclar(s.id, destino.id), `${t.juntadaCom} "${destino.titulo}".`, () => router.back())}
       />
 
-      <Folha visivel={folha === 'apagar'} onFechar={() => setFolha(null)} titulo="Apagar de vez?" descricao="Some a sugestão, os votos e as denúncias. Use só para spam: rejeitar ou esconder mantém o histórico.">
-        <Botao rotulo="Apagar" onPress={() => fazer(() => apagar(s.id), 'Apagada.', () => router.back())} estado={estado} disabled={ocupado} />
-        <Botao rotulo="Cancelar" estilo="secundario" onPress={() => setFolha(null)} />
+      <Folha visivel={folha === 'apagar'} onFechar={() => setFolha(null)} titulo={t.apagarPergunta} descricao={t.apagarDescricao}>
+        <Botao rotulo={t.apagar} onPress={() => fazer(() => apagar(s.id), t.apagadaSucesso, () => router.back())} estado={estado} disabled={ocupado} />
+        <Botao rotulo={t.cancelar} estilo="secundario" onPress={() => setFolha(null)} />
       </Folha>
     </TelaAjustes>
   );
@@ -280,21 +283,23 @@ function FolhaEditar({
   onSalvar: (c: { titulo: string; descricao: string | null; categoria: CategoriaSugestao | null }) => void;
   ocupado: boolean;
 }) {
+  const { idioma } = useIdioma();
+  const t = moderacaoMensagens[idioma];
   const [titulo, setTitulo] = useState(sugestao.titulo);
   const [descricao, setDescricao] = useState(sugestao.descricao ?? '');
   const [categoria, setCategoria] = useState(sugestao.categoria);
   const valido = titulo.trim().length >= LIMITES.tituloMin;
   return (
-    <Folha visivel={visivel} onFechar={onFechar} titulo="Editar texto" descricao="Corrija erros ou tire dados pessoais. Mantenha a ideia de quem enviou.">
-      <CampoTexto titulo="Título" value={titulo} onChangeText={setTitulo} maxLength={LIMITES.tituloMax} acessibilidade="Título" />
-      <CampoTexto titulo="Detalhes" value={descricao} onChangeText={setDescricao} maxLength={LIMITES.descricaoMax} multiline alturaMinima={80} acessibilidade="Detalhes" />
+    <Folha visivel={visivel} onFechar={onFechar} titulo={t.editarTexto} descricao={t.editarDescricao}>
+      <CampoTexto titulo={t.titulo} value={titulo} onChangeText={setTitulo} maxLength={LIMITES.tituloMax} acessibilidade={t.titulo} />
+      <CampoTexto titulo={t.detalhes} value={descricao} onChangeText={setDescricao} maxLength={LIMITES.descricaoMax} multiline alturaMinima={80} acessibilidade={t.detalhes} />
       <View style={styles.etiquetas}>
         {CATEGORIAS_SUGESTAO.map((c) => (
-          <Filtro key={c} rotulo={NOME_CATEGORIA[c]} ativo={categoria === c} onPress={() => setCategoria(categoria === c ? null : c)} />
+          <Filtro key={c} rotulo={ROTULOS_COMUNIDADE[idioma].categoria[c]} ativo={categoria === c} onPress={() => setCategoria(categoria === c ? null : c)} />
         ))}
       </View>
       <Botao
-        rotulo="Salvar"
+        rotulo={t.salvar}
         onPress={() => onSalvar({ titulo, descricao: descricao || null, categoria })}
         estado={valido && !ocupado ? 'normal' : 'desabilitado'}
         disabled={!valido || ocupado}
@@ -304,20 +309,22 @@ function FolhaEditar({
 }
 
 function FolhaVersao({ visivel, onFechar, onEscolher, ocupado }: { visivel: boolean; onFechar: () => void; onEscolher: (id: string | null) => void; ocupado: boolean }) {
+  const { idioma } = useIdioma();
+  const t = moderacaoMensagens[idioma];
   const { cores } = useTema();
   const { dados, carregando } = useCarregar(() => (visivel ? listarVersoes() : Promise.resolve(null)), [visivel]);
   return (
-    <Folha visivel={visivel} onFechar={onFechar} titulo="Saiu em qual versão?" descricao="A sugestão aparece como Ideia da comunidade nas Novidades dessa versão.">
+    <Folha visivel={visivel} onFechar={onFechar} titulo={t.qualVersao} descricao={t.qualVersaoDescricao}>
       {carregando ? <Carregando /> : null}
       {dados?.map((v) => (
         <Pressable key={v.id} onPress={() => onEscolher(v.id)} disabled={ocupado} accessibilityRole="button" style={({ pressed }) => [styles.opcao, { borderColor: cores.border.subtle }, pressed && { opacity: 0.7 }]}>
-          <Texto estilo="Texto/Botões e rótulos">{`Versão ${v.versao}`}</Texto>
+          <Texto estilo="Texto/Botões e rótulos">{`${t.versao} ${v.versao}`}</Texto>
           <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-            {v.publicada ? 'publicada' : 'rascunho'}
+            {v.publicada ? t.publicado : t.rascunho}
           </Texto>
         </Pressable>
       ))}
-      <Botao rotulo="Sem versão por enquanto" estilo="secundario" onPress={() => onEscolher(null)} disabled={ocupado} />
+      <Botao rotulo={t.semVersao} estilo="secundario" onPress={() => onEscolher(null)} disabled={ocupado} />
     </Folha>
   );
 }
@@ -335,6 +342,8 @@ function FolhaMesclar({
   onEscolher: (destino: Sugestao) => void;
   ocupado: boolean;
 }) {
+  const { idioma } = useIdioma();
+  const t = moderacaoMensagens[idioma];
   const { cores } = useTema();
   const [busca, setBusca] = useState(sugestao.titulo);
   const { dados, carregando } = useCarregar(
@@ -343,12 +352,12 @@ function FolhaMesclar({
   );
   const opcoes = (dados ?? []).filter((d) => d.id !== sugestao.id && d.moderacao === 'publicada');
   return (
-    <Folha visivel={visivel} onFechar={onFechar} titulo="Juntar com qual?" descricao="Os votos desta passam para a escolhida e esta some da lista.">
-      <CampoTexto value={busca} onChangeText={setBusca} placeholder="Buscar pelo título" acessibilidade="Buscar sugestão" />
+    <Folha visivel={visivel} onFechar={onFechar} titulo={t.juntarQual} descricao={t.juntarDescricao}>
+      <CampoTexto value={busca} onChangeText={setBusca} placeholder={t.buscarTitulo} acessibilidade={t.buscarSugestao} />
       {carregando ? <Carregando /> : null}
       {!carregando && !opcoes.length ? (
         <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
-          Nenhuma publicada parecida. Tente outras palavras.
+          {t.nenhumaParecida}
         </Texto>
       ) : null}
       {opcoes.map((o) => (

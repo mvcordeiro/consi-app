@@ -7,6 +7,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { guardarArquivo, useArquivoAberto } from '@/data/arquivos';
 import { LIMITES_MIDIA, REGEX_LINK, useAtualizacoes, type Atualizacao, type MidiaAtualizacao } from '@/data/atualizacoes';
 import { horaMinuto, inicioDoDia } from '@/data/emocoes';
+import { useIdioma, type Idioma } from '@/i18n';
+import { hobbyDetalheMensagens } from '@/i18n/hobbyDetalhe';
 import { borderWidth, radius, space, useTema } from '@/theme';
 
 import { CampoTexto } from '../CampoTexto';
@@ -19,11 +21,11 @@ import { Texto } from '../Texto';
 const LADO_MARCADOR = 28;
 
 /** "Hoje", "Ontem" ou "22 de nov." */
-function rotuloDia(em: number) {
+function rotuloDia(em: number, idioma: Idioma) {
   const dia = inicioDoDia(0, new Date(em)).getTime();
-  if (dia === inicioDoDia(0).getTime()) return 'Hoje';
-  if (dia === inicioDoDia(1).getTime()) return 'Ontem';
-  return new Date(em).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
+  if (dia === inicioDoDia(0).getTime()) return hobbyDetalheMensagens[idioma].hoje;
+  if (dia === inicioDoDia(1).getTime()) return hobbyDetalheMensagens[idioma].ontem;
+  return new Date(em).toLocaleDateString(idioma, { day: 'numeric', month: 'short' });
 }
 
 const ICONE: Record<MidiaAtualizacao['tipo'] | 'texto', NomeIcone> = {
@@ -42,6 +44,8 @@ const ICONE: Record<MidiaAtualizacao['tipo'] | 'texto', NomeIcone> = {
  */
 export function Atualizacoes({ atividadeId }: { atividadeId: string }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
+  const m = hobbyDetalheMensagens[idioma];
   const { lista, adicionar, editar, apagar } = useAtualizacoes(atividadeId);
   const gravador = useGravador();
   const [texto, setTexto] = useState('');
@@ -95,7 +99,7 @@ export function Atualizacoes({ atividadeId }: { atividadeId: string }) {
   // Do mais recente para o mais antigo, agrupado por dia.
   const dias: { rotulo: string; itens: Atualizacao[] }[] = [];
   for (const a of [...lista].sort((x, y) => y.em - x.em)) {
-    const r = rotuloDia(a.em);
+    const r = rotuloDia(a.em, idioma);
     const ultimo = dias[dias.length - 1];
     if (ultimo?.rotulo === r) ultimo.itens.push(a);
     else dias.push({ rotulo: r, itens: [a] });
@@ -108,11 +112,11 @@ export function Atualizacoes({ atividadeId }: { atividadeId: string }) {
         {editando ? (
           <View style={styles.linha}>
             <Texto estilo="Legenda/Pequena" cor={cores.text.secondary} style={styles.flex}>
-              Editando a atualização
+              {m.editando}
             </Texto>
             <Pressable onPress={limpar} accessibilityRole="button" hitSlop={8}>
               <Texto estilo="Legenda/Pequena" cor={cores.text.secondary}>
-                Cancelar
+                {m.cancelar}
               </Texto>
             </Pressable>
           </View>
@@ -122,7 +126,7 @@ export function Atualizacoes({ atividadeId }: { atividadeId: string }) {
             <View style={styles.flex}>
               <Midia midia={midia} onAbrirFoto={setFotoAberta} />
             </View>
-            <Pressable onPress={() => setMidia(null)} accessibilityRole="button" accessibilityLabel="Tirar o anexo" hitSlop={8}>
+            <Pressable onPress={() => setMidia(null)} accessibilityRole="button" accessibilityLabel={m.tirarAnexo} hitSlop={8}>
               <Icone nome="excluir" />
             </Pressable>
           </View>
@@ -131,25 +135,25 @@ export function Atualizacoes({ atividadeId }: { atividadeId: string }) {
           <GravandoAudio segundos={gravador.segundos} onParar={() => void pararAudio()} />
         ) : (
           <CampoTexto
-            placeholder="Como foi? Um link, uma ideia, um passo…"
+            placeholder={m.placeholder}
             value={texto}
             onChangeText={setTexto}
             maxLength={LIMITES_MIDIA.textoMax}
             multiline
             alturaMinima={56}
-            acessibilidade="Nova atualização"
+            acessibilidade={m.novaAtualizacao}
           />
         )}
         <View style={styles.linha}>
-          <BotaoIcone icone="inserir-imagem" rotulo="Foto" onPress={() => void escolher('foto')} />
-          <BotaoIcone icone="claquete" rotulo="Vídeo (até 60 s)" onPress={() => void escolher('video')} />
+          <BotaoIcone icone="inserir-imagem" rotulo={m.foto} onPress={() => void escolher('foto')} />
+          <BotaoIcone icone="claquete" rotulo={m.video} onPress={() => void escolher('video')} />
           <BotaoIcone
             icone="microfone"
-            rotulo="Gravar áudio (até 5 min)"
+            rotulo={m.audio}
             onPress={() => (gravador.gravando ? void pararAudio() : void gravador.iniciar())}
           />
           <View style={styles.flex} />
-          <BotaoIcone icone="aviao-papel" rotulo={editando ? 'Salvar edição' : 'Adicionar atualização'} onPress={() => void enviar()} desligado={!pode} />
+          <BotaoIcone icone="aviao-papel" rotulo={editando ? m.salvarEdicao : m.adicionarAtualizacao} onPress={() => void enviar()} desligado={!pode} />
         </View>
       </View>
 
@@ -165,7 +169,7 @@ export function Atualizacoes({ atividadeId }: { atividadeId: string }) {
                 <Pressable
                   onLongPress={() => setMenu(a)}
                   delayLongPress={320}
-                  accessibilityHint="Segure para editar ou apagar"
+                  accessibilityHint={m.segure}
                   style={({ pressed }) => [
                     styles.card,
                     { borderColor: cores.border.subtle, backgroundColor: pressed ? cores.bg.sunken : cores.bg.base },
@@ -175,7 +179,7 @@ export function Atualizacoes({ atividadeId }: { atividadeId: string }) {
                   {a.texto ? <TextoComLinks texto={a.texto} /> : null}
                   {a.editadaEm ? (
                     <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-                      editada
+                      {m.editada}
                     </Texto>
                   ) : null}
                 </Pressable>
@@ -185,14 +189,14 @@ export function Atualizacoes({ atividadeId }: { atividadeId: string }) {
         ))
       ) : (
         <Texto estilo="Texto/Pequeno" cor={cores.text.secondary} style={styles.centro}>
-          Ainda não há atualizações. Conte como foi, guarde um link, uma foto, um vídeo ou um áudio: só você vê.
+          {m.vazio}
         </Texto>
       )}
 
-      <Folha visivel={!!menu} onFechar={() => setMenu(null)} titulo="Atualização">
+      <Folha visivel={!!menu} onFechar={() => setMenu(null)} titulo={m.atualizacao}>
         <View>
           <ItemFolha
-            rotulo="Editar"
+            rotulo={m.editar}
             icone={(cor) => <Icone nome="lapis" cor={cor} />}
             onPress={() => {
               if (!menu) return;
@@ -203,7 +207,7 @@ export function Atualizacoes({ atividadeId }: { atividadeId: string }) {
             }}
           />
           <ItemFolha
-            rotulo="Apagar"
+            rotulo={m.apagar}
             icone={(cor) => <Icone nome="lixeira" cor={cor} />}
             onPress={() => {
               if (menu) void apagar(menu.id);

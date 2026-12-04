@@ -10,12 +10,16 @@
  */
 import { useEffect, useMemo } from 'react';
 
+import { useIdioma } from '@/i18n';
+
 import { ConsiWidgets, type AssuntoWidget } from '../../modules/consi-widgets';
 import { hobbyInfo } from './catalogo';
 import { emocoes, horaMinuto, idNativo } from './emocoes';
 import { FRASES } from './frases';
+import { localizarFrase } from './frasesTraducoes';
 import { useHobbies } from './hobbiesEstado';
 import { chaveDia, emocoesDoDia, useMomentos } from './momentos';
+import { nomeDaEmocaoNoIdioma } from './nomesEmocoesTextos';
 import { usePreferencias } from './preferencias';
 
 /** Etiquetas do widget grande ("Alegria · às 10:12"), como as da Home. */
@@ -41,6 +45,7 @@ function useAssunto(assunto: AssuntoWidget, json: string | null) {
 
 /** No layout raiz (dentro do HobbiesProvider): mantém os widgets em dia. */
 export function useWidgets() {
+  const { idioma } = useIdioma();
   const momentos = useMomentos();
   const h = useHobbies();
   const hoje = chaveDia(new Date());
@@ -51,10 +56,10 @@ export function useWidgets() {
     // A hora fixa ("às 10:12") e não "há 5 min": o widget não se redesenha a cada minuto.
     const recentes = doDia.slice(0, ETIQUETAS_NO_WIDGET).map((m) => ({ id: idNativo(m.id), hora: horaMinuto(m.em) }));
     // Todos os nomes, pelo id nativo: o widget só sabe os nomes das emoções antigas (anteriores ao #34).
-    const nomes = Object.fromEntries(emocoes.map((e) => [idNativo(e.id), e.nome]));
+    const nomes = Object.fromEntries(emocoes.map((e) => [idNativo(e.id), nomeDaEmocaoNoIdioma(e, idioma)]));
     return JSON.stringify({ dia: hoje, emocoes: emocoesDoDia(doDia).map(idNativo), total: doDia.length, recentes, nomes });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `e.nome` lê os nomes escolhidos por um getter
-  }, [momentos, hoje, nomesEmocoes, genero]);
+  }, [momentos, hoje, nomesEmocoes, genero, idioma]);
 
   const atividades = useMemo(() => {
     if (!h.carregado) return null;
@@ -62,11 +67,11 @@ export function useWidgets() {
     const lista = abertas.slice(0, ATIVIDADES_NO_WIDGET).map((a) => ({
       id: a.id,
       titulo: a.titulo,
-      hobby: hobbyInfo(a.hobby).nome,
+      hobby: hobbyInfo(a.hobby, idioma).nome,
       minutos: a.minutos,
     }));
     return JSON.stringify({ lista, total: abertas.length });
-  }, [h.carregado, h.atividades]);
+  }, [h.carregado, h.atividades, idioma]);
 
   // A primeira sugestão do primeiro hobby que ainda tem sugestões (a mesma ordem da aba Hobbies).
   const { carregado, hobbies, pilha } = h;
@@ -74,14 +79,16 @@ export function useWidgets() {
     if (!carregado) return null;
     const s = hobbies.map((hb) => pilha(hb)[0]).find(Boolean);
     return JSON.stringify({
-      sugestao: s ? { id: s.id, titulo: s.titulo, resumo: s.resumo, hobby: hobbyInfo(s.hobby).nome, minutos: s.minutos } : null,
+      sugestao: s ? { id: s.id, titulo: s.titulo, resumo: s.resumo, hobby: hobbyInfo(s.hobby, idioma).nome, minutos: s.minutos } : null,
     });
-  }, [carregado, hobbies, pilha]);
+  }, [carregado, hobbies, pilha, idioma]);
 
   const frases = useMemo(
-    () => JSON.stringify({ frases: FRASES.map((f) => ({ texto: f.texto, autor: f.autor, obra: f.obra })) }),
-    [],
+    () => JSON.stringify({ frases: FRASES.map((f) => localizarFrase(f, idioma)).map((f) => ({ texto: f.texto, autor: f.autor, obra: f.obra })) }),
+    [idioma],
   );
+
+  useAssunto('idioma', JSON.stringify({ idioma }));
 
   useAssunto('dia', dia);
   useAssunto('atividades', atividades);

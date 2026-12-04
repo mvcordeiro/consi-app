@@ -1,18 +1,21 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { PIN_MAX } from '@/data/travaDiario';
+import { useIdioma } from '@/i18n';
 import { borderWidth, radius, space, useTema } from '@/theme';
 
 import { Icone, type NomeIcone } from '../Icone';
 import { Texto } from '../Texto';
+import { textosDiario } from './textos';
 
 const TECLAS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'extra', '0', 'apagar'] as const;
 
 /** Bolinhas do PIN digitado (até 6). */
 export function PontosPin({ quantos, erro }: { quantos: number; erro?: boolean }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
   return (
-    <View style={styles.pontos} accessible accessibilityLabel={`${quantos} de ${PIN_MAX} dígitos`}>
+    <View style={styles.pontos} accessible accessibilityLabel={idioma === 'en' ? `${quantos} of ${PIN_MAX} digits` : `${quantos} de ${PIN_MAX} dígitos`}>
       {Array.from({ length: PIN_MAX }, (_, i) => (
         <View
           key={i}
@@ -42,11 +45,12 @@ export function TecladoPin({
   desabilitado?: boolean;
 }) {
   const { cores } = useTema();
+  const { idioma } = useIdioma();
   return (
     <View style={styles.teclado}>
       {TECLAS.map((t) => {
         if (t === 'extra' && !extra) return <View key={t} style={styles.tecla} />;
-        const rotulo = t === 'extra' ? extra!.rotulo : t === 'apagar' ? 'Apagar' : t;
+        const rotulo = t === 'extra' ? extra!.rotulo : t === 'apagar' ? textosDiario[idioma].apagar : t;
         const toque = () => {
           if (desabilitado) return;
           if (t === 'extra') extra!.onPress();

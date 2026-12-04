@@ -20,11 +20,11 @@ internal object LembreteAtividades {
 
   data class Item(val id: String, val titulo: String, val quando: Long, val semanal: Boolean)
 
-  fun itens(p: Preferencias): List<Item> = try {
+  fun itens(context: Context, p: Preferencias): List<Item> = try {
     val a = JSONArray(p.atividadesLembretes)
     List(a.length()) {
       val o = a.getJSONObject(it)
-      Item(o.getString("id"), o.optString("titulo", "Sua atividade"), o.getLong("quando"), o.optBoolean("semanal", false))
+      Item(o.getString("id"), o.optString("titulo", IdiomaNativo.contexto(context).getString(R.string.consi_pausa_atividade_padrao)), o.getLong("quando"), o.optBoolean("semanal", false))
     }
   } catch (_: Exception) {
     emptyList()
@@ -50,7 +50,7 @@ internal object LembreteAtividades {
     val am = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
     am.cancel(intentDoAlarme(context))
     val agora = System.currentTimeMillis()
-    val em = itens(Preferencias(context)).map { proximo(it, agora) }.filter { it > 0 }.minOrNull() ?: return
+    val em = itens(context, Preferencias(context)).map { proximo(it, agora) }.filter { it > 0 }.minOrNull() ?: return
     Preferencias(context).atividadesAlvo = em
     am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, em, intentDoAlarme(context))
   }
@@ -60,7 +60,7 @@ internal object LembreteAtividades {
     val p = Preferencias(context)
     val alvo = p.atividadesAlvo
     if (alvo > 0) {
-      for (i in itens(p)) if (proximo(i, alvo - 1) == alvo) Notificacoes.lembreteAtividade(context, i.id, i.titulo)
+      for (i in itens(context, p)) if (proximo(i, alvo - 1) == alvo) Notificacoes.lembreteAtividade(context, i.id, i.titulo)
     }
     agendar(context)
   }

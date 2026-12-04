@@ -10,6 +10,7 @@ import {
   pilotoCarregado,
   registrar,
 } from '@/data/piloto';
+import { useIdioma } from '@/i18n';
 import { space } from '@/theme';
 
 import { Botao } from './Botao';
@@ -21,6 +22,12 @@ import { Folha } from './Folha';
  * máximo, e some de vez com "Já respondi". Sem formulário em app.json → expo.extra.piloto, não aparece.
  */
 export function AvisoPiloto() {
+  const { idioma } = useIdioma();
+  const texto = {
+    'pt-BR': { titulo: 'Como foi seu teste com o Consi?', descricao: 'Faz 3 dias que você está testando. São uns 6 minutos e ajudam muito o piloto. As respostas são anônimas.', responder: 'Responder agora', depois: 'Lembrar amanhã', respondido: 'Já respondi' },
+    en: { titulo: 'How was your experience testing Consi?', descricao: 'You have been testing for 3 days. This takes about 6 minutes and helps the pilot a lot. Responses are anonymous.', responder: 'Respond now', depois: 'Remind me tomorrow', respondido: 'I already responded' },
+    es: { titulo: '¿Cómo fue tu prueba de Consi?', descricao: 'Llevas 3 días probándolo. Son unos 6 minutos y ayudan mucho al piloto. Las respuestas son anónimas.', responder: 'Responder ahora', depois: 'Recordar mañana', respondido: 'Ya respondí' },
+  }[idioma];
   const segmentos = useSegments();
   const nasAbas = (segmentos[0] as string | undefined) === '(abas)';
   const [endereco, setEndereco] = useState<string | null>(null);
@@ -66,13 +73,13 @@ export function AvisoPiloto() {
     <Folha
       visivel={visivel && nasAbas}
       onFechar={depois}
-      titulo="Como foi seu teste com o Consi?"
-      descricao="Faz 3 dias que você está testando. São uns 6 minutos e ajudam muito o piloto. As respostas são anônimas."
+      titulo={texto.titulo}
+      descricao={texto.descricao}
     >
       <View style={styles.botoes}>
-        <Botao rotulo="Responder agora" onPress={responder} />
-        <Botao rotulo="Lembrar amanhã" estilo="secundario" onPress={depois} />
-        <Botao rotulo="Já respondi" estilo="secundario" onPress={jaRespondi} />
+        <Botao rotulo={texto.responder} onPress={responder} />
+        <Botao rotulo={texto.depois} estilo="secundario" onPress={depois} />
+        <Botao rotulo={texto.respondido} estilo="secundario" onPress={jaRespondi} />
       </View>
     </Folha>
   );

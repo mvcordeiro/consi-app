@@ -10,10 +10,11 @@ import {
   type LayoutChangeEvent,
 } from 'react-native';
 
-import { categorias, catalogoHobbies, type HobbyId, type HobbyInfo } from '@/data/catalogo';
+import { categoriasNoIdioma, catalogoHobbies, hobbyInfo, type HobbyId, type HobbyInfo } from '@/data/catalogo';
 import { hobbies as paraBolha } from '@/data/hobbies';
 import { useHobbiesPersonalizados } from '@/data/hobbiesPersonalizados';
 import { icones } from '@/components/icones';
+import { useIdioma, type Idioma } from '@/i18n';
 import { easing, useTema } from '@/theme';
 
 import { Bolha } from '../onboarding/Bolha';
@@ -53,18 +54,18 @@ type Posicionada = { h: HobbyInfo; x: number; y: number; ordem: number };
 type Rotulo = { id: string; nome: string; x: number; y: number };
 
 /** Grupos: o central (destaques, se houver) e um por categoria em volta, numa grade hexagonal. */
-function montarLayout(destaques: HobbyId[]) {
+function montarLayout(destaques: HobbyId[], idioma: Idioma, tituloDestaques: string) {
   const grupos: { id: string; nome: string; itens: HobbyInfo[] }[] = [];
   const usados = new Set<HobbyId>();
   if (destaques.length) {
     grupos.push({
       id: 'destaques',
-      nome: 'Para começar',
+      nome: tituloDestaques,
       itens: destaques.map((d) => catalogoHobbies.find((h) => h.id === d)).filter((h): h is HobbyInfo => !!h),
     });
     destaques.forEach((d) => usados.add(d));
   }
-  for (const c of categorias) {
+  for (const c of categoriasNoIdioma(idioma)) {
     const itens = catalogoHobbies.filter((h) => h.categoria === c.id && !usados.has(h.id));
     if (itens.length) grupos.push({ id: c.id, nome: c.nome, itens });
   }
@@ -138,6 +139,7 @@ type Props = {
  */
 export function CanvasHobbies({ selecionados, onAlternar, jaTem = [], destaques = [], busca }: Props) {
   const { cores } = useTema();
+  const { idioma, t } = useIdioma();
   const [tela, setTela] = useState<{ w: number; h: number } | null>(null);
   const [desloc] = useState(() => new Animated.ValueXY({ x: 0, y: 0 }));
   const [escala] = useState(() => new Animated.Value(1));
@@ -146,7 +148,7 @@ export function CanvasHobbies({ selecionados, onAlternar, jaTem = [], destaques 
   // Hobbies criados pela pessoa entram no canvas (grupo "Criados por você").
   const criados = useHobbiesPersonalizados().length;
   // eslint-disable-next-line react-hooks/exhaustive-deps -- recalcula só quando a lista muda
-  const layout = useMemo(() => montarLayout(destaques), [chaveDestaques, criados]);
+  const layout = useMemo(() => montarLayout(destaques, idioma, t('hobbies.inicioCanvas')), [chaveDestaques, criados, idioma, t]);
   const vivo = useRef({ tela, layout, atual: { x: 0, y: 0 }, escala: 1, origem: { x: 0, y: 0 } });
   useEffect(() => {
     const id = desloc.addListener((v) => {
@@ -308,6 +310,7 @@ export function CanvasHobbies({ selecionados, onAlternar, jaTem = [], destaques 
             </Animated.View>
           ))}
           {layout.bolhas.map((b) => {
+            const { nome } = hobbyInfo(b.h.id, idioma);
             const meu = jaTem.includes(b.h.id);
             const marcado = meu || selecionados.includes(b.h.id);
             const apagado = encontrados && !encontrados.has(b.h.id);
@@ -328,7 +331,7 @@ export function CanvasHobbies({ selecionados, onAlternar, jaTem = [], destaques 
                 <Entrada atraso={Math.min(b.ordem, 24) * 30}>
                   <Bolha
                     Icone={paraBolha[b.h.id]?.Icone ?? icones[b.h.icone][0]}
-                    rotulo={meu ? `${b.h.nome} · seu` : b.h.nome}
+                    rotulo={meu ? `${nome} · ${t('hobbies.seu')}` : nome}
                     tamanho={TAMANHO}
                     larguraRotulo={TAMANHO - 16}
                     selecionada={marcado}
