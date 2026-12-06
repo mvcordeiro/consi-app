@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/img/banner.webp" alt="Consi: você consigo, no seu ritmo" width="100%">
+<img src="docs/img/banner.webp" alt="Consi: olhe ao redor, respire, esteja aqui." width="100%">
 
 <br>
 
@@ -43,26 +43,31 @@ O Consi foi criado para a avaliação final da disciplina **Design de Interaçã
 
 ## Como funciona a pausa
 
-1. **Você escolhe os apps.** Na primeira abertura, o Consi mostra os apps que você mais usou nas últimas semanas, e você arrasta cada um para uma caixa: "Me perco no tempo", "Abro no automático" ou "Não me incomoda".
+1. **Você escolhe os apps.** Na primeira abertura, o Consi pergunta como te chamar e como prefere ser tratado (isso define o gênero dos nomes das emoções), o que mais importa para você e quais são os seus hobbies. Depois pede as permissões da pausa e mostra os apps que mais te incomodam, e você arrasta cada um para uma caixa: "Me perco no tempo", "Abro no automático" ou "Não me incomoda". Para terminar, você segura um botão por três segundos e assume o combinado.
 2. **Você organiza os apps em grupos.** Cada grupo tem uma regra:
    - **Não interromper:** o app abre normalmente, sem pausa.
    - **Apenas pausar:** antes de abrir, aparece uma pausa de alguns segundos com uma mensagem (você escolhe a mensagem, ou deixa o Consi sortear frases de filósofos).
-   - **Cuidar tempo:** o app abre direto, mas o Consi conta o tempo. A cada intervalo que você escolhe, ele manda um lembrete e recomeça a contagem, ou, se preferir, abre a pausa por cima do app.
+   - **Cuidar tempo:** o app abre direto, mas o Consi conta o tempo. A cada intervalo que você escolhe (de 1 minuto em diante, ou um que você mesmo define), ele manda um lembrete e recomeça a contagem, ou, se preferir, abre a pausa por cima do app.
 3. **Na pausa, você decide.** Enquanto a contagem corre, você pode:
    - tocar em **Dessa vez não abro** e ganhar um "Boa! Dessa vez você não abriu.";
    - abrir a **roda de hobbies** e trocar o app por um hobby seu;
    - ir para o **Diário** e escrever um pouco;
    - tocar no balão **?** e registrar como está se sentindo;
-   - ou esperar a contagem acabar, escolher **quanto tempo** quer passar no app (de 1 a 30 minutos) e seguir.
-4. **Dentro do app, o tempo aparece.** Um pequeno timer flutuante (ou uma notificação do Consi) mostra quanto ainda falta. Quando o tempo acaba, a pausa volta, agora com a opção "Acho que já foi o suficiente".
+   - ou segurar **Segure para continuar**, girar a roda para escolher **quanto tempo** quer passar no app (de 1 a 60 minutos) e seguir.
+4. **Dentro do app, o tempo aparece.** Um pequeno timer flutuante (ou uma notificação do Consi) mostra quanto ainda falta; um toque muda o formato dele, e ele avisa nos últimos 15 segundos. Quando o tempo acaba, a pausa volta, agora com a opção "Acho que já foi o suficiente". O botão Voltar do celular também leva de volta à pausa.
 
 Cada escolha fica registrada só no seu celular e aparece depois em **Sua semana**, na tela de Início.
 
 ## As telas do app
 
 <p align="center">
-  <img src="docs/img/telas.webp" alt="Telas do Consi: Início, check-in de emoções, pausa, roda de hobbies, Dessa vez você não abriu, drop escondido e revelado, Hobbies, Suas atividades, grupos e Sua semana, Diário, novo momento, linha do tempo e escolha dos apps no onboarding" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/telas-escuro.webp">
+    <img src="docs/img/telas-claro.webp" alt="Telas do Consi nos temas claro e escuro: Início, escolha da emoção, pausa, roda de hobbies, Dessa vez você não abriu, drop escondido e revelado, Hobbies, Suas atividades, Seus aplicativos e Sua semana, Diário, novo momento, linha do tempo e escolha dos apps no onboarding" width="100%">
+  </picture>
 </p>
+
+O painel acima acompanha o tema do seu GitHub. O app tem os dois temas, claro e escuro, e em Ajustes você escolhe um deles ou deixa o do celular.
 
 O app tem cinco abas: **Hobbies**, **Diário**, **Início**, **Social** e **Ajustes**. Dá para trocar de aba deslizando para os lados.
 
@@ -77,7 +82,7 @@ A primeira coisa que você vê é a pergunta **"Como você está hoje?"**. Ao to
 Mais abaixo ficam:
 
 - **Drops para você** (explicado logo abaixo);
-- **Aplicativos e hobbies:** os seus grupos de apps, cada um com a sua regra, e o botão para criar um grupo novo;
+- **Seus aplicativos:** os seus grupos de apps, cada um com a sua regra, e o botão para criar um grupo novo;
 - **Sua semana:** os últimos sete dias, com os seus check-ins e as escolhas que você fez nas pausas, como "Você não abriu Instagram às 12:58 e explorou Música".
 
 Em Ajustes, você escolhe quais dessas seções aparecem e em que ordem.
@@ -99,11 +104,12 @@ Revelada a atividade, você arrasta o cartão para a direita para aceitar, e ela
 
 ### Diário
 
-O Diário junta todos os seus **momentos**. Um momento é uma emoção, escolhida entre 14 personagens, com o que mais você quiser: texto, trechos destacados, marcadores, fotos e áudios gravados na hora. Os check-ins feitos no Início, na pausa e ao finalizar uma atividade também entram aqui.
+O Diário junta todos os seus **momentos**. Um momento é uma emoção, escolhida numa escala de 7 emoções principais (com variações ao segurar), com o que mais você quiser: texto, trechos destacados, marcadores, fotos e áudios gravados na hora. Os check-ins feitos no Início, na pausa e ao finalizar uma atividade também entram aqui.
 
 - **Índice:** a página de hoje no topo, com uma pergunta para começar a escrever (dá para trocar de pergunta), e os dias anteriores logo abaixo.
 - **Linha do tempo:** a semana em forma de constelação, com as emoções de cada dia.
 - **Busca:** procura palavras, emoções e marcadores em todo o diário.
+- **Trava:** em Ajustes → Privacidade e dados, dá para proteger o Diário com um PIN de 4 a 6 dígitos e, se quiser, com a biometria do celular.
 
 ### Social
 
@@ -111,7 +117,8 @@ A aba Social ainda está em construção.
 
 ### Ajustes
 
-- **Personalizar aparência:** tema claro, escuro ou o do celular, tamanho do texto, reduzir movimento, vibração, aba em que o app abre, seções do Início e o ícone com a sua emoção.
+- **Personalizar aparência:** tema claro, escuro ou o do celular, tamanho do texto, reduzir movimento, vibração, aba em que o app abre, seções do Início e o ícone com a sua emoção (ou o do Consi).
+- **Nomes das emoções:** dê outro nome a cada emoção e à sua variação; o nome novo aparece em todo o app.
 - **Pausa e lembretes:** as permissões da pausa e os lembretes de tempo de tela.
 - **Comunidade:** sugestões e novidades.
 - **Privacidade e dados:** onde ficam os seus dados, exportar e apagar.
@@ -216,7 +223,7 @@ plugins/          config plugin do ícone por emoção
 scripts/          scripts que geram ícones e widgets
 supabase/         migrations do banco da Comunidade e do piloto
 assets/           ícones, ilustrações e fontes
-docs/img/         imagens deste README (banner e painel de telas)
+docs/img/         imagens deste README (banner e painéis de telas, claro e escuro)
 ```
 
 ## Contribuir
