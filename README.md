@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/img/banner.webp" alt="Consi: olhe ao redor, respire, esteja aqui." width="100%">
+<img src="docs/img/banner-2.0.0.webp" alt="Consi: olhe ao redor, respire, esteja aqui." width="100%">
 
 <br>
 
@@ -61,13 +61,10 @@ Cada escolha fica registrada só no seu celular e aparece depois em **Sua semana
 ## As telas do app
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/img/telas-escuro.webp">
-    <img src="docs/img/telas-claro.webp" alt="Telas do Consi nos temas claro e escuro: Início, escolha da emoção, pausa, roda de hobbies, Dessa vez você não abriu, drop escondido e revelado, Hobbies, Suas atividades, Seus aplicativos e Sua semana, Diário, novo momento, linha do tempo e escolha dos apps no onboarding" width="100%">
-  </picture>
+  <img src="docs/img/telas-2.0.0.webp" alt="Telas do Consi misturando os temas claro e escuro e os fundos quentes e frios: Início, escolha da emoção, pausa, roda de hobbies, Dessa vez você não abriu, drop escondido e revelado, Hobbies, Suas atividades, Seus aplicativos e Sua semana, Diário, novo momento, linha do tempo e escolha dos apps no onboarding" width="100%">
 </p>
 
-O painel acima acompanha o tema do seu GitHub. O app tem os dois temas, claro e escuro, e em Ajustes você escolhe um deles ou deixa o do celular.
+Nas capturas acima, os temas claro e escuro se alternam, e o fundo muda de cor (quente ou frio) conforme a emoção do seu dia. Em Ajustes você escolhe o tema, ou deixa o do celular.
 
 O app tem cinco abas: **Hobbies**, **Diário**, **Início**, **Social** e **Ajustes**. Dá para trocar de aba deslizando para os lados.
 
@@ -223,7 +220,7 @@ plugins/          config plugin do ícone por emoção
 scripts/          scripts que geram ícones e widgets
 supabase/         migrations do banco da Comunidade e do piloto
 assets/           ícones, ilustrações e fontes
-docs/img/         imagens deste README (banner e painéis de telas, claro e escuro)
+docs/img/         imagens deste README (banner e painel de telas, claro/escuro e quente/frio)
 ```
 
 ## Contribuir
