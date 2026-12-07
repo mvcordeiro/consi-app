@@ -33,7 +33,8 @@ import { localizarFrase } from '@/data/frasesTraducoes';
 import { useGrupos } from '@/data/gruposHome';
 import { useHobbies } from '@/data/hobbiesEstado';
 import {
-  bloquearDepoisDeNaoAbrir,
+  adiarBloqueio,
+  aplicarBloqueioAdiado,
   irParaInicioDoCelular,
   ligarCheckin,
   marcarLiberacao,
@@ -219,7 +220,8 @@ export default function Pausa() {
   const explorarHobby = () => {
     registrar('pausa_hobby', { via: doVigia ? 'vigia' : 'manual' });
     gravarDesfecho('hobby');
-    if (doVigia) void bloquearDepoisDeNaoAbrir(params.app);
+    // o bloqueio tiraria o Consi da frente: fica para quando a pessoa sair do Consi
+    if (doVigia) adiarBloqueio(params.app);
     registrarResistencia({
       grupo: grupo.id,
       app: params.app,
@@ -227,14 +229,16 @@ export default function Pausa() {
       hobby: hobbyRoda,
       checkinEm: momentoEm ?? undefined,
     });
-    // por cima da pausa (issue #33): com `de=pausa`, o voltar do sistema nos Hobbies volta para ela
-    router.push({ pathname: '/hobbies', params: { hobby: hobbyRoda, de: 'pausa' } });
+    // A pausa é um modal por cima das abas: um push para a aba Hobbies acontecia por trás dele e
+    // nada aparecia. Fecha a pausa e abre os Hobbies no hobby escolhido (sugestões de Para você).
+    router.dismissTo({ pathname: '/hobbies', params: { hobby: hobbyRoda } });
   };
   const naoAbro = () => {
     registrar('pausa_nao_abri', { via: doVigia ? 'vigia' : 'manual' });
     gravarDesfecho('naoAbriu');
-    // o app fica fechado por alguns minutos (Ajustes → Pausa e lembretes)
-    if (doVigia) void bloquearDepoisDeNaoAbrir(params.app);
+    // O app fica fechado por alguns minutos (Ajustes → Pausa e lembretes). O bloqueio nativo tira
+    // o Consi da frente, então só vale quando a tela de "não abri" e o check-in terminarem.
+    if (doVigia) adiarBloqueio(params.app);
     // Um check-in já feito nesta pausa entra junto; um feito depois é ligado em `soltar`.
     resistenciaEm.current = registrarResistencia({
       grupo: grupo.id,
@@ -247,7 +251,12 @@ export default function Pausa() {
   // Fim da pausa sem abrir o app. Aberta pelo vigia, volta para a tela inicial do celular (a pessoa
   // estava indo para outro app, não para o Consi); o Consi fica na Home por trás.
   const sumir = useCallback(() => {
-    if (doVigia) irParaInicioDoCelular();
+    if (doVigia) {
+      // o bloqueio guardado já leva para a tela inicial; sem ele, vai por aqui
+      void aplicarBloqueioAdiado().then((havia) => {
+        if (!havia) irParaInicioDoCelular();
+      });
+    }
     router.dismissTo('/');
   }, [doVigia]);
 

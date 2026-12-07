@@ -70,7 +70,7 @@ const textos = {
   'Avaliar o piloto': ['Review the pilot', 'Evaluar el piloto'],
   'Já respondi': ['I already responded', 'Ya respondí'],
   'Piloto concluído. Obrigado por participar.': ['Pilot complete. Thank you for participating.', 'Piloto completado. Gracias por participar.'],
-  'Piloto: os 3 dias terminaram.': ['Pilot: the 3 days are over.', 'Piloto: los 3 días terminaron.'],
+  'Piloto: os 2 dias terminaram.': ['Pilot: the 2 days are over.', 'Piloto: los 2 días terminaron.'],
 } satisfies Record<string, [string, string]>;
 
 export function textoAjustes(idioma: Idioma, texto: keyof typeof textos): string {

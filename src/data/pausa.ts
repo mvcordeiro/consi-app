@@ -4,6 +4,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 
 import { ConsiPausa } from '../../modules/consi-pausa';
 import {
@@ -212,15 +213,44 @@ export function useBloqueio(): Bloqueio {
 }
 
 /** Depois do "não abro" numa pausa do vigia: fecha o app pelo tempo escolhido (se ligado). */
-export async function bloquearDepoisDeNaoAbrir(app: string | undefined) {
-  if (!app || !ConsiPausa?.bloquear) return;
+export async function bloquearDepoisDeNaoAbrir(app: string | undefined): Promise<boolean> {
+  if (!app || !ConsiPausa?.bloquear) return false;
   const b = await lerBloqueio();
-  if (!b.ligado) return;
+  if (!b.ligado) return false;
   try {
     ConsiPausa.bloquear(app, b.minutos);
+    return true;
   } catch {
     // sem o bloqueio, a pausa segue como antes
+    return false;
   }
+}
+
+/**
+ * O bloqueio nativo também tira o Consi da frente (vai para a tela inicial do celular). Para a
+ * pessoa ver a tela de "não abri" e o check-in antes disso, o bloqueio fica guardado e só é
+ * aplicado quando a pausa termina (`aplicarBloqueioAdiado`) ou quando o Consi sai da frente
+ * (ex.: depois de explorar um hobby ou escrever no Diário).
+ */
+let bloqueioAdiado: string | null = null;
+let ouvinteAppState: { remove: () => void } | null = null;
+
+export function adiarBloqueio(app: string | undefined) {
+  if (!app) return;
+  bloqueioAdiado = app;
+  ouvinteAppState ??= AppState.addEventListener('change', (estado) => {
+    if (estado === 'background') void aplicarBloqueioAdiado();
+  });
+}
+
+/** Aplica o bloqueio guardado (se houver). Devolve true se o bloqueio nativo rodou (e já levou à tela inicial). */
+export async function aplicarBloqueioAdiado(): Promise<boolean> {
+  const app = bloqueioAdiado;
+  bloqueioAdiado = null;
+  ouvinteAppState?.remove();
+  ouvinteAppState = null;
+  if (!app) return false;
+  return bloquearDepoisDeNaoAbrir(app);
 }
 
 /** Até quando o app está bloqueado (epoch ms; 0 = não está). */

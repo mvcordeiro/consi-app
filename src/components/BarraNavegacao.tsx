@@ -1,6 +1,17 @@
+import { BlurTargetView, BlurView } from 'expo-blur';
 import type { BottomTabBarProps } from 'expo-router/tabs';
-import { useEffect, useState, type ReactNode } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import {
+  createContext,
+  createRef,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useState,
+  type ComponentRef,
+  type ReactNode,
+  type RefObject,
+} from 'react';
+import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { borderWidth, duration, easing, inset, radius, size, spaceFixo as space, useTema } from '@/theme';
@@ -14,6 +25,7 @@ import IconeSocial from '../../assets/home/icone-social.svg';
 import { ordemDasAbas, usePreferencias } from '@/data/preferencias';
 
 import { useModoImersivo } from './ModoImersivo';
+import { suportaDesfoqueAndroid } from './Vidro';
 import type { IconeSvg } from './onboarding/assets';
 
 /** Altura da barra (componente "Top bar" do Figma). */
@@ -36,12 +48,59 @@ export function useEspacoBarra() {
   return bottom + MARGEM_BARRA + ALTURA_BARRA;
 }
 
+type Alvo = RefObject<ComponentRef<typeof View> | null>;
+const ContextoBarra = createContext<((p: BottomTabBarProps) => void) | null>(null);
+
+/**
+ * Vidro fosco de verdade na barra: no Android (API 31+) o BlurView só desfoca um BlurTargetView
+ * que não o contenha. Por isso as abas ficam dentro do alvo e a barra é desenhada por fora, ao
+ * lado dele: o `tabBar` das Tabs vira só uma ponte (`PonteBarra`) que entrega as props para cá.
+ * No iPhone o BlurView desfoca sozinho; na web vem do backdrop-filter.
+ */
+export function AreaComBarra({ children }: { children: ReactNode }) {
+  const [alvo] = useState<Alvo>(() => createRef());
+  const [props, setProps] = useState<BottomTabBarProps | null>(null);
+  return (
+    <ContextoBarra value={setProps}>
+      <View style={styles.area}>
+        {suportaDesfoqueAndroid ? (
+          <BlurTargetView ref={alvo} style={styles.area}>
+            {children}
+          </BlurTargetView>
+        ) : (
+          children
+        )}
+        {props ? <BarraNavegacao {...props} alvo={suportaDesfoqueAndroid ? alvo : undefined} /> : null}
+      </View>
+    </ContextoBarra>
+  );
+}
+
+/** Usada como `tabBar` das Tabs: não desenha nada, só passa as props para a `AreaComBarra`. */
+export function PonteBarra(props: BottomTabBarProps) {
+  const entregar = useContext(ContextoBarra);
+  useLayoutEffect(() => {
+    entregar?.(props);
+  });
+  return null;
+}
+
+/** Intensidade do desfoque atrás da barra (o vidro do tema vai por cima, para o contraste). */
+const DESFOQUE = 60;
+
 /**
  * Barra de navegação flutuante — componente "Top bar" do Figma, fixa no rodapé.
  * Cinco itens mutuamente exclusivos; o ativo ganha um círculo de vidro mais evidente.
  */
-export function BarraNavegacao({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
-  const { cores } = useTema();
+export function BarraNavegacao({
+  state,
+  descriptors,
+  emitter,
+  navigateToTab,
+  alvo,
+}: BottomTabBarProps & { alvo?: Alvo }) {
+  const { cores, modo } = useTema();
+  const desfocaNativo = Platform.OS === 'ios' || !!alvo;
   const vidro = cores.vidro;
   const { bottom } = useSafeAreaInsets();
   const { imersivo: imersivoHome, saida: saidaHome } = useModoImersivo();
@@ -74,7 +133,26 @@ export function BarraNavegacao({ state, descriptors, emitter, navigateToTab }: B
         },
       ]}
     >
-      <View style={[styles.barra, { ...desfoqueVidro, backgroundColor: vidro.base, borderColor: vidro.borda }]}>
+      <View
+        style={[
+          styles.barra,
+          desfocaNativo
+            ? { borderColor: vidro.borda }
+            : { ...desfoqueVidro, backgroundColor: Platform.OS === 'web' ? vidro.base : vidro.painel, borderColor: vidro.borda },
+        ]}
+      >
+        {desfocaNativo ? (
+          <>
+            <BlurView
+              blurTarget={alvo}
+              blurMethod={alvo ? 'dimezisBlurViewSdk31Plus' : undefined}
+              intensity={DESFOQUE}
+              tint={modo === 'dark' ? 'dark' : 'light'}
+              style={StyleSheet.absoluteFill}
+            />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: vidro.base }]} />
+          </>
+        ) : null}
         {rotas.map(({ rota, i }) => {
           const ativo = state.index === i;
           const { options } = descriptors[rota.key];
@@ -147,6 +225,7 @@ function Item({
 }
 
 const styles = StyleSheet.create({
+  area: { flex: 1 },
   posicao: { position: 'absolute', left: space[24], right: space[24] },
   barra: {
     height: ALTURA_BARRA,
@@ -157,6 +236,8 @@ const styles = StyleSheet.create({
     paddingVertical: space[8],
     borderRadius: radius.xl,
     borderWidth: borderWidth.thin,
+    // o BlurView não respeita borderRadius sozinho: o recorte vem daqui
+    overflow: 'hidden',
   },
   item: {
     width: size['touch-target'],

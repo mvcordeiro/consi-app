@@ -1,4 +1,3 @@
-import { addLowPowerModeListener, isLowPowerModeEnabledAsync } from 'expo-battery';
 import { useIsFocused } from 'expo-router';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Animated, AppState, Easing, Platform, StyleSheet, View } from 'react-native';
@@ -25,14 +24,11 @@ function useFundo(contexto: ContextoFundo, focado: boolean) {
   const momentos = useMomentos();
   const [agora, setAgora] = useState(() => new Date());
   const appAtivo = useSyncExternalStore(ouvirEstadoDoApp, appNaFrente, () => false);
-  const [economia, setEconomia] = useState(nativo);
   const reduzido = useMovimentoReduzido();
 
   useEffect(() => {
     if (!focado || !appAtivo) return;
     let espera: ReturnType<typeof setTimeout>;
-    let montado = true;
-    let revisaoEnergia = 0;
 
     function conferirDia() {
       clearTimeout(espera);
@@ -43,34 +39,18 @@ function useFundo(contexto: ContextoFundo, focado: boolean) {
       espera = setTimeout(conferirDia, amanha.getTime() - hoje.getTime());
     }
 
-    function conferirEnergia() {
-      if (!nativo) return;
-      const revisao = ++revisaoEnergia;
-      void isLowPowerModeEnabledAsync().then((ligada) => {
-        if (montado && revisao === revisaoEnergia) setEconomia(ligada);
-      }).catch(() => {
-        if (montado && revisao === revisaoEnergia) setEconomia(true);
-      });
-    }
-
-    const energia = nativo ? addLowPowerModeListener(({ lowPowerMode }) => {
-      revisaoEnergia += 1;
-      setEconomia(lowPowerMode);
-    }) : undefined;
     espera = setTimeout(conferirDia, 0);
-    conferirEnergia();
-    return () => {
-      montado = false;
-      clearTimeout(espera);
-      energia?.remove();
-    };
+    return () => clearTimeout(espera);
   }, [appAtivo, focado]);
 
   const ultima = momentos[0];
   // o onboarding tem paleta própria; os outros fluxos seguem a emoção do dia
   const segueEmocao = contexto !== 'splash' && contexto !== 'onboarding';
   const emocao = segueEmocao && ultima && mesmoDia(new Date(ultima.em), agora) ? ultima.id : undefined;
-  return { receita: receitaDeFundo(contexto, emocao), mover: focado && appAtivo && !reduzido && !economia };
+  // No celular o fundo fica parado: as manchas mal se mexiam e redesenhar o Skia em tela cheia
+  // (manchas desfocadas + grão) a cada quadro custava boa parte do tempo de cada quadro.
+  // Parado, ele só é desenhado de novo quando a paleta muda. Na web o CSS segue animando.
+  return { receita: receitaDeFundo(contexto, emocao), mover: !nativo && focado && appAtivo && !reduzido };
 }
 
 export function FundoGranulado({ contexto, grao = true, capturavel = false }: {

@@ -60,7 +60,7 @@ export function RodapePiloto() {
   };
 
   return (
-    <View style={styles.rodape} accessible={!e.pronto || e.respondeu} accessibilityLabel={e.respondeu ? tr('Piloto concluído. Obrigado por participar.') : e.pronto ? tr('Piloto: os 3 dias terminaram.') : idioma === 'en' ? `Pilot test: day ${e.dia} of ${DIAS_DO_PILOTO}. The form opens after the third day.` : idioma === 'es' ? `Prueba piloto: día ${e.dia} de ${DIAS_DO_PILOTO}. El formulario se abre después del tercer día.` : `Piloto de teste: dia ${e.dia} de ${DIAS_DO_PILOTO}. O formulário abre depois do terceiro dia.`}>
+    <View style={styles.rodape} accessible={!e.pronto || e.respondeu} accessibilityLabel={e.respondeu ? tr('Piloto concluído. Obrigado por participar.') : e.pronto ? tr('Piloto: os 2 dias terminaram.') : idioma === 'en' ? `Pilot test: day ${e.dia} of ${DIAS_DO_PILOTO}. The form opens after the second day.` : idioma === 'es' ? `Prueba piloto: día ${e.dia} de ${DIAS_DO_PILOTO}. El formulario se abre después del segundo día.` : `Piloto de teste: dia ${e.dia} de ${DIAS_DO_PILOTO}. O formulário abre depois do segundo dia.`}>
       <View style={styles.linha}>
         <Icone nome={e.respondeu ? 'selo' : 'calendario'} tamanho={14} cor={cores.text.tertiary} />
         <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>

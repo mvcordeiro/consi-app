@@ -28,7 +28,7 @@ const ESPERA_ENVIO = 4000;
 const DIA = 86_400_000;
 
 /** Dias de uso até o convite para o formulário. */
-export const DIAS_DO_PILOTO = 3;
+export const DIAS_DO_PILOTO = 2;
 
 type Dados = {
   id: string;
@@ -90,7 +90,7 @@ export const codigoDoPiloto = (d: Dados) => d.id.slice(0, 8).toUpperCase();
 
 // ─── Relógio confiável ──────────────────────────────────────────────────────
 /**
- * Os 3 dias do piloto não podem andar só porque a pessoa adiantou a data do celular. A hora vem
+ * Os 2 dias do piloto não podem andar só porque a pessoa adiantou a data do celular. A hora vem
  * do servidor (cabeçalho Date do Supabase) a cada abertura; entre uma leitura e outra, o tempo
  * conta pelo relógio monotônico (performance.now), que não muda com a data do aparelho.
  * Sem rede, vale a última hora do servidor (o contador espera, não pula). Só sem nunca ter
@@ -130,7 +130,7 @@ async function sincronizarRelogio() {
 /** Em que dia do piloto a pessoa está (1 = primeiro dia). Pela hora confiável, não pela do celular. */
 export const diaDoPiloto = (d: Dados, agora = agoraConfiavel(d)) => Math.max(1, Math.floor((agora - d.inicio) / DIA) + 1);
 
-/** Quantos dias completos de piloto já passaram (0 a 3) e se o formulário já pode abrir. */
+/** Quantos dias completos de piloto já passaram (0 a 2) e se o formulário já pode abrir. */
 export function progressoDoPiloto(d: Dados, agora = agoraConfiavel(d)) {
   const passados = Math.max(0, (agora - d.inicio) / DIA);
   return {
@@ -221,12 +221,12 @@ export function registrar(evento: string, props?: Record<string, string | number
 // ─── Notificação do último dia (Android, APK versionCode 9 ou mais novo) ─────────
 let idiomaConvite: Idioma = 'pt-BR';
 const CONVITE: Record<Idioma, { titulo: string; texto: string }> = {
-  'pt-BR': { titulo: 'Como foi seu teste com o Consi?', texto: 'Faz 3 dias de teste. Leva uns 6 minutos e as respostas são anônimas.' },
-  en: { titulo: 'How was your Consi trial?', texto: 'You have been trying Consi for 3 days. The anonymous survey takes about 6 minutes.' },
-  es: { titulo: '¿Cómo fue tu prueba de Consi?', texto: 'Llevas 3 días probando Consi. La encuesta es anónima y tarda unos 6 minutos.' },
+  'pt-BR': { titulo: 'Como foi seu teste com o Consi?', texto: 'Faz 2 dias de teste. Leva uns 6 minutos e as respostas são anônimas.' },
+  en: { titulo: 'How was your Consi trial?', texto: 'You have been trying Consi for 2 days. The anonymous survey takes about 6 minutes.' },
+  es: { titulo: '¿Cómo fue tu prueba de Consi?', texto: 'Llevas 2 días probando Consi. La encuesta es anónima y tarda unos 6 minutos.' },
 };
 
-/** Quando a notificação toca: 3 dias depois da primeira abertura, em horário razoável (9h às 21h). */
+/** Quando a notificação toca: 2 dias depois da primeira abertura, em horário razoável (9h às 21h). */
 function momentoDoConvite(d: Dados) {
   const alvo = new Date(d.inicio + DIAS_DO_PILOTO * DIA);
   if (alvo.getHours() < 9) alvo.setHours(9, 0, 0, 0);
