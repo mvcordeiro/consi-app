@@ -14,9 +14,9 @@ const INICIAL = 5;
 /**
  * "Quanto tempo você precisa?" depois de continuar na pausa: o título, a roda de duração
  * (issue #37, mesma linguagem da roda de Hobbies) e, embaixo, a confirmação com o valor
- * escolhido por extenso e um "Sair" discreto. Confirmar segue para o app; "Sair" desiste.
+ * escolhido por extenso e um "Não quero usar (app) agora" discreto, que desiste.
  */
-export function TempoNoApp({ onEscolher, onSair }: { onEscolher: (minutos: number) => void; onSair: () => void }) {
+export function TempoNoApp({ app, onEscolher, onSair }: { app: string; onEscolher: (minutos: number) => void; onSair: () => void }) {
   const { t } = useIdioma();
   const titulo = t('pausa.tempoTitulo');
   const [minutos, setMinutos] = useState(INICIAL);
@@ -45,7 +45,7 @@ export function TempoNoApp({ onEscolher, onSair }: { onEscolher: (minutos: numbe
           accessibilityLabel={t('pausa.abrirPor', { tempo })}
           onPress={confirmar}
         />
-        <Botao rotulo={t('pausa.sair')} estilo="secundario" apagado onPress={onSair} />
+        <Botao rotulo={t('pausa.naoQueroUsar', { app })} estilo="secundario" apagado onPress={onSair} />
       </Aparecer>
     </View>
   );

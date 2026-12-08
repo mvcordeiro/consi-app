@@ -7,7 +7,7 @@ import { Aparecer, fimDoTexto, TextoAnimado } from '@/components/animacao';
 import { Filtro } from '@/components/Filtro';
 import { BotaoContinuar, TelaOnboarding, useTransicao } from '@/components/onboarding';
 import { GENEROS, nomeNoEstilo, type Genero } from '@/data/nomesEmocoes';
-import { definirPreferencias, preferenciasAtuais } from '@/data/preferencias';
+import { definirPreferencias } from '@/data/preferencias';
 import { useIdioma } from '@/i18n';
 import { gap, spaceFixo as space, useTema } from '@/theme';
 
@@ -21,13 +21,15 @@ const T_TITULO = 150;
 export default function B1bGenero() {
   const { cores } = useTema();
   const { idioma, t } = useIdioma();
-  const [genero, setGenero] = useState<Genero>(preferenciasAtuais().genero);
+  // Nenhuma opção marcada no começo (testes 2.1): sem escolha, segue no neutro.
+  const [genero, setGenero] = useState<Genero | null>(null);
+  const efetivo = genero ?? 'neutro';
   const transicao = useTransicao();
   const titulo = t('onboarding.perguntaGenero');
   const atrasoOpcoes = fimDoTexto(titulo, T_TITULO);
   const exemplo = idioma === 'pt-BR'
-    ? nomeNoEstilo('padrao', 'empolgacao', genero)
-    : t(genero === 'feminino' ? 'onboarding.exemploFeminino' : 'onboarding.exemploMasculino');
+    ? nomeNoEstilo('padrao', 'empolgacao', efetivo)
+    : t(efetivo === 'feminino' ? 'onboarding.exemploFeminino' : 'onboarding.exemploMasculino');
 
   const seguir = (g: Genero) => {
     definirPreferencias({ genero: g });
@@ -40,7 +42,7 @@ export default function B1bGenero() {
       atrasoRodape={atrasoOpcoes + 300}
       rodape={
         <View style={styles.rodape}>
-          <BotaoContinuar onPress={() => seguir(genero)} />
+          <BotaoContinuar onPress={() => seguir(efetivo)} />
           <Pressable
             onPress={() => seguir('neutro')}
             accessibilityRole="button"

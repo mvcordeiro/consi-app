@@ -50,6 +50,7 @@ export default function Ajustes() {
           onPress={() => ir('/ajustes/personalizar')}
         />
         <LinhaLink titulo={t('idioma.titulo')} icone="traducao" descricao={t('idioma.descricao')} onPress={() => ir('/ajustes/idioma')} />
+        <LinhaLink titulo={t('ajustes.grupos')} icone="blocos" descricao={t('ajustes.gruposDesc')} onPress={() => ir('/ajustes/grupos')} />
         {temPausaDeVerdade || temLembretesDeTela ? (
           <LinhaLink titulo={t('ajustes.pausa')} icone="cronometro" descricao={t('ajustes.pausaDesc')} onPress={() => ir('/ajustes/pausa')} />
         ) : null}

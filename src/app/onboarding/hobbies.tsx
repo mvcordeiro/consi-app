@@ -17,7 +17,7 @@ import { gap, spaceFixo as space, useTema } from '@/theme';
 const MARGEM_ONBOARDING = space[32];
 
 /**
- * D4 · Hobbies (bolhas) — "Quais são seus hobbies?" Escolha até três.
+ * D4 · Hobbies (bolhas) — "Quais são seus hobbies?" Escolha quantos quiser.
  * Os seis hobbies do Figma ficam no centro ("Para começar"); o resto do catálogo fica em volta,
  * agrupado por categoria, num canvas infinito que a pessoa explora arrastando (o mesmo de
  * "Novo hobby" na aba Hobbies). Ao tocar: onda ao redor + fundo bg/raised.
@@ -52,7 +52,9 @@ export default function D4Hobbies() {
       rodape={<BotaoContinuar disabled={escolhidos.length === 0} onPress={seguir} />}
     >
       <View style={styles.cabecalho}>
-        {/* Busca + "+" no topo, longe do canvas infinito */}
+        <TextoAnimado texto={titulo} estilo="Títulos/Médio" atraso={150} />
+        <TextoAnimado texto={subtitulo} estilo="Texto/Pequeno" cor={cores.text.secondary} atraso={tSub} />
+        {/* Busca + "+" abaixo do título (título na mesma altura das outras telas) */}
         <Aparecer atraso={tBolhas}>
           <BuscaHobbies
             consulta={consulta}
@@ -65,8 +67,6 @@ export default function D4Hobbies() {
             }
           />
         </Aparecer>
-        <TextoAnimado texto={titulo} estilo="Títulos/Grande" atraso={150} />
-        <TextoAnimado texto={subtitulo} estilo="Texto/Pequeno" cor={cores.text.secondary} atraso={tSub} />
         {/* o contador ficava ao lado do progresso; sem ele, vira uma legenda */}
         <Aparecer atraso={tBolhas}>
           <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.centro}>
@@ -77,7 +77,7 @@ export default function D4Hobbies() {
 
       {/* O canvas usa a largura toda da tela (sangra a margem do onboarding) */}
       <Aparecer atraso={tBolhas} deslocamento={0} style={styles.canvas}>
-        <CanvasHobbies selecionados={escolhidos} onAlternar={alternar} destaques={HOBBIES_ORIGINAIS} busca={busca} />
+        <CanvasHobbies selecionados={escolhidos} onAlternar={alternar} destaques={HOBBIES_ORIGINAIS} busca={busca} zoomInicial={0.78} />
       </Aparecer>
     </TelaOnboarding>
   );

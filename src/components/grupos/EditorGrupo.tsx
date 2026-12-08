@@ -31,6 +31,7 @@ import {
   type PeriodoFilosofico,
 } from '@/data/frases';
 import { localizarAutor, localizarFrase } from '@/data/frasesTraducoes';
+import { gravarTempoFixo, TEMPOS_FIXOS, useTemposFixos } from '@/data/pausa';
 import { borderWidth, inset, radius, space, useTema } from '@/theme';
 import { useIdioma } from '@/i18n';
 import { FundoGranulado } from '@/components/fundo/FundoGranulado';
@@ -66,6 +67,12 @@ export function EditorGrupo({ inicial, novo }: Props) {
   const [g, setG] = useState<Grupo>(inicial);
   const [folha, setFolha] = useState<'icone' | 'mensagem' | 'apps' | 'desfazer' | 'pausa' | 'intervalo' | null>(null);
   const livre = g.id === ID_LIVRE;
+  const fixos = useTemposFixos();
+  // Folha de um app da lista: tempo fixo depois da pausa e "tirar do grupo".
+  const [appFolha, setAppFolha] = useState<string | null>(null);
+  const temTempo = g.modo !== 'nao-interromper';
+  const subtituloApp = (id: string) =>
+    !temTempo ? t('Abre sem pausa') : fixos[id] ? t('Abre por {n} min').replace('{n}', String(fixos[id])) : t('Pergunta o tempo');
   const mudar = (parte: Partial<Grupo>) => setG((x) => ({ ...x, ...parte }));
   const nomeValido = g.nome.trim().length > 0;
   const comPausa = g.modo === 'apenas-pausar' || (g.modo === 'cuidar-tempo' && g.aoIgnorar === 'pausa');
@@ -249,7 +256,7 @@ export function EditorGrupo({ inicial, novo }: Props) {
             descricao={t(
               livre
                 ? 'Os apps sem grupo ficam aqui. Para tirar um app do Livre, adicione-o a outro grupo.'
-                : 'Cada app fica em um grupo só. Os que você tirar daqui voltam para o Livre.',
+                : 'Toque num app para escolher o tempo depois da pausa ou tirá-lo do grupo.',
             )}
           >
             <View style={styles.lista}>
@@ -257,22 +264,25 @@ export function EditorGrupo({ inicial, novo }: Props) {
                 g.apps.map((id) => {
                   const app = appPorId(id);
                   return (
-                    <View key={id} style={[styles.linhaAcao, { backgroundColor: cores.vidro.base }]}>
+                    // Opção B: o tempo aparece como subtítulo; tocar abre a folha do app.
+                    <Pressable
+                      key={id}
+                      onPress={() => setAppFolha(id)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${app?.nome ?? id}, ${subtituloApp(id)}`}
+                      style={({ pressed }) => [styles.linhaAcao, { backgroundColor: cores.vidro.base, opacity: pressed ? 0.7 : 1 }]}
+                    >
                       <IconeApp id={id} />
-                      <Texto estilo="Texto/Médio" style={styles.flex}>
-                        {app?.nome ?? id}
+                      <View style={styles.flex}>
+                        <Texto estilo="Texto/Médio">{app?.nome ?? id}</Texto>
+                        <Texto estilo="Legenda/Pequena" cor={cores.text.secondary}>
+                          {subtituloApp(id)}
+                        </Texto>
+                      </View>
+                      <Texto estilo="Títulos/Pequeno" cor={cores.icon.secondary}>
+                        ›
                       </Texto>
-                      {livre ? null : (
-                        <Pressable
-                          onPress={() => mudar({ apps: g.apps.filter((x) => x !== id) })}
-                          hitSlop={10}
-                          accessibilityRole="button"
-                          accessibilityLabel={idioma === 'en' ? `Remove ${app?.nome ?? id} from group` : idioma === 'es' ? `Quitar ${app?.nome ?? id} del grupo` : `Tirar ${app?.nome ?? id} do grupo`}
-                        >
-                          <Icone nome="subtrair" tamanho={18} cor={cores.text.secondary} />
-                        </Pressable>
-                      )}
-                    </View>
+                    </Pressable>
                   );
                 })
               ) : (
@@ -315,6 +325,34 @@ export function EditorGrupo({ inicial, novo }: Props) {
           onPress={salvar}
         />
       </View>
+
+      <Folha
+        visivel={appFolha !== null}
+        onFechar={() => setAppFolha(null)}
+        titulo={appFolha ? (appPorId(appFolha)?.nome ?? appFolha) : ''}
+        descricao={temTempo ? t('Com um tempo fixo, depois da pausa o app abre direto por esse tempo, sem perguntar.') : undefined}
+      >
+        {appFolha && temTempo ? (
+          <View style={styles.temposFolha}>
+            <Filtro rotulo={t('Perguntar')} ativo={!fixos[appFolha]} onPress={() => gravarTempoFixo(appFolha, null)} />
+            {TEMPOS_FIXOS.map((m) => (
+              <Filtro key={m} rotulo={`${m} min`} ativo={fixos[appFolha] === m} onPress={() => gravarTempoFixo(appFolha, m)} />
+            ))}
+          </View>
+        ) : null}
+        {appFolha && !livre ? (
+          <Botao
+            rotulo={t('Tirar do grupo')}
+            estilo="secundario"
+            icone={(cor) => <Icone nome="subtrair" tamanho={18} cor={cor} />}
+            onPress={() => {
+              mudar({ apps: g.apps.filter((x) => x !== appFolha) });
+              setAppFolha(null);
+            }}
+          />
+        ) : null}
+        <Botao rotulo={t('Pronto')} onPress={() => setAppFolha(null)} />
+      </Folha>
 
       <FolhaIcone
         visivel={folha === 'icone'}
@@ -937,6 +975,7 @@ const styles = StyleSheet.create({
   nota: { padding: inset.md, borderRadius: radius.card },
   sangria: { marginHorizontal: -inset.lg },
   chips: { paddingHorizontal: inset.lg, gap: space[8] },
+  temposFolha: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
   linhaAcao: {
     minHeight: 56,
     flexDirection: 'row',

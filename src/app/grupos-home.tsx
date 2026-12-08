@@ -40,7 +40,7 @@ export default function GruposHome() {
         <Aparecer style={styles.textos}>
           <Texto estilo="Títulos/Grande">{t('Grupos na Home')}</Texto>
           <Texto estilo="Texto/Médio" cor={cores.text.secondary}>
-            {t('Escolha quais grupos aparecem em Seus aplicativos. As regras continuam valendo para os grupos escondidos. O grupo Livre aparece quando houver apps fora dos seus grupos.')}
+            {t('Escolha quais grupos aparecem em Seus aplicativos. As regras continuam valendo para os grupos escondidos.')}
           </Texto>
         </Aparecer>
         <View style={styles.lista}>

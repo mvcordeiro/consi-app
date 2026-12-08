@@ -5,7 +5,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Botao, Icone, Texto } from '@/components';
 import { Aparecer, fimDoTexto, TextoAnimado } from '@/components/animacao';
 import { BotaoContinuar, TelaOnboarding, useTransicao } from '@/components/onboarding';
-import { PontoNotificacao, SetaVoltar, SwitchLigado } from '@/components/onboarding/assets';
 import {
   abrirInfoDoApp,
   pedirAcessoUso,
@@ -16,12 +15,12 @@ import {
   type Permissoes,
 } from '@/data/vigia';
 import { useIdioma, type Idioma } from '@/i18n';
-import { borderWidth, gap, radius, spaceFixo as space, useCoresSvg, useTema } from '@/theme';
+import { borderWidth, gap, radius, spaceFixo as space, useTema } from '@/theme';
 
 /**
  * F1 · Permissões — o caminho real do Android, uma permissão por vez.
- * Cada cartão diz para que serve e mostra a tela do sistema que vai abrir (com o toque que a
- * pessoa precisa dar). O botão de baixo abre a tela da próxima permissão que falta; ao voltar
+ * Cada cartão diz para que serve e, só em texto, o que tocar na tela do sistema (as telas
+ * falsas do Android confundiam as pessoas). O botão de baixo abre a tela da próxima permissão que falta; ao voltar
  * para o Consi, o cartão vira "Ligado" e o botão passa para a seguinte. "Agora não" pula a
  * permissão da vez (recusar não pode travar o onboarding; dá para ligar depois em Ajustes).
  * Com tudo resolvido, o botão vira Continuar e segue para os apps (que já usam o Acesso de uso
@@ -38,56 +37,59 @@ type Chave = 'acessoUso' | 'sobrepor' | 'notificacoes';
 const TEXTOS = {
   'pt-BR': {
     titulo: 'O Android pede 3 permissões para o Consi pausar seus apps',
-    sub: 'Cada botão abre a tela certa do celular. Ligue a opção e volte para cá.',
+    sub: 'O Consi só funciona se perceber quando você abre um app e puder mostrar a pausa por cima dele. Nada sai do seu celular: o uso fica guardado só aqui.',
     permissoes: [
-      { chave: 'acessoUso', titulo: 'Acesso de uso', paraQue: 'Para saber qual app você abriu e quais você mais usa.', botao: 'Abrir Acesso de uso' },
-      { chave: 'sobrepor', titulo: 'Sobrepor a outros apps', paraQue: 'Para a pausa aparecer por cima do app, antes dele abrir.', botao: 'Abrir Sobrepor a outros apps' },
-      { chave: 'notificacoes', titulo: 'Notificações', paraQue: 'Para os lembretes de tempo e a pausa que chega como aviso.', botao: 'Permitir notificações' },
+      { chave: 'acessoUso', titulo: 'Acesso de uso', paraQue: 'Serve para o Consi saber qual app você acabou de abrir e mostrar quais você mais usa. Sem ela, a pausa não tem como aparecer na hora certa.', botao: 'Abrir Acesso de uso' },
+      { chave: 'sobrepor', titulo: 'Sobrepor a outros apps', paraQue: 'É o que deixa a pausa aparecer por cima do app, antes de ele abrir, para você decidir com calma se quer mesmo entrar.', botao: 'Abrir Sobrepor a outros apps' },
+      { chave: 'notificacoes', titulo: 'Notificações', paraQue: 'Para avisar quando o tempo que você combinou acabar e para lembrar do Diário. Você escolhe os lembretes depois, em Ajustes.', botao: 'Permitir notificações' },
     ],
-    info: 'Abrir informações do Consi', agoraNao: 'Agora não', uso: 'Permitir acesso de uso', notaUso: 'Alguns celulares abrem direto na tela do Consi.',
-    sobrepor: 'Permitir sobreposição', notaSobrepor: 'Em alguns celulares o nome é “Aparecer na parte superior”.',
-    ligado: 'Ligado', depois: 'Depois, em Ajustes', toque: 'Toque no Consi', voltar: 'Depois, use o voltar do celular.',
-    restritas: 'Antes, o Android pede para liberar as configurações restritas, porque o Consi não veio da loja.',
-    infoApp: 'Informações do app', permitirRestritas: 'Permitir configurações restritas',
-    instrucoes: 'Toque no ⋮ no canto de cima, depois em Permitir configurações restritas e confirme. Depois, use o voltar do celular e abra o Acesso de uso.',
+    passos: {
+      acessoUso: ['Toque no botão abaixo.', 'Na lista que abrir, toque em Consi (alguns celulares já abrem direto nele).', 'Ligue “Permitir acesso de uso”.', 'Use o voltar do celular para voltar aqui.'],
+      sobrepor: ['Toque no botão abaixo.', 'Se aparecer uma lista, toque em Consi.', 'Ligue a opção (em alguns celulares, “Aparecer na parte superior”).', 'Use o voltar do celular para voltar aqui.'],
+      notificacoes: ['Toque no botão abaixo.', 'No aviso do Android, toque em Permitir.', 'Se o aviso não aparecer, abrimos a tela de notificações do Consi: ligue e volte.'],
+    },
+    passosRestritas: ['Como o Consi não veio da loja, o Android bloqueia o Acesso de uso até você liberar.', 'Toque no botão abaixo para abrir as informações do Consi.', 'Toque no ⋮ no canto de cima e em “Permitir configurações restritas”, e confirme.', 'Use o voltar do celular e abra o Acesso de uso.'],
+    info: 'Abrir informações do Consi', agoraNao: 'Agora não',
+    ligado: 'Ligado', depois: 'Depois, em Ajustes',
     bloqueio: 'O Android disse que é uma configuração restrita? Abra as informações do Consi, toque no ⋮ e em Permitir configurações restritas.',
-    aviso: 'Permitir que o Consi envie notificações?', permitir: 'Permitir', notaAviso: 'Se o aviso não aparecer, abrimos a tela de notificações do Consi.',
   },
   en: {
     titulo: 'Android requires 3 permissions for Consi to pause your apps',
-    sub: 'Each button opens the right screen on your phone. Turn on the option and come back here.',
+    sub: 'Consi only works if it notices when you open an app and can show the pause on top of it. Nothing leaves your phone: usage stays here.',
     permissoes: [
-      { chave: 'acessoUso', titulo: 'Usage access', paraQue: 'To know which app you opened and which ones you use most.', botao: 'Open usage access' },
-      { chave: 'sobrepor', titulo: 'Display over other apps', paraQue: 'To show the pause over the app before it opens.', botao: 'Open display over other apps' },
-      { chave: 'notificacoes', titulo: 'Notifications', paraQue: 'For time reminders and pauses delivered as notifications.', botao: 'Allow notifications' },
+      { chave: 'acessoUso', titulo: 'Usage access', paraQue: 'Lets Consi know which app you just opened and show which ones you use most. Without it, the pause can’t appear at the right moment.', botao: 'Open usage access' },
+      { chave: 'sobrepor', titulo: 'Display over other apps', paraQue: 'Lets the pause appear on top of the app, before it opens, so you can calmly decide whether you really want in.', botao: 'Open display over other apps' },
+      { chave: 'notificacoes', titulo: 'Notifications', paraQue: 'To let you know when the time you set is up and to remind you of the Journal. You choose reminders later, in Settings.', botao: 'Allow notifications' },
     ],
-    info: 'Open Consi app info', agoraNao: 'Not now', uso: 'Allow usage access', notaUso: 'Some phones open directly to the Consi screen.',
-    sobrepor: 'Allow display over other apps', notaSobrepor: 'On some phones this is called “Appear on top”.',
-    ligado: 'Enabled', depois: 'Later, in Settings', toque: 'Tap Consi', voltar: 'Then use your phone’s back button.',
-    restritas: 'First, Android requires you to allow restricted settings because Consi was not installed from the store.',
-    infoApp: 'App info', permitirRestritas: 'Allow restricted settings',
-    instrucoes: 'Tap ⋮ in the top corner, then tap Allow restricted settings and confirm. Then use your phone’s back button and open Usage access.',
+    passos: {
+      acessoUso: ['Tap the button below.', 'In the list, tap Consi (some phones open it directly).', 'Turn on “Allow usage access”.', 'Use your phone’s back button to come back.'],
+      sobrepor: ['Tap the button below.', 'If a list appears, tap Consi.', 'Turn the option on (on some phones, “Appear on top”).', 'Use your phone’s back button to come back.'],
+      notificacoes: ['Tap the button below.', 'In Android’s prompt, tap Allow.', 'If no prompt appears, we open Consi’s notification settings: turn them on and come back.'],
+    },
+    passosRestritas: ['Because Consi wasn’t installed from the store, Android blocks Usage access until you allow it.', 'Tap the button below to open Consi’s app info.', 'Tap ⋮ in the top corner, then “Allow restricted settings”, and confirm.', 'Use your phone’s back button and open Usage access.'],
+    info: 'Open Consi app info', agoraNao: 'Not now',
+    ligado: 'Enabled', depois: 'Later, in Settings',
     bloqueio: 'Did Android say this is a restricted setting? Open Consi app info, tap ⋮ and then Allow restricted settings.',
-    aviso: 'Allow Consi to send notifications?', permitir: 'Allow', notaAviso: 'If the prompt does not appear, we will open Consi’s notification settings.',
   },
   es: {
     titulo: 'Android necesita 3 permisos para que Consi pause tus aplicaciones',
-    sub: 'Cada botón abre la pantalla correspondiente del teléfono. Activa la opción y vuelve aquí.',
+    sub: 'Consi solo funciona si nota cuándo abres una aplicación y puede mostrar la pausa encima. Nada sale de tu teléfono: el uso se queda aquí.',
     permissoes: [
-      { chave: 'acessoUso', titulo: 'Acceso de uso', paraQue: 'Para saber qué aplicación abriste y cuáles usas más.', botao: 'Abrir acceso de uso' },
-      { chave: 'sobrepor', titulo: 'Mostrar sobre otras aplicaciones', paraQue: 'Para mostrar la pausa sobre la aplicación antes de que se abra.', botao: 'Abrir mostrar sobre otras aplicaciones' },
-      { chave: 'notificacoes', titulo: 'Notificaciones', paraQue: 'Para los recordatorios de tiempo y las pausas que llegan como avisos.', botao: 'Permitir notificaciones' },
+      { chave: 'acessoUso', titulo: 'Acceso de uso', paraQue: 'Permite que Consi sepa qué aplicación acabas de abrir y muestre cuáles usas más. Sin él, la pausa no puede aparecer en el momento justo.', botao: 'Abrir acceso de uso' },
+      { chave: 'sobrepor', titulo: 'Mostrar sobre otras aplicaciones', paraQue: 'Permite que la pausa aparezca encima de la aplicación, antes de que se abra, para que decidas con calma si de verdad quieres entrar.', botao: 'Abrir mostrar sobre otras aplicaciones' },
+      { chave: 'notificacoes', titulo: 'Notificaciones', paraQue: 'Para avisarte cuando termine el tiempo que acordaste y recordarte el Diario. Eliges los recordatorios después, en Ajustes.', botao: 'Permitir notificaciones' },
     ],
-    info: 'Abrir información de Consi', agoraNao: 'Ahora no', uso: 'Permitir acceso de uso', notaUso: 'Algunos teléfonos abren directamente la pantalla de Consi.',
-    sobrepor: 'Permitir mostrar sobre otras aplicaciones', notaSobrepor: 'En algunos teléfonos se llama «Aparecer encima».',
-    ligado: 'Activado', depois: 'Después, en Ajustes', toque: 'Toca Consi', voltar: 'Después, usa el botón de volver del teléfono.',
-    restritas: 'Primero, Android pide permitir los ajustes restringidos porque Consi no se instaló desde la tienda.',
-    infoApp: 'Información de la aplicación', permitirRestritas: 'Permitir ajustes restringidos',
-    instrucoes: 'Toca ⋮ en la esquina superior, después Permitir ajustes restringidos y confirma. Luego usa el botón de volver del teléfono y abre Acceso de uso.',
+    passos: {
+      acessoUso: ['Toca el botón de abajo.', 'En la lista, toca Consi (algunos teléfonos lo abren directamente).', 'Activa «Permitir acceso de uso».', 'Usa el botón de volver del teléfono para regresar.'],
+      sobrepor: ['Toca el botón de abajo.', 'Si aparece una lista, toca Consi.', 'Activa la opción (en algunos teléfonos, «Aparecer encima»).', 'Usa el botón de volver del teléfono para regresar.'],
+      notificacoes: ['Toca el botón de abajo.', 'En el aviso de Android, toca Permitir.', 'Si no aparece el aviso, abrimos los ajustes de notificaciones de Consi: actívalos y vuelve.'],
+    },
+    passosRestritas: ['Como Consi no se instaló desde la tienda, Android bloquea el Acceso de uso hasta que lo permitas.', 'Toca el botón de abajo para abrir la información de Consi.', 'Toca ⋮ en la esquina superior y «Permitir ajustes restringidos», y confirma.', 'Usa el botón de volver del teléfono y abre Acceso de uso.'],
+    info: 'Abrir información de Consi', agoraNao: 'Ahora no',
+    ligado: 'Activado', depois: 'Después, en Ajustes',
     bloqueio: '¿Android indicó que es un ajuste restringido? Abre la información de Consi, toca ⋮ y luego Permitir ajustes restringidos.',
-    aviso: '¿Permitir que Consi envíe notificaciones?', permitir: 'Permitir', notaAviso: 'Si no aparece el aviso, abriremos los ajustes de notificaciones de Consi.',
   },
-} satisfies Record<Idioma, { titulo: string; sub: string; permissoes: { chave: Chave; titulo: string; paraQue: string; botao: string }[]; info: string; agoraNao: string; uso: string; notaUso: string; sobrepor: string; notaSobrepor: string; ligado: string; depois: string; toque: string; voltar: string; restritas: string; infoApp: string; permitirRestritas: string; instrucoes: string; bloqueio: string; aviso: string; permitir: string; notaAviso: string }>;
+} satisfies Record<Idioma, { titulo: string; sub: string; permissoes: { chave: Chave; titulo: string; paraQue: string; botao: string }[]; passos: Record<Chave, string[]>; passosRestritas: string[]; info: string; agoraNao: string; ligado: string; depois: string; bloqueio: string }>;
 
 export default function F1Permissoes() {
   const { cores } = useTema();
@@ -166,24 +168,12 @@ export default function F1Permissoes() {
             }
           >
             {p.chave === 'acessoUso' && bloqueada ? (
-              <Restritas />
-            ) : p.chave === 'acessoUso' ? (
-              <>
-                <TelaDoSistema
-                  lista={p.titulo}
-                  opcao={texto.uso}
-                  nota={texto.notaUso}
-                />
-                <LinkBloqueio />
-              </>
-            ) : p.chave === 'sobrepor' ? (
-              <TelaDoSistema
-                lista={p.titulo}
-                opcao={texto.sobrepor}
-                nota={texto.notaSobrepor}
-              />
+              <Passos itens={texto.passosRestritas} />
             ) : (
-              <AvisoDoSistema />
+              <>
+                <Passos itens={texto.passos[p.chave]} />
+                {p.chave === 'acessoUso' ? <LinkBloqueio /> : null}
+              </>
             )}
           </Cartao>
         ))}
@@ -250,75 +240,21 @@ function Cartao({
   );
 }
 
-/** A tela de Ajustes do Android que vai abrir: a lista com o Consi e, dentro dele, a chave. */
-function TelaDoSistema({ lista, opcao, nota }: { lista: string; opcao: string; nota: string }) {
+/** Só texto: o que tocar, em ordem. (As telas falsas do Android confundiam as pessoas.) */
+function Passos({ itens }: { itens: string[] }) {
   const { cores } = useTema();
-  const { idioma } = useIdioma();
-  const texto = TEXTOS[idioma];
-  const coresSvg = useCoresSvg();
   return (
     <>
-      <Voltar rotulo={lista} />
-      <View style={styles.item}>
-        <View style={styles.comPonto}>
-          <Texto estilo="Texto/Pequeno">Consi</Texto>
-          <View style={styles.ponto}>
-            <PontoNotificacao {...coresSvg} />
-          </View>
+      {itens.map((item, i) => (
+        <View key={item} style={styles.linhaPasso}>
+          <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
+            {i + 1}.
+          </Texto>
+          <Texto estilo="Texto/Pequeno" style={styles.flex}>
+            {item}
+          </Texto>
         </View>
-        <Texto estilo="Legenda/Pequena" cor={cores.text.link}>
-          {texto.toque}
-        </Texto>
-      </View>
-      <View style={[styles.alternar, { borderColor: cores.vidro.borda }]}>
-        <Texto estilo="Texto/Botões e rótulos" style={styles.flex}>
-          {opcao}
-        </Texto>
-        <SwitchLigado {...coresSvg} />
-      </View>
-      <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-        {nota} {texto.voltar}
-      </Texto>
-    </>
-  );
-}
-
-/**
- * Android 13+ com APK de fora da loja: o Acesso de uso aparece cinza ("configuração restrita").
- * Libera em Informações do app → ⋮ (canto de cima) → "Permitir configurações restritas".
- */
-function Restritas() {
-  const { cores } = useTema();
-  const { idioma } = useIdioma();
-  const texto = TEXTOS[idioma];
-  const coresSvg = useCoresSvg();
-  return (
-    <>
-      <Texto estilo="Texto/Pequeno">
-        {texto.restritas}
-      </Texto>
-      <View style={styles.linha}>
-        <View style={styles.seta}>
-          <SetaVoltar {...coresSvg} />
-        </View>
-        <Texto estilo="Texto/Médio" style={styles.flex}>
-          {texto.infoApp}
-        </Texto>
-        <View style={styles.comPonto}>
-          <Texto estilo="Títulos/Pequeno">⋮</Texto>
-          <View style={styles.ponto}>
-            <PontoNotificacao {...coresSvg} />
-          </View>
-        </View>
-      </View>
-      <View style={[styles.alternar, { borderColor: cores.vidro.borda }]}>
-        <Texto estilo="Texto/Botões e rótulos" style={styles.flex}>
-          {texto.permitirRestritas}
-        </Texto>
-      </View>
-      <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-        {texto.instrucoes}
-      </Texto>
+      ))}
     </>
   );
 }
@@ -334,36 +270,6 @@ function LinkBloqueio() {
         {TEXTOS[idioma].bloqueio}
       </Texto>
     </Pressable>
-  );
-}
-
-/** O aviso do próprio Android (Android 13+) para notificações. */
-function AvisoDoSistema() {
-  const { cores } = useTema();
-  const { idioma } = useIdioma();
-  const texto = TEXTOS[idioma];
-  return (
-    <>
-      <Texto estilo="Texto/Pequeno">{texto.aviso}</Texto>
-      <View style={[styles.alternar, { borderColor: cores.vidro.borda, justifyContent: 'center' }]}>
-        <Texto estilo="Texto/Botões e rótulos">{texto.permitir}</Texto>
-      </View>
-      <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary}>
-        {texto.notaAviso}
-      </Texto>
-    </>
-  );
-}
-
-function Voltar({ rotulo }: { rotulo: string }) {
-  const coresSvg = useCoresSvg();
-  return (
-    <View style={styles.linha}>
-      <View style={styles.seta}>
-        <SetaVoltar {...coresSvg} />
-      </View>
-      <Texto estilo="Texto/Médio">{rotulo}</Texto>
-    </View>
   );
 }
 
@@ -384,17 +290,5 @@ const styles = StyleSheet.create({
     gap: space[16],
   },
   linha: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
-  ponto: { position: 'absolute', right: -9, top: 2 },
-  seta: { width: 6, height: 12, alignItems: 'center', justifyContent: 'center' },
-  item: { paddingHorizontal: space[12], gap: space[4] },
-  comPonto: { alignSelf: 'flex-start' },
-  alternar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: space[12],
-    borderWidth: borderWidth.thin,
-    borderRadius: radius.full,
-    gap: space[8],
-  },
+  linhaPasso: { flexDirection: 'row', gap: space[8] },
 });

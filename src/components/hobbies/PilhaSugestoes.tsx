@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, PanResponder, Platform, StyleSheet, View } from 'react-native';
 
+import { gravarEstado, lerEstado } from '@/data/banco';
 import type { Atividade as Sugestao } from '@/data/catalogo';
 import { borderWidth, easing, radius, spaceFixo as space, useTema } from '@/theme';
 
@@ -15,6 +16,8 @@ const curva = Easing.bezier(...easing.standard);
 const H = ALTURA_CARD_SUGESTAO;
 /** Quanto arrastar (px) para decidir. No Figma, o card a -5° está ~91 px para o lado. */
 const LIMIAR = 96;
+/** Já mostrou a dica de arrastar (o balanço do primeiro card)? */
+const CHAVE_DICA_SWIPE = 'consi:hobbies:dica-swipe:v1';
 const GIRO_MAX = 5;
 const DURACAO_SAIDA = 460;
 /** As cartas de trás: 366 e 348 px de largura (de 386), descendo 20 e 32 px abaixo da da frente. */
@@ -86,6 +89,29 @@ export function PilhaSugestoes({
       setSaindo(null);
     });
   };
+
+  // Affordance: na primeira vez que a pilha aparece, o card da frente balança para os lados,
+  // mostrando que dá para arrastar. Só uma vez (fica gravado).
+  const temFrente = !!frente;
+  useEffect(() => {
+    if (!temFrente) return;
+    let vivo = true;
+    let animacao: Animated.CompositeAnimation | null = null;
+    lerEstado(CHAVE_DICA_SWIPE)
+      .then((visto) => {
+        if (!vivo || visto) return;
+        gravarEstado(CHAVE_DICA_SWIPE, '1').catch(() => {});
+        const ida = (x: number, ms: number) =>
+          Animated.timing(pan, { toValue: x, duration: ms, easing: Easing.inOut(Easing.quad), useNativeDriver: nativo });
+        animacao = Animated.sequence([Animated.delay(900), ida(56, 380), ida(-56, 520), ida(0, 380)]);
+        animacao.start();
+      })
+      .catch(() => {});
+    return () => {
+      vivo = false;
+      animacao?.stop();
+    };
+  }, [temFrente, pan]);
 
   useLayoutEffect(() => {
     const vivo = vivoRef.current;

@@ -17,7 +17,7 @@ import {
 } from '@/components/onboarding/assets';
 import { IconeApp } from '@/components/IconeApp';
 import { appsParaOnboarding, comAppsDoAparelho, lerUsoRecente, useApps, type AppInfo } from '@/data/apps';
-import { appsQueIncomodam, definirAcompanhados } from '@/data/gruposHome';
+import { gruposDoOnboarding } from '@/data/gruposHome';
 import { useOnboarding, type CaixaDeApp } from '@/data/onboarding';
 import { useIdioma } from '@/i18n';
 import type { Idioma } from '@/i18n';
@@ -35,6 +35,9 @@ import { easing, gap, primitivas, radius, spaceFixo as space, useCoresSvg, useTe
  */
 const MINIMO_APPS = 3;
 const nativo = Platform.OS !== 'web';
+/** Caixa para onde o app da demonstração finge ir. */
+const CAIXA_DEMO: CaixaDeApp = 'automatico';
+
 const TEXTOS: Record<Idioma, { titulo: string; aparelho: string; exemplos: string; arraste: string; caixas: Record<CaixaDeApp, string> }> = {
   'pt-BR': {
     titulo: 'Quais apps mais te incomodam?',
@@ -207,8 +210,8 @@ export default function E1Aplicativos() {
 
   const seguir = () => {
     atualizar({ apps: { ...classificacao.current } });
-    // Os apps que incomodam passam a ser acompanhados (entram no Livre, que pausa).
-    definirAcompanhados(appsQueIncomodam(classificacao.current));
+    // Cada app vai para o grupo da caixa: Cuidar tempo, Apenas pausar ou Não interromper.
+    gruposDoOnboarding(classificacao.current);
     transicao.sair(() => router.push('/onboarding/compromisso'));
   };
 
@@ -238,6 +241,11 @@ export default function E1Aplicativos() {
                 caixaNoPonto={caixaNoPonto}
                 aoPassarSobre={setSobre}
                 aoSoltar={(caixa) => soltarNaCaixa(a.id, caixa)}
+                demo={APPS.indexOf(a) === 0 && !soltos.length}
+                alvoDemo={() => {
+                  medirCaixas();
+                  return retangulos.current[CAIXA_DEMO] ?? null;
+                }}
               />
             ))
           : null}
@@ -289,7 +297,12 @@ function AppArrastavel({
   caixaNoPonto,
   aoPassarSobre,
   aoSoltar,
+  demo = false,
+  alvoDemo,
 }: {
+  /** O primeiro app finge ir até uma caixa e volta, mostrando o gesto (affordance). */
+  demo?: boolean;
+  alvoDemo?: () => Retangulo | null;
   app: App;
   lado: number;
   left: number;
@@ -305,6 +318,52 @@ function AppArrastavel({
   const [escala] = useState(() => new Animated.Value(1));
   const [entrada] = useState(() => new Animated.Value(0));
   const [arrastando, setArrastando] = useState(false);
+  const refApp = useRef<Medivel | null>(null);
+  const tocou = useRef(false);
+
+  // Demonstração: depois de entrar, o app "vai" quase até a caixa do meio, a caixa acende, e ele
+  // volta. Para assim que a pessoa toca em qualquer app (ou já soltou um).
+  useEffect(() => {
+    if (!demo) return;
+    let animacao: Animated.CompositeAnimation | null = null;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    timers.push(
+      setTimeout(() => {
+        alvoDemo?.(); // mede as caixas (a resposta chega depois)
+        timers.push(
+          setTimeout(() => {
+            const alvo = alvoDemo?.();
+            if (!alvo || tocou.current) return;
+            refApp.current?.measureInWindow((x, y, w, h) => {
+              if (tocou.current) return;
+              const dx = (alvo.x + alvo.w / 2 - (x + w / 2)) * 0.8;
+              const dy = (alvo.y + alvo.h / 2 - (y + h / 2)) * 0.8;
+              const curva = Easing.inOut(Easing.quad);
+              animacao = Animated.sequence([
+                Animated.parallel([
+                  Animated.spring(escala, { toValue: 1.1, useNativeDriver: false }),
+                  Animated.timing(pos, { toValue: { x: dx, y: dy }, duration: 900, easing: curva, useNativeDriver: false }),
+                ]),
+                Animated.delay(450),
+                Animated.parallel([
+                  Animated.timing(pos, { toValue: { x: 0, y: 0 }, duration: 700, easing: curva, useNativeDriver: false }),
+                  Animated.spring(escala, { toValue: 1, useNativeDriver: false }),
+                ]),
+              ]);
+              timers.push(setTimeout(() => !tocou.current && aoPassarSobre(CAIXA_DEMO), 700));
+              timers.push(setTimeout(() => !tocou.current && aoPassarSobre(null), 1400));
+              animacao.start();
+            });
+          }, 200),
+        );
+      }, atraso + 1200),
+    );
+    return () => {
+      timers.forEach(clearTimeout);
+      animacao?.stop();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demo]);
 
   // entra com um pequeno "pop"
   useEffect(() => {
@@ -315,11 +374,16 @@ function AppArrastavel({
 
   const gesto = useMemo(
     () =>
+      // O PanResponder só lê os refs nos próprios eventos (fora do render).
+      // eslint-disable-next-line react-hooks/refs
       PanResponder.create({
         onStartShouldSetPanResponder: () => true,
         onMoveShouldSetPanResponder: () => true,
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: () => {
+          tocou.current = true;
+          pos.stopAnimation();
+          pos.setValue({ x: 0, y: 0 });
           aoComecar();
           setArrastando(true);
           Animated.spring(escala, { toValue: 1.1, useNativeDriver: false }).start();
@@ -352,6 +416,9 @@ function AppArrastavel({
 
   return (
     <Animated.View
+      ref={(v: unknown) => {
+        refApp.current = v as Medivel | null;
+      }}
       {...gesto.panHandlers}
       accessible
       accessibilityRole="adjustable"

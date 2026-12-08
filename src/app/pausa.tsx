@@ -43,6 +43,8 @@ import {
   regraDaPausa,
   registrarDesfecho,
   registrarResistencia,
+  useBloqueio,
+  useTemposFixos,
 } from '@/data/pausa';
 import type { DesfechoPausa } from '@/data/banco';
 import { registrar } from '@/data/piloto';
@@ -98,6 +100,9 @@ export default function Pausa() {
   const doVigia = params.origem === 'vigia' && !!params.app;
   const grupos = useGrupos();
   const { grupo } = regraDaPausa(grupos, params);
+  const temposFixos = useTemposFixos();
+  const nomeApp = (params.app && appPorId(params.app)?.nome) || t('pausa.esseApp');
+  const bloqueio = useBloqueio();
   // "Frases filosóficas": uma frase sorteada por pausa (do período do grupo), no lugar da
   // mensagem. Depende do período porque os grupos gravados chegam depois da primeira renderização.
   const periodo = grupo.periodoFilosofico ?? null;
@@ -196,7 +201,10 @@ export default function Pausa() {
     }
     else router.back();
   };
-  const continuar = () => (perguntaTempoNoApp(grupo) ? setEtapa('tempo') : irParaOApp(0));
+  // Com um tempo fixo para o app (Ajustes → Grupos de aplicativos), não pergunta: já abre por ele.
+  const tempoFixo = params.app ? temposFixos[params.app] : undefined;
+  const continuar = () =>
+    tempoFixo ? irParaOApp(tempoFixo) : perguntaTempoNoApp(grupo) ? setEtapa('tempo') : irParaOApp(0);
   // "Diário" abre direto um novo momento (escolher a emoção e escrever) por cima da pausa: o voltar
   // do sistema volta para a pausa, que segue guardando o app (issue #33).
   // Com o aviso de abertura excessiva, o momento já começa com o app como contexto.
@@ -478,6 +486,12 @@ export default function Pausa() {
                   icone={(cor) => <Icone nome="rosto-positivo" cor={cor} />}
                   onPress={naoAbro}
                 />
+                {/* explica o bloqueio antes da escolha, para ele não pegar ninguém de surpresa */}
+                {doVigia && bloqueio.ligado ? (
+                  <Texto estilo="Legenda/Pequena" cor={cores.text.secondary} style={styles.textoCentro}>
+                    {t('pausa.explicaBloqueio', { app: nomeApp, n: bloqueio.minutos })}
+                  </Texto>
+                ) : null}
                 {botaoTimer}
               </View>
               <View style={styles.dupla}>
@@ -539,7 +553,7 @@ export default function Pausa() {
               <View style={styles.pilha}>
                 {/* a contagem só começa quando a tela já apareceu inteira */}
                 <BotaoContagem inicio={apareceu} onPress={explorarEmocao} onFim={sumir} />
-                <Botao rotulo={t('pausa.sair')} estilo="secundario" apagado onPress={sumir} />
+                <Botao rotulo={t('pausa.naoQueroUsar', { app: nomeApp })} estilo="secundario" apagado onPress={sumir} />
               </View>
             )
           }
@@ -561,7 +575,7 @@ export default function Pausa() {
       {etapa === 'tempo' ? (
         <View style={[styles.cheia, { paddingTop: top, paddingBottom: bottom }]}>
           {/* escolher um tempo segue para o app (aberta por dentro do Consi, só fecha a pausa); Sair volta para a Home */}
-          <TempoNoApp onEscolher={irParaOApp} onSair={sumir} />
+          <TempoNoApp app={nomeApp} onEscolher={irParaOApp} onSair={sumir} />
         </View>
       ) : null}
 
