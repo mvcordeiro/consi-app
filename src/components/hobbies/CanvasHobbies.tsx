@@ -26,12 +26,12 @@ const nativo = Platform.OS !== 'web';
 const TAMANHO = 92;
 /**
  * Espaçamento da espiral (filotaxia) dentro de cada grupo. Mais apertado que antes (pedido da
- * pessoa, 2026-11-21 e issue #5): bolhas vizinhas ficam a ~100 px, só um respiro entre as de 92 px.
+ * pessoa, 2026-11-21, issue #5 e testes 2.1): bolhas vizinhas ficam a ~95 px, só um respiro entre as de 92 px.
  */
-const PASSO_ESPIRAL = 58;
+const PASSO_ESPIRAL = 52;
 const ANGULO_DOURADO = (137.508 * Math.PI) / 180;
 /** Respiro entre dois grupos vizinhos, além das bolhas (issue #5: itens mais agrupados). */
-const RESPIRO_GRUPOS = 40;
+const RESPIRO_GRUPOS = 16;
 /** Resistência ao passar do limite arrastando (0 = parede, 1 = sem limite). */
 const ELASTICO = 0.3;
 /** Quanto a inércia do arraste "anda" (ms de velocidade) antes de parar dentro dos limites. */
@@ -129,6 +129,8 @@ type Props = {
   destaques?: HobbyId[];
   /** Ids que combinam com a busca: os outros ficam apagados e o canvas vai até o primeiro. */
   busca?: HobbyId[] | null;
+  /** Zoom com que o canvas abre (<1 mostra bolhas cortadas nas bordas: convite a explorar). */
+  zoomInicial?: number;
 };
 
 /**
@@ -137,19 +139,19 @@ type Props = {
  * afastando com dois (pinça, ancorada entre os dedos). As bolhas perto do centro da tela ficam
  * maiores e as das bordas encolhem e somem um pouco, como um mapa que respira.
  */
-export function CanvasHobbies({ selecionados, onAlternar, jaTem = [], destaques = [], busca }: Props) {
+export function CanvasHobbies({ selecionados, onAlternar, jaTem = [], destaques = [], busca, zoomInicial = 1 }: Props) {
   const { cores } = useTema();
   const { idioma, t } = useIdioma();
   const [tela, setTela] = useState<{ w: number; h: number } | null>(null);
   const [desloc] = useState(() => new Animated.ValueXY({ x: 0, y: 0 }));
-  const [escala] = useState(() => new Animated.Value(1));
+  const [escala] = useState(() => new Animated.Value(zoomInicial));
   const area = useRef<{ measureInWindow: (cb: (x: number, y: number) => void) => void } | null>(null);
   const chaveDestaques = destaques.join(',');
   // Hobbies criados pela pessoa entram no canvas (grupo "Criados por você").
   const criados = useHobbiesPersonalizados().length;
   // eslint-disable-next-line react-hooks/exhaustive-deps -- recalcula só quando a lista muda
   const layout = useMemo(() => montarLayout(destaques, idioma, t('hobbies.inicioCanvas')), [chaveDestaques, criados, idioma, t]);
-  const vivo = useRef({ tela, layout, atual: { x: 0, y: 0 }, escala: 1, origem: { x: 0, y: 0 } });
+  const vivo = useRef({ tela, layout, atual: { x: 0, y: 0 }, escala: zoomInicial, origem: { x: 0, y: 0 } });
   useEffect(() => {
     const id = desloc.addListener((v) => {
       vivo.current.atual = v;

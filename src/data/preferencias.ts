@@ -57,12 +57,15 @@ export type Preferencias = {
 };
 
 export const NOMES_SECOES: Record<SecaoHome, string> = {
-  drops: 'Drops',
+  drops: 'Drops de hobbies',
   grupos: 'Seus aplicativos',
   semana: 'Sua semana',
 };
 
-const SECOES: SecaoHome[] = ['drops', 'grupos', 'semana'];
+/** "Seus aplicativos" vem antes dos drops (testes 2.1). */
+const SECOES: SecaoHome[] = ['grupos', 'drops', 'semana'];
+/** A ordem padrão antiga: quem nunca mexeu nela passa para a nova. */
+const ORDEM_ANTIGA: SecaoHome[] = ['drops', 'grupos', 'semana'];
 
 const PADRAO: Preferencias = {
   idioma: 'sistema',
@@ -106,6 +109,10 @@ function normalizar(dado: unknown): Preferencias {
     }
   }
   for (const id of SECOES) if (!vistas.has(id)) secoesHome.push({ id, visivel: true });
+  if (secoesHome.every((s, i) => s.id === ORDEM_ANTIGA[i])) {
+    const [drops, grupos] = secoesHome;
+    secoesHome.splice(0, 2, grupos, drops);
+  }
   const nomesEmocoes = normalizarNomes(d.nomesEmocoes);
   const genero = normalizarGenero(d.genero);
   return { idioma, aparencia, movimento, vibracao, tamanhoTexto, abaInicial, iconePorEmocao, secoesHome, nomesEmocoes, genero };

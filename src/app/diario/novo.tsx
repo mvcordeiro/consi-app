@@ -1,6 +1,6 @@
 import { apagarEstado, gravarEstado, lerEstado } from '@/data/banco';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   BackHandler,
@@ -17,7 +17,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FundoGranulado } from '@/components/fundo/FundoGranulado';
-import { Botao, CampoTexto, Folha, Icone, ItemFolha, Texto, useAviso } from '@/components';
+import { Botao, Folha, Icone, ItemFolha, Texto, useAviso } from '@/components';
 import { Fechar } from '@/components/diario/assets';
 import { GravandoAudio, PlayerAudio, useGravador } from '@/components/diario/Audio';
 import { CampoMomento } from '@/components/diario/CampoMomento';
@@ -29,15 +29,10 @@ import {
   adicionarMomento,
   atualizarMomento,
   carregarMomentos,
-  chaveMarcador,
   dataDaChave,
   diasAtras,
   hora,
-  MARCADORES_SUGERIDOS,
-  marcadoresUnicos,
-  nomeMarcador,
   momentoPorEm,
-  useMomentos,
   type Anexo,
   type Destaque,
   type Marcador,
@@ -92,23 +87,9 @@ export default function NovoMomento() {
   const [texto, setTexto] = useState(existente?.texto ?? '');
   const [destaques, setDestaques] = useState<Destaque[]>(existente?.destaques ?? []);
   const [anexos, setAnexos] = useState<Anexo[]>(existente?.anexos ?? []);
-  // Marcadores (etiquetas): onde ou com quem a pessoa estava; os já usados aparecem como sugestão.
-  const [marcadores, setMarcadores] = useState<Marcador[]>(existente?.marcadores ?? []);
-  const [folhaMarcadores, setFolhaMarcadores] = useState(false);
-  const [novoMarcador, setNovoMarcador] = useState('');
-  const todos = useMomentos();
-  const sugestoesMarcador = useMemo(
-    () => marcadoresUnicos([...todos.flatMap((m) => m.marcadores ?? []), ...MARCADORES_SUGERIDOS]),
-    [todos],
-  );
-  const alternarMarcador = (m: Marcador) =>
-    setMarcadores((l) => l.some((x) => chaveMarcador(x) === chaveMarcador(m))
-      ? l.filter((x) => chaveMarcador(x) !== chaveMarcador(m)) : [...l, m]);
-  const criarMarcador = () => {
-    const m = novoMarcador.trim();
-    if (m && !marcadores.includes(m)) setMarcadores((l) => [...l, m]);
-    setNovoMarcador('');
-  };
+  // Marcadores: a opção saiu (testes 2.1, mais confundia que ajudava). Os já gravados num
+  // momento continuam nele ao editar.
+  const [marcadores] = useState<Marcador[]>(existente?.marcadores ?? []);
   const [escrevendo, setEscrevendo] = useState(false);
   const [versaoSalva, setVersaoSalva] = useState('');
   const [folhaFoto, setFolhaFoto] = useState(false);
@@ -422,73 +403,12 @@ export default function NovoMomento() {
           </View>
         ) : (
           <View style={styles.rodape}>
-            {/* Marcadores: os escolhidos (toque tira) e o "+ marcador", que abre as sugestões */}
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.marcadores}>
-              {marcadores.map((m) => (
-                <Pressable
-                  key={chaveMarcador(m)}
-                  onPress={() => alternarMarcador(m)}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('diario.tirarMarcador', { marcador: nomeMarcador(m, idioma) })}
-                  style={[styles.chip, { backgroundColor: cores.bg.selected }]}
-                >
-                  <Texto estilo="Texto/Botões e rótulos">{nomeMarcador(m, idioma)}  ×</Texto>
-                </Pressable>
-              ))}
-              <Pressable
-                onPress={() => setFolhaMarcadores(true)}
-                accessibilityRole="button"
-                style={[styles.chip, { backgroundColor: cores.vidro.base, borderColor: cores.vidro.borda, borderWidth: StyleSheet.hairlineWidth }]}
-              >
-                <Texto estilo="Texto/Botões e rótulos">{t('diario.maisMarcador')}</Texto>
-              </Pressable>
-            </ScrollView>
             <Botao rotulo={t('diario.guardar')} disabled={!emocao && !temConteudo} onPress={() => guardar()} />
           </View>
         )}
       </KeyboardAvoidingView>
 
       {aviso}
-
-      <Folha
-        visivel={folhaMarcadores}
-        onFechar={() => setFolhaMarcadores(false)}
-        titulo={t('diario.marcadores')}
-        descricao={t('diario.marcadoresDescricao')}
-      >
-        <View style={styles.sugestoes}>
-          {marcadoresUnicos([...marcadores, ...sugestoesMarcador]).map((m) => {
-            const ativo = marcadores.some((x) => chaveMarcador(x) === chaveMarcador(m));
-            return (
-              <Pressable
-                key={chaveMarcador(m)}
-                onPress={() => alternarMarcador(m)}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: ativo }}
-                style={[
-                  styles.chip,
-                  { backgroundColor: ativo ? cores.bg.selected : cores.vidro.base, borderColor: ativo ? cores.vidro.borda : 'transparent' },
-                ]}
-              >
-                <Texto estilo="Texto/Botões e rótulos">{nomeMarcador(m, idioma)}</Texto>
-              </Pressable>
-            );
-          })}
-        </View>
-        <CampoTexto
-          value={novoMarcador}
-          onChangeText={setNovoMarcador}
-          onSubmitEditing={criarMarcador}
-          placeholder={t('diario.criarMarcador')}
-          acessibilidade={t('diario.criarMarcador')}
-          returnKeyType="done"
-          maxLength={24}
-        />
-        <Botao rotulo={t('diario.pronto')} onPress={() => {
-          criarMarcador();
-          setFolhaMarcadores(false);
-        }} />
-      </Folha>
 
       <Folha visivel={folhaFoto} onFechar={() => setFolhaFoto(false)} titulo={t('diario.adicionarFoto')}>
         <View>

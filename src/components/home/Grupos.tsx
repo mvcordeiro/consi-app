@@ -14,7 +14,9 @@ type Props = {
   onAbrir: (g: GrupoHome) => void;
   onCriar: () => void;
   /** Engrenagem: escolher quais hobbies aparecem como grupos. */
-  onAjustes: () => void;
+  onAjustes?: () => void;
+  /** Em Ajustes: sem o título "Seus aplicativos" e a engrenagem, e com os grupos ocultos da Home. */
+  semCabecalho?: boolean;
 };
 
 /**
@@ -24,14 +26,15 @@ type Props = {
  * pares vão em pares de meios (0.5fr); nas ímpares, o primeiro ocupa a linha inteira.
  * "Criar grupo" fica sempre por último.
  */
-export function Grupos({ onAbrir, onCriar, onAjustes }: Props) {
+export function Grupos({ onAbrir, onCriar, onAjustes, semCabecalho = false }: Props) {
   const { idioma } = useIdioma();
   // O "Livre" só aparece quando tem apps (os acompanhados que não estão em nenhum grupo).
-  const grupos = useGrupos().filter((g) => !g.oculto && !(g.id === ID_LIVRE && !g.apps.length));
+  const grupos = useGrupos().filter((g) => (semCabecalho || !g.oculto) && !(g.id === ID_LIVRE && !g.apps.length));
   const linhas = linhasDaGrade(grupos);
 
   return (
     <View style={styles.secao}>
+      {semCabecalho ? null : (
       <View style={styles.cabecalho}>
         <View style={styles.tituloLinha}>
           <Texto estilo="Títulos/Médio" style={styles.flex}>
@@ -48,6 +51,7 @@ export function Grupos({ onAbrir, onCriar, onAjustes }: Props) {
           </Pressable>
         </View>
       </View>
+      )}
       <View style={styles.grade}>
         {linhas.map((linha) =>
           linha.tipo === 'inteiro' ? (

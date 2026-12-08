@@ -88,12 +88,23 @@ function Diario() {
   const abrirNovo = (params: Record<string, string> = {}) => router.push({ pathname: '/diario/novo', params });
   // A "Página de hoje" com a pergunta do dia: no topo da lista e da linha do tempo.
   const pergunta = perguntaDeHoje(prefs, idioma);
+  // Título e propósito explícitos: nos testes, nem todo mundo percebia que esta aba é o Diário.
   const paginaDeHoje = (
-    <PaginaDeHoje
-      pergunta={pergunta}
-      onTrocarPergunta={() => mudarPrefs({ pergunta: proximaPergunta(prefs) })}
-      onNovo={abrirNovo}
-    />
+    <View style={styles.inicio}>
+      <View style={styles.cabecalho}>
+        <Texto estilo="Títulos/Grande" accessibilityRole="header">
+          {t('diario.titulo')}
+        </Texto>
+        <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
+          {t('diario.proposito')}
+        </Texto>
+      </View>
+      <PaginaDeHoje
+        pergunta={pergunta}
+        onTrocarPergunta={() => mudarPrefs({ pergunta: proximaPergunta(prefs) })}
+        onNovo={abrirNovo}
+      />
+    </View>
   );
 
   return (
@@ -350,6 +361,8 @@ function Indice({
 
 const styles = StyleSheet.create({
   tela: { flex: 1 },
+  inicio: { gap: space[24] },
+  cabecalho: { gap: space[8] },
   flex: { flex: 1 },
   margem: { paddingHorizontal: space[24] },
   topo: { paddingTop: space[12], gap: 18, marginBottom: 25 },

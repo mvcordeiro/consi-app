@@ -6,7 +6,9 @@
  *   escolhe quanto tempo vai passar no app (1–30 min).
  * - Cuidar tempo: abre sem pausa, mas notifica a cada X minutos; ignorar a notificação ou só
  *   reinicia o timer, ou leva para a mesma pausa do "Apenas pausar".
- * O grupo "Livre" é fixo (pode ser editado, não apagado) e reúne os apps sem grupo.
+ * Não há mais grupo "Livre": no onboarding, cada caixa vira um grupo com a regra dela
+ * ("Me perco no tempo" → Cuidar tempo, "Abro no automático" → Apenas pausar,
+ * "Não me incomoda" → Não interromper). Quem tinha o Livre gravado ganha um grupo comum no lugar.
  * Os apps "acompanhados" são os que a pessoa escolheu (no onboarding ou ao montar um grupo);
  * os outros apps do aparelho ficam de fora e nunca são pausados. No APK Android, o vigia
  * nativo aplica as regras (ver vigia.ts).
@@ -168,6 +170,7 @@ export const CATEGORIAS_ICONES: { nome: string; icones: NomeIcone[] }[] = [
   },
 ];
 
+/** Id do antigo grupo "Livre" (só para migrar dados gravados; o grupo não existe mais). */
 export const ID_LIVRE = 'livre';
 
 /** Valores de um grupo novo. */
@@ -183,10 +186,23 @@ export const grupoNovo = (): Grupo => ({
   apps: [],
 });
 
-const livre: Grupo = { ...grupoNovo(), id: ID_LIVRE, nome: 'Livre', icone: 'repetir', modo: 'apenas-pausar' };
+/** O grupo de cada caixa do onboarding (ids fixos, para não duplicar se a pessoa refizer). */
+const DA_CAIXA: Record<CaixaDeApp, { id: string; modo: Modo; icone: NomeIcone }> = {
+  'me-perco': { id: 'g-cuidar-tempo', modo: 'cuidar-tempo', icone: 'relogio' },
+  automatico: { id: 'g-apenas-pausar', modo: 'apenas-pausar', icone: 'repetir' },
+  'nao-incomoda': { id: 'g-nao-interromper', modo: 'nao-interromper', icone: 'rosto-positivo' },
+};
 
-/** Começa só com o "Livre": os outros grupos são criados pela pessoa. */
-const iniciais: Grupo[] = [livre];
+const grupoDoModo = (id: string, modo: Modo, icone: NomeIcone): Grupo => ({
+  ...grupoNovo(),
+  id,
+  nome: MODOS[modo].nome,
+  icone,
+  modo,
+});
+
+/** Começa vazio: os grupos vêm do onboarding ou são criados pela pessoa. */
+const iniciais: Grupo[] = [];
 /** Ids dos grupos de exemplo que as versões antigas gravavam (grupos novos usam `g…`). */
 const IDS_EXEMPLO = new Set(['musica', 'leitura', 'cinema']);
 
@@ -209,11 +225,13 @@ function carregar() {
   Promise.all([lerEstado(CHAVE), lerEstado(CHAVE_ACOMPANHADOS), respostasSalvas(), carregarApps()])
     .then(([bruto, brutoAcompanhados, respostas]) => {
       if (brutoAcompanhados) acompanhados = JSON.parse(brutoAcompanhados) as string[];
-      else if (comAppsDoAparelho) acompanhados = appsQueIncomodam(respostas.apps);
+      else if (comAppsDoAparelho) acompanhados = Object.keys(respostas.apps);
       if (bruto) {
         const lido = (JSON.parse(bruto) as Grupo[]).filter((g) => !IDS_EXEMPLO.has(g.id));
-        // O "Livre" sempre existe e vem primeiro.
-        estado = [{ ...livre, ...lido.find((g) => g.id === ID_LIVRE) }, ...lido.filter((g) => g.id !== ID_LIVRE)];
+        estado = semLivre(lido);
+        if (lido.some((g) => g.id === ID_LIVRE)) gravarEstado(CHAVE, JSON.stringify(estado)).catch(() => {});
+      } else if (comAppsDoAparelho && Object.keys(respostas.apps).length) {
+        estado = gruposDaClassificacao([], respostas.apps);
       }
       if (comAppsDoAparelho) migrarExemplos();
       estado = [...estado];
@@ -240,6 +258,38 @@ function migrarExemplos() {
   gravarAcompanhados(trocar(acompanhados));
 }
 
+/**
+ * Migração (2.1): o "Livre" gravado vira um grupo comum com a mesma regra, levando os apps
+ * acompanhados que estavam fora dos grupos. Sem apps, ele só some.
+ */
+function semLivre(lido: Grupo[]): Grupo[] {
+  const antigo = lido.find((g) => g.id === ID_LIVRE);
+  const outros = lido.filter((g) => g.id !== ID_LIVRE);
+  if (!antigo) return outros;
+  const usados = new Set(outros.flatMap((g) => g.apps));
+  const soltos = acompanhados.filter((id) => !usados.has(id));
+  if (!soltos.length) return outros;
+  const nome = antigo.nome && antigo.nome !== 'Livre' ? antigo.nome : MODOS[antigo.modo].nome;
+  return [{ ...antigo, id: `g${Date.now().toString(36)}`, nome, apps: soltos }, ...outros];
+}
+
+/** Monta (ou completa) os grupos a partir das caixas do onboarding. */
+function gruposDaClassificacao(lista: Grupo[], classificacao: Record<string, CaixaDeApp>): Grupo[] {
+  let novo = [...lista];
+  for (const caixa of Object.keys(DA_CAIXA) as CaixaDeApp[]) {
+    const apps = Object.entries(classificacao).filter(([, c]) => c === caixa).map(([id]) => id);
+    if (!apps.length) continue;
+    const { id, modo, icone } = DA_CAIXA[caixa];
+    // um app fica em um grupo só
+    novo = novo.map((g) => ({ ...g, apps: g.apps.filter((a) => !apps.includes(a)) }));
+    const existente = novo.find((g) => g.id === id);
+    novo = existente
+      ? novo.map((g) => (g.id === id ? { ...g, apps: [...new Set([...g.apps, ...apps])] } : g))
+      : [...novo, { ...grupoDoModo(id, modo, icone), apps }];
+  }
+  return novo;
+}
+
 function gravar(novo: Grupo[]) {
   // Um app posto num grupo passa a ser acompanhado.
   const novos = novo.flatMap((g) => g.apps).filter((id) => !acompanhados.includes(id));
@@ -254,23 +304,16 @@ function gravarAcompanhados(ids: string[]) {
   gravarEstado(CHAVE_ACOMPANHADOS, JSON.stringify(ids)).catch(() => {});
 }
 
-/** Do onboarding: os apps nas caixas "Me perco no tempo" e "Abro no automático". */
-export const appsQueIncomodam = (classificacao: Record<string, CaixaDeApp>) =>
-  Object.entries(classificacao)
-    .filter(([, caixa]) => caixa !== 'nao-incomoda')
-    .map(([id]) => id);
-
 /**
- * Fim do "Quais apps mais te incomodam?": os apps que incomodam passam a ser acompanhados
- * (entram no "Livre", que pausa). Os que "não incomodam" ficam de fora.
+ * Fim do "Quais apps mais te incomodam?": cada app vai para o grupo da caixa em que foi solto
+ * (Cuidar tempo, Apenas pausar ou Não interromper) e passa a ser acompanhado.
  */
-export function definirAcompanhados(ids: string[]) {
-  gravarAcompanhados([...new Set(ids)]);
-  estado = [...estado];
-  avisar();
+export function gruposDoOnboarding(classificacao: Record<string, CaixaDeApp>) {
+  carregar();
+  gravar(gruposDaClassificacao(estado, classificacao));
 }
 
-/** Os ids dos apps acompanhados (em algum grupo ou no Livre). */
+/** Os ids dos apps acompanhados (em algum grupo). */
 export const appsAcompanhados = () => acompanhados;
 
 function assinar(f: () => void) {
@@ -279,17 +322,8 @@ function assinar(f: () => void) {
   return () => ouvintes.delete(f);
 }
 
-/** Os grupos com os apps do "Livre" calculados (os que não estão em nenhum outro grupo). */
-function comLivre(lista: Grupo[]): Grupo[] {
-  const usados = new Set(lista.filter((g) => g.id !== ID_LIVRE).flatMap((g) => g.apps));
-  const soltos = acompanhados.filter((id) => !usados.has(id));
-  return lista.map((g) => (g.id === ID_LIVRE ? { ...g, apps: soltos } : g));
-}
-
-let cache: { de: Grupo[]; valor: Grupo[] } | null = null;
 function retrato() {
-  if (cache?.de !== estado) cache = { de: estado, valor: comLivre(estado) };
-  return cache.valor;
+  return estado;
 }
 
 export function useGrupos() {
@@ -317,9 +351,10 @@ export function salvarGrupo(g: Grupo) {
   gravar(existe ? estado.map((x) => (x.id === g.id ? salvo : outros.find((o) => o.id === x.id)!)) : [...outros, salvo]);
 }
 
-/** Desfaz o agrupamento: o grupo some e os apps dele voltam para o Livre. */
+/** Desfaz o agrupamento: o grupo some e os apps dele deixam de ser acompanhados (sem pausa). */
 export function apagarGrupo(id: string) {
-  if (id === ID_LIVRE) return;
+  const saem = estado.find((g) => g.id === id)?.apps ?? [];
+  if (saem.length) gravarAcompanhados(acompanhados.filter((a) => !saem.includes(a)));
   gravar(estado.filter((g) => g.id !== id));
 }
 
@@ -342,7 +377,7 @@ export type LinhaGrade = { tipo: 'inteiro'; grupo: Grupo } | { tipo: 'metades'; 
  * Distribui os grupos em linhas:
  * - 1 ou 2 grupos: uma coluna só, cada grupo numa linha inteira (1fr);
  * - número par (4, 6…): pares de meios (0.5fr);
- * - número ímpar (3, 5…): o "Livre" ocupa a primeira linha inteira e o resto vai em pares.
+ * - número ímpar (3, 5…): o primeiro ocupa a primeira linha inteira e o resto vai em pares.
  */
 export function linhasDaGrade(grupos: Grupo[]): LinhaGrade[] {
   if (grupos.length <= 2) return grupos.map((grupo) => ({ tipo: 'inteiro', grupo }));

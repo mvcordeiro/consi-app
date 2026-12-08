@@ -14,6 +14,7 @@ import { useMovimentoReduzido } from '@/data/preferencias';
 /**
  * D5 · Resumo dos hobbies — "Leitura, música e escrita. Boas ideias para o tempo que sobrar."
  * Figma desenhado para 3 escolhas (triângulo). Com 2: lado a lado; com 1: no centro.
+ * Com 4 ou mais: as bolhas, menores, formam um círculo.
  *
  * Os dois anéis "respiram" (crescem e encolhem, um defasado do outro) e têm
  * tamanho proporcional ao grupo de bolhas do centro: mantêm a mesma folga do
@@ -39,10 +40,25 @@ const POSICOES: Record<number, { dx: number; dy: number }[]> = {
   ],
 };
 
+/** Tamanho da bolha: o do Figma até 3; menor quando há mais hobbies. */
+function tamanhoDaBolha(n: number) {
+  return n <= 3 ? TAMANHO : n <= 5 ? 84 : 72;
+}
+
+/** Posições das bolhas: as do Figma até 3; com mais, um círculo sem sobreposição. */
+function posicoes(n: number): { dx: number; dy: number }[] {
+  if (POSICOES[n]) return POSICOES[n];
+  const lado = tamanhoDaBolha(n) + space[8];
+  const raio = lado / 2 / Math.sin(Math.PI / n);
+  return Array.from({ length: n }, (_, i) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+    return { dx: Math.cos(a) * raio, dy: Math.sin(a) * raio };
+  });
+}
+
 /** Raio do grupo: do centro até a borda da bolha mais distante. */
 function raioDoGrupo(n: number) {
-  const pos = POSICOES[n] ?? POSICOES[1];
-  return Math.max(...pos.map((p) => Math.hypot(p.dx, p.dy))) + TAMANHO / 2;
+  return Math.max(...posicoes(n).map((p) => Math.hypot(p.dx, p.dy))) + tamanhoDaBolha(n) / 2;
 }
 
 export default function D5HobbiesResumo() {
@@ -65,12 +81,19 @@ export default function D5HobbiesResumo() {
       ? t('onboarding.hobbyResumoUm', { lista })
       : lista.length <= LIMITE_LISTA
         ? t('onboarding.hobbyResumoVarios', { lista })
-        : t(nomes.length === 2 ? 'onboarding.hobbyResumoDois' : 'onboarding.hobbyResumoTres');
+        : nomes.length === 2
+          ? t('onboarding.hobbyResumoDois')
+          : nomes.length === 3
+            ? t('onboarding.hobbyResumoTres')
+            : t('onboarding.hobbyResumoMuitos', { n: nomes.length });
   const subtitulo = t('onboarding.hobbiesResumoDesc');
   const tSub = fimDoTexto(titulo, 100);
   const tCirculos = fimDoTexto(subtitulo, tSub);
 
-  const grupo = raioDoGrupo(Math.max(1, escolhidos.length));
+  const n = Math.max(1, escolhidos.length);
+  const grupo = raioDoGrupo(n);
+  const tamanho = tamanhoDaBolha(n);
+  const lugares = posicoes(n);
   const limite = width / 2 - space[8];
   const raio2 = Math.min(grupo + FOLGA_ANEL_2, limite);
   const raio1 = Math.min(grupo + FOLGA_ANEL_1, raio2 - space[24]);
@@ -93,7 +116,7 @@ export default function D5HobbiesResumo() {
           <Anel raio={raio2} centro={centro} cor={cores.border.focus} atraso={0} />
           <Anel raio={raio1} centro={centro} cor={cores.border.focus} atraso={700} />
           {escolhidos.map((h, i) => {
-            const p = POSICOES[escolhidos.length][i];
+            const p = lugares[i];
             return (
               <Aparecer
                 key={h}
@@ -102,15 +125,15 @@ export default function D5HobbiesResumo() {
                 deslocamento={0}
                 style={{
                   position: 'absolute',
-                  left: centro + p.dx - TAMANHO / 2,
-                  top: centro + p.dy - TAMANHO / 2,
+                  left: centro + p.dx - tamanho / 2,
+                  top: centro + p.dy - tamanho / 2,
                 }}
               >
                 <Bolha
                   Icone={hobbies[h].IconeResumo}
                   rotulo={hobbyInfo(h, idioma).nome}
-                  tamanho={TAMANHO}
-                  larguraRotulo={88}
+                  tamanho={tamanho}
+                  larguraRotulo={tamanho - 15}
                   selecionada
                 />
               </Aparecer>

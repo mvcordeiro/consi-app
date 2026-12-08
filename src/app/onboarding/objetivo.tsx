@@ -78,8 +78,8 @@ export default function C1Objetivo() {
 }
 
 const styles = StyleSheet.create({
-  // combinado: o título desce um pouco em relação ao topo
-  cabecalho: { gap: gap.default, marginTop: gap.section },
+  // título na mesma altura das outras telas do onboarding
+  cabecalho: { gap: gap.default },
   // as opções ficam na metade de baixo, perto do polegar
   escolha: { flex: 1, justifyContent: 'center', gap: gap.loose, paddingBottom: space[24] },
   centro: { textAlign: 'center' },

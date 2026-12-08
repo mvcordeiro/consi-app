@@ -19,18 +19,21 @@ import {
   type ResistenciaGravada,
 } from './banco';
 import { DIAS_GUARDADOS, inicioDoDia } from './emocoes';
-import { appPorId, ID_LIVRE, type Grupo } from './gruposHome';
+import { appPorId, grupoNovo, type Grupo } from './gruposHome';
 
 /**
- * A regra que vale para a pausa: o grupo pedido, o do app ou, por fim, o "Livre".
+ * A regra que vale para a pausa: o grupo pedido, o do app ou, por fim, uma pausa padrão
+ * ("Apenas pausar"; o antigo grupo "Livre" não existe mais).
  * `grupos` vem de useGrupos(), para a tela acompanhar quando o armazenamento termina de carregar.
  */
+const GRUPO_PADRAO: Grupo = { ...grupoNovo(), id: 'padrao', modo: 'apenas-pausar' };
+
 export function regraDaPausa(grupos: Grupo[], params: { grupo?: string; app?: string }) {
   const app = params.app ? appPorId(params.app)?.nome : undefined;
   const grupo =
     grupos.find((g) => g.id === params.grupo) ??
     (params.app ? grupos.find((g) => g.apps.includes(params.app!)) : undefined) ??
-    grupos.find((g) => g.id === ID_LIVRE)!;
+    GRUPO_PADRAO;
   return { grupo, app };
 }
 
@@ -273,4 +276,49 @@ export function irParaInicioDoCelular(): boolean {
   } catch {
     return false;
   }
+}
+
+// ─── Tempo fixo por app ─────────────────────────────────────────────────────
+/**
+ * Em vez de escolher na roda a cada pausa, a pessoa pode deixar um tempo fixo para um app
+ * (Ajustes → Grupos de aplicativos → app). Com ele, "Continuar" já abre o app por esse tempo.
+ */
+const CHAVE_TEMPO_FIXO = 'consi:pausa:tempo-fixo:v1';
+export const TEMPOS_FIXOS = [1, 3, 5, 10, 15, 20, 30, 45, 60];
+let temposFixos: Record<string, number> | null = null;
+const ouvintesTempo = new Set<(t: Record<string, number>) => void>();
+
+export async function lerTemposFixos(): Promise<Record<string, number>> {
+  if (temposFixos) return temposFixos;
+  try {
+    const bruto = await lerEstado(CHAVE_TEMPO_FIXO);
+    temposFixos = bruto ? (JSON.parse(bruto) as Record<string, number>) : {};
+  } catch {
+    temposFixos = {};
+  }
+  return temposFixos;
+}
+
+/** Grava (ou, com `null`, tira) o tempo fixo de um app. */
+export async function gravarTempoFixo(app: string, minutos: number | null) {
+  const atual = { ...(await lerTemposFixos()) };
+  if (minutos && minutos > 0) atual[app] = Math.round(minutos);
+  else delete atual[app];
+  temposFixos = atual;
+  ouvintesTempo.forEach((f) => f(atual));
+  await gravarEstado(CHAVE_TEMPO_FIXO, JSON.stringify(atual)).catch(() => {});
+}
+
+export function useTemposFixos(): Record<string, number> {
+  const [t, setT] = useState<Record<string, number>>(temposFixos ?? {});
+  useEffect(() => {
+    let vivo = true;
+    lerTemposFixos().then((x) => vivo && setT(x));
+    ouvintesTempo.add(setT);
+    return () => {
+      vivo = false;
+      ouvintesTempo.delete(setT);
+    };
+  }, []);
+  return t;
 }

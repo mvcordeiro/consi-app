@@ -14,6 +14,7 @@ import {
 import { hobbyInfo } from '@/data/catalogo';
 import type { Emocao } from '@/data/emocoes';
 import { respostasSalvas } from '@/data/onboarding';
+import { useHomeRevelada } from '@/data/revelacaoHome';
 import { usePreferencias } from '@/data/preferencias';
 import { useIdioma } from '@/i18n';
 import { space } from '@/theme';
@@ -39,6 +40,8 @@ export default function Inicio() {
   const [alturaTela, setAlturaTela] = useState(height);
   const { imersivo, saida } = useModoImersivo();
   const { secoesHome } = usePreferencias();
+  // Nas primeiras aberturas, só "Seus aplicativos" abaixo da hero (ver revelacaoHome.ts).
+  const revelada = useHomeRevelada();
   const rolagem = useRef<{ scrollTo: (o: { y: number; animated: boolean }) => void } | null>(null);
 
   // Ao entrar no modo imersivo, volta para o alto: as emoções ocupam a primeira tela.
@@ -95,7 +98,7 @@ export default function Inicio() {
       </View>
       {/* Seções abaixo da hero: ordem e visibilidade vêm de Ajustes → Personalizar. */}
       {secoesHome
-        .filter((s) => s.visivel)
+        .filter((s) => s.visivel && (revelada || s.id === 'grupos'))
         .map(({ id }) => {
           switch (id) {
             case 'drops':

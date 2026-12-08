@@ -36,4 +36,5 @@ export const hobbies: Record<Hobby, ParaBolha> = Object.fromEntries(
   }),
 );
 
-export const MAX_HOBBIES = 3;
+/** Limite de hobbies no onboarding (antes eram 3; agora é só um teto para o resumo caber). */
+export const MAX_HOBBIES = 8;
