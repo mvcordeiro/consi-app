@@ -322,3 +322,29 @@ export function useTemposFixos(): Record<string, number> {
   }, []);
   return t;
 }
+
+// ─── Explicação do bloqueio ─────────────────────────────────────────────────
+/**
+ * O texto que explica o bloqueio embaixo de "Dessa vez não abro" só aparece na primeira pausa
+ * em que ele vale; depois fica gravado como visto e não volta.
+ */
+const CHAVE_EXPLICOU_BLOQUEIO = 'consi:pausa:explicou-bloqueio:v1';
+
+export function useExplicarBloqueio(vale: boolean): boolean {
+  const [mostrar, setMostrar] = useState(false);
+  useEffect(() => {
+    if (!vale) return;
+    let vivo = true;
+    lerEstado(CHAVE_EXPLICOU_BLOQUEIO)
+      .then((visto) => {
+        if (!vivo || visto) return;
+        setMostrar(true);
+        gravarEstado(CHAVE_EXPLICOU_BLOQUEIO, '1').catch(() => {});
+      })
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [vale]);
+  return mostrar;
+}

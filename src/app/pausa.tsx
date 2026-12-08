@@ -44,6 +44,7 @@ import {
   registrarDesfecho,
   registrarResistencia,
   useBloqueio,
+  useExplicarBloqueio,
   useTemposFixos,
 } from '@/data/pausa';
 import type { DesfechoPausa } from '@/data/banco';
@@ -103,6 +104,8 @@ export default function Pausa() {
   const temposFixos = useTemposFixos();
   const nomeApp = (params.app && appPorId(params.app)?.nome) || t('pausa.esseApp');
   const bloqueio = useBloqueio();
+  // A explicação do bloqueio só aparece na primeira pausa em que ele vale.
+  const explicarBloqueio = useExplicarBloqueio(doVigia && bloqueio.ligado);
   // "Frases filosóficas": uma frase sorteada por pausa (do período do grupo), no lugar da
   // mensagem. Depende do período porque os grupos gravados chegam depois da primeira renderização.
   const periodo = grupo.periodoFilosofico ?? null;
@@ -487,7 +490,7 @@ export default function Pausa() {
                   onPress={naoAbro}
                 />
                 {/* explica o bloqueio antes da escolha, para ele não pegar ninguém de surpresa */}
-                {doVigia && bloqueio.ligado ? (
+                {explicarBloqueio ? (
                   <Texto estilo="Legenda/Pequena" cor={cores.text.secondary} style={styles.textoCentro}>
                     {t('pausa.explicaBloqueio', { app: nomeApp, n: bloqueio.minutos })}
                   </Texto>
