@@ -2,7 +2,7 @@
   "expo": {
     "name": "Consi",
     "slug": "consi-app",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -19,7 +19,7 @@
     },
     "android": {
       "package": "com.consi.app",
-      "versionCode": 17,
+      "versionCode": 18,
       "adaptiveIcon": {
         "backgroundColor": "#182331",
         "foregroundImage": "./assets/android-icon-foreground.png",

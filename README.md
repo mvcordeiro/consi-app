@@ -8,9 +8,9 @@
 
 <br>
 
-<a href="https://github.com/mvcordeiro/consi-app/releases/latest" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Baixar_APK-Android-3FA66B?style=for-the-badge&logo=android&logoColor=white" alt="Baixar APK"></a>
-<a href="https://docs.google.com/forms/d/e/1FAIpQLSeHnQlF08s3gLX79otICOQE-sh-Ni8dyouAGYJfmrOq5tdLYQ/viewform" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Participar_do_piloto-formulário-4362E5?style=for-the-badge&logo=googleforms&logoColor=white" alt="Participar do piloto"></a>
-<a href="https://github.com/mvcordeiro/consi-app/issues/new/choose" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Sugerir_ideia-issues-FAAA27?style=for-the-badge&logo=github&logoColor=white" alt="Sugerir ideia"></a>
+<a href="https://github.com/mvcordeiro/consi-app/releases/latest" target="_blank" rel="noopener noreferrer"><img src="docs/img/botoes/baixar-apk.svg" alt="Baixar APK"></a>
+<a href="https://docs.google.com/forms/d/e/1FAIpQLSeHnQlF08s3gLX79otICOQE-sh-Ni8dyouAGYJfmrOq5tdLYQ/viewform" target="_blank" rel="noopener noreferrer"><img src="docs/img/botoes/participar-piloto.svg" alt="Participar do piloto"></a>
+<a href="https://github.com/mvcordeiro/consi-app/issues/new/choose" target="_blank" rel="noopener noreferrer"><img src="docs/img/botoes/sugerir-ideia.svg" alt="Sugerir ideia"></a>
 
 <img src="https://img.shields.io/badge/status-piloto-FAAA27?style=flat-square" alt="Status: piloto">
 <img src="https://img.shields.io/badge/plataforma-Android-3FA66B?style=flat-square&logo=android&logoColor=white" alt="Plataforma: Android">
@@ -159,7 +159,7 @@ O Consi ainda não está na Play Store, por isso o Android avisa que a fonte é 
 
 Depois de instalado, as mudanças nas telas chegam sozinhas: o app baixa a atualização ao abrir e ela vale a partir da próxima abertura. Algumas mudanças maiores pedem um APK novo, que sai na página de Releases.
 
-Quer ajudar no piloto? Use o app por alguns dias e responda ao <a href="https://docs.google.com/forms/d/e/1FAIpQLSeHnQlF08s3gLX79otICOQE-sh-Ni8dyouAGYJfmrOq5tdLYQ/viewform" target="_blank" rel="noopener noreferrer">formulário</a>. O botão em Ajustes → Sobre já abre o formulário com o seu código do piloto.
+Quer ajudar no piloto? Use o app por 2 dias e responda ao <a href="https://docs.google.com/forms/d/e/1FAIpQLSeHnQlF08s3gLX79otICOQE-sh-Ni8dyouAGYJfmrOq5tdLYQ/viewform" target="_blank" rel="noopener noreferrer">formulário</a>. Depois do segundo dia, o botão no rodapé de Ajustes abre o formulário já com o seu código do piloto.
 
 ## Rodar o projeto
 
@@ -220,7 +220,7 @@ plugins/          config plugin do ícone por emoção
 scripts/          scripts que geram ícones e widgets
 supabase/         migrations do banco da Comunidade e do piloto
 assets/           ícones, ilustrações e fontes
-docs/img/         imagens deste README (banner e painel de telas, claro/escuro e quente/frio)
+docs/img/         imagens deste README (banner, painel de telas e botões)
 ```
 
 ## Contribuir

@@ -121,6 +121,12 @@ export function RodaHobbies({
   const centroY = area.altura / 2;
   const esquerdaCirculo = area.largura - DENTRO_DA_TELA;
   const direitaCaixa = area.largura - esquerdaCirculo + ANTES_DO_CIRCULO;
+  // Largura do título: do começo da caixa até a margem esquerda da tela. No centro ele cresce
+  // (ESCALA_TITULO) a partir da direita, então a largura sem escala já desconta isso.
+  const larguraTitulo = Math.max(
+    0,
+    (area.largura - direitaCaixa - CAIXA.largura - space[16] - space[16]) / ESCALA_TITULO,
+  );
 
   return (
     <View
@@ -204,12 +210,20 @@ export function RodaHobbies({
                   {/* fora do centro, o título fica a 12 px do ícone; no centro, a 16 px da caixa */}
                   <Animated.View
                     style={{
+                      maxWidth: larguraTitulo,
                       opacity: perto(0.5, 1),
                       transform: [{ translateX: perto(21, 0) }, { scale: perto(1, ESCALA_TITULO) }],
                       transformOrigin: 'right center',
                     }}
                   >
-                    <Texto estilo="Títulos/Pequeno" numberOfLines={1}>
+                    <Texto
+                      estilo="Títulos/Pequeno"
+                      numberOfLines={3}
+                      // uma palavra mais larga que a coluna diminui um pouco em vez de partir no meio
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.75}
+                      style={styles.titulo}
+                    >
                       {info.nome}
                     </Texto>
                   </Animated.View>
@@ -250,6 +264,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   hobby: { position: 'absolute' },
+  titulo: { textAlign: 'right' },
   linha: { flexDirection: 'row', alignItems: 'center', gap: space[16] },
   caixa: { width: CAIXA.largura, height: CAIXA.altura, alignItems: 'center', justifyContent: 'center' },
   anel: { borderRadius: radius.full, borderWidth: borderWidth.thin },

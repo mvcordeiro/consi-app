@@ -462,7 +462,7 @@ type PropsEscolha = {
 };
 
 /**
- * As 7 emoções principais espalhadas e, ao segurar (ou tocar) uma delas, a variação dela, menor,
+ * As 7 emoções principais espalhadas e, ao selecionar uma delas (tocar, segurar ou arrastar), a variação dela, menor,
  * no alto à direita dela. Só uma variação fica aberta por vez. Ao arrastar uma, as vizinhas saem da frente.
  */
 export function EscolhaEmocoes({ lugares, opacidade, onSelecionar, onSoltar, selecionada, ...comum }: PropsEscolha) {
@@ -519,7 +519,11 @@ export function EscolhaEmocoes({ lugares, opacidade, onSelecionar, onSoltar, sel
             lugar={lugar}
             selecionada={selecionada === e.id}
             opacidade={aberta && aberta !== e.id ? opacidade * 0.6 : opacidade}
-            onSelecionar={() => onSelecionar(e.id)}
+            // Selecionar a principal (tocar ou começar a arrastar) já abre a variação dela.
+            onSelecionar={() => {
+              onSelecionar(e.id);
+              if (v) setAberta(e.id);
+            }}
             onSoltarNaCabeca={() => onSoltar(e)}
             onSegurar={v ? () => setAberta(e.id) : undefined}
             nomeVariacao={v ? nomeDaEmocaoNoIdioma(v, idioma) : undefined}

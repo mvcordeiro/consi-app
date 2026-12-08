@@ -1,7 +1,7 @@
 import { Redirect, router, Tabs, useSegments } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 
-import { BarraNavegacao, ModoImersivoProvider, useModoImersivo } from '@/components';
+import { AreaComBarra, ModoImersivoProvider, PonteBarra, useModoImersivo } from '@/components';
 import { GestoAbas } from '@/components/GestoAbas';
 import { onboardingConcluido } from '@/data/onboarding';
 import {
@@ -48,27 +48,28 @@ export default function LayoutAbas() {
 
   return (
     <ModoImersivoProvider>
-      <ComGesto>
-        <Tabs
-          tabBar={(props) => <BarraNavegacao {...props} />}
-          screenOptions={{
-            headerShown: false,
-            sceneStyle: { backgroundColor: cores.bg.base },
-            // Troca de aba desliza para o lado (combina com o gesto); "Reduzir movimento" só corta.
-            animation: reduzido ? 'none' : 'shift',
-          }}
-        >
-          <Tabs.Screen name="hobbies" options={{ title: t('abas.hobbies') }} />
-          <Tabs.Screen name="diario" options={{ title: t('abas.diario') }} />
-          <Tabs.Screen name="index" options={{ title: t('abas.inicio') }} />
-          <Tabs.Screen name="social" options={{ title: t('abas.social') }} />
-          <Tabs.Screen name="ajustes" options={{ title: t('abas.ajustes') }} />
-        </Tabs>
-      </ComGesto>
+      <AreaComBarra>
+        <ComGesto>
+          <Tabs
+            tabBar={(props) => <PonteBarra {...props} />}
+            screenOptions={{
+              headerShown: false,
+              sceneStyle: { backgroundColor: cores.bg.base },
+              // Troca de aba desliza para o lado (combina com o gesto); "Reduzir movimento" só corta.
+              animation: reduzido ? 'none' : 'shift',
+            }}
+          >
+            <Tabs.Screen name="hobbies" options={{ title: t('abas.hobbies') }} />
+            <Tabs.Screen name="diario" options={{ title: t('abas.diario') }} />
+            <Tabs.Screen name="index" options={{ title: t('abas.inicio') }} />
+            <Tabs.Screen name="social" options={{ title: t('abas.social') }} />
+            <Tabs.Screen name="ajustes" options={{ title: t('abas.ajustes') }} />
+          </Tabs>
+        </ComGesto>
+      </AreaComBarra>
     </ModoImersivoProvider>
   );
 }
-
 
 /**
  * Deslizar troca de aba. Envolve o navegador inteiro (o `screenLayout` das Tabs não chega ao
