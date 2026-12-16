@@ -326,7 +326,7 @@ class VigiaService : Service() {
       return
     }
     try {
-      startActivity(Notificacoes.intentDaPausa(this, app, regra.grupo, bloqueado))
+      startActivity(Notificacoes.intentDaPausa(this, app, regra.grupo))
     } catch (_: Exception) {
       Notificacoes.pausaPendente(this, regra, app)
     }

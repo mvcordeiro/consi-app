@@ -35,6 +35,7 @@ import { useHobbies } from '@/data/hobbiesEstado';
 import {
   adiarBloqueio,
   aplicarBloqueioAdiado,
+  bloqueadoAte,
   irParaInicioDoCelular,
   ligarCheckin,
   marcarLiberacao,
@@ -97,7 +98,7 @@ type Origem = 'pausa' | 'naoAbri';
 export default function Pausa() {
   const { cores } = useTema();
   const { idioma, t } = useIdioma();
-  const params = useLocalSearchParams<{ grupo?: string; app?: string; origem?: string; bloqueado?: string }>();
+  const params = useLocalSearchParams<{ grupo?: string; app?: string; origem?: string }>();
   const doVigia = params.origem === 'vigia' && !!params.app;
   const grupos = useGrupos();
   const { grupo } = regraDaPausa(grupos, params);
@@ -147,7 +148,9 @@ export default function Pausa() {
   const [altura, setAltura] = useState(0);
   const [topoRodape, setTopoRodape] = useState(0);
 
-  const [etapa, setEtapa] = useState<Etapa>(doVigia && params.bloqueado === '1' ? 'bloqueado' : 'pausa');
+  const [etapa, setEtapa] = useState<Etapa>(() =>
+    doVigia && bloqueadoAte(params.app) > Date.now() ? 'bloqueado' : 'pausa',
+  );
   useEffect(() => {
     const anuncio = etapa === 'checkin' ? t('pausa.checkinAnuncio')
       : etapa === 'tempo' ? t('pausa.tempoTitulo')

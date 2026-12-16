@@ -105,14 +105,14 @@ internal object Notificacoes {
     return if (alvo != null) lancador.setClassName(context.packageName, alvo) else lancador
   }
 
-  /** Abre a pausa do app (consi://pausa?app=…&grupo=…&origem=vigia). */
-  fun intentDaPausa(context: Context, pacote: String, grupo: String, bloqueado: Boolean = false): Intent =
+  /**
+   * Abre a pausa do app (consi://pausa?app=…&grupo=…&origem=vigia). O bloqueio não vai na URL:
+   * a pausa o lê na hora de abrir, então o aviso tocado depois mostra o estado atual.
+   */
+  fun intentDaPausa(context: Context, pacote: String, grupo: String): Intent =
     Intent(
       Intent.ACTION_VIEW,
-      Uri.parse(
-        "consi://pausa?app=${Uri.encode(pacote)}&grupo=${Uri.encode(grupo)}&origem=vigia" +
-          if (bloqueado) "&bloqueado=1" else "",
-      ),
+      Uri.parse("consi://pausa?app=${Uri.encode(pacote)}&grupo=${Uri.encode(grupo)}&origem=vigia"),
     )
       .setPackage(context.packageName)
       .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
