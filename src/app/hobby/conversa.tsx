@@ -22,6 +22,7 @@ import { borderWidth, inset, primitivas, radius, size, space, useTema } from '@/
  * Conversa de uma atividade (botão "Conversa" dos cards; sem design no Figma).
  * Threads com respostas (estilo Reddit): arrastar um comentário para a esquerda responde,
  * segurar abre as reações (com vibração). Dá para enviar imagens da galeria ou da câmera.
+ * Comentários e reações ficam só neste aparelho (a tela avisa logo abaixo do resumo).
  * O campo fica sempre visível, inclusive com o teclado aberto, e envia com o avião de papel do DS.
  */
 export default function ConversaTela() {
@@ -115,6 +116,12 @@ export default function ConversaTela() {
             </View>
           ) : (
             <>
+              <View style={styles.aviso}>
+                <Icone nome="cadeado" tamanho={16} cor={cores.text.tertiary} />
+                <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.flex}>
+                  {t('conversa.soNoAparelho')}
+                </Texto>
+              </View>
               {anteriores > 0 ? (
                 <Texto estilo="Legenda/Pequena" cor={cores.text.tertiary} style={styles.centro}>
                   {t(anteriores === 1 ? 'conversa.comentarioAnteriorUm' : 'conversa.comentarioAnteriorOutros', { n: anteriores })}
@@ -252,6 +259,7 @@ const styles = StyleSheet.create({
   conteudo: { padding: inset.lg, gap: space[12] },
   resumo: { flexDirection: 'row', alignItems: 'center', gap: space[12], padding: inset.md, borderRadius: radius.card, marginBottom: space[8] },
   centro: { textAlign: 'center' },
+  aviso: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
   vazio: { alignItems: 'center', gap: space[12], paddingVertical: space[24] },
   rodape: { gap: space[8], paddingHorizontal: inset.md, paddingTop: space[12], paddingBottom: space[8], borderTopWidth: borderWidth.thin },
   faixa: { flexDirection: 'row', alignItems: 'center', gap: space[8], paddingHorizontal: space[12], paddingVertical: space[8], borderRadius: radius.md },

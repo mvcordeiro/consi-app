@@ -33,6 +33,7 @@ export const comunidadeMensagens = {
     'conversa.galeria': 'Escolher da galeria',
     'conversa.camera': 'Tirar uma foto',
     'conversa.fecharImagem': 'Fechar imagem',
+    'conversa.soNoAparelho': 'Comentários e reações desta conversa ficam só neste celular.',
   },
   en: {
     'comunidade.carregando': 'Loading',
@@ -68,6 +69,7 @@ export const comunidadeMensagens = {
     'conversa.galeria': 'Choose from gallery',
     'conversa.camera': 'Take a photo',
     'conversa.fecharImagem': 'Close image',
+    'conversa.soNoAparelho': 'Comments and reactions in this conversation stay only on this phone.',
   },
   es: {
     'comunidade.carregando': 'Cargando',
@@ -103,5 +105,6 @@ export const comunidadeMensagens = {
     'conversa.galeria': 'Elegir de la galería',
     'conversa.camera': 'Tomar una foto',
     'conversa.fecharImagem': 'Cerrar imagen',
+    'conversa.soNoAparelho': 'Los comentarios y reacciones de esta conversación se quedan solo en este celular.',
   },
 } as const;
