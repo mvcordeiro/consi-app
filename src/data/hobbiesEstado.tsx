@@ -25,9 +25,10 @@ import { respostasSalvas } from './onboarding';
 
 /**
  * Estado da aba Hobbies, compartilhado com as telas secundárias e gravado no aparelho.
- * O catálogo (sugestões, conversas) vem da `fonte` (catalogo/fonte.ts); aqui ficam as
+ * O catálogo de sugestões vem da `fonte` (catalogo/fonte.ts); aqui ficam as
  * escolhas da pessoa: hobbies, sugestões aceitas ou ignoradas, as atividades dela,
- * o que ela publicou, comentários, reações e lembretes.
+ * o que ela publicou, comentários, reações e lembretes. A conversa das atividades fica só
+ * neste aparelho: nada dela vai para o servidor.
  */
 type Gravado = {
   hobbies: HobbyId[] | null;
@@ -453,14 +454,12 @@ export function HobbiesProvider({ children }: { children: ReactNode }) {
         reacoes: {},
         meu: true,
       };
-      fonte.comentar(novo).catch(() => {});
       setEstado((e) => ({ ...e, meusComentarios: [...e.meusComentarios, novo] }));
     },
     [chaveConversa],
   );
 
   const reagir = useCallback((cid: string, r: ReacaoId | null) => {
-    fonte.reagir(cid, r).catch(() => {});
     setEstado((e) => {
       const minhasReacoes = { ...e.minhasReacoes };
       if (r) minhasReacoes[cid] = r;
