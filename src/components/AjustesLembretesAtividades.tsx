@@ -11,6 +11,7 @@ import { space, useTema } from '@/theme';
 
 import { IconeAjuste } from './ajustes/Cartao';
 import { Alternancia } from './Alternancia';
+import { AvisoSemNotificacoes } from './AvisoSemNotificacoes';
 import { Texto } from './Texto';
 
 const textos = {
@@ -58,6 +59,7 @@ export function AjustesLembretesAtividades() {
       <Texto estilo="Texto/Pequeno" cor={cores.text.secondary}>
         {texto.descricao}
       </Texto>
+      <AvisoSemNotificacoes ligado={ligados} />
     </View>
   );
 }

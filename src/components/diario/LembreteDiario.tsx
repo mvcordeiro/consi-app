@@ -14,6 +14,7 @@ import { useIdioma } from '@/i18n';
 import { radius, space, useTema } from '@/theme';
 
 import { Alternancia } from '../Alternancia';
+import { AvisoSemNotificacoes } from '../AvisoSemNotificacoes';
 import { Botao } from '../Botao';
 import { Folha } from '../Folha';
 import { Icone } from '../Icone';
@@ -115,6 +116,7 @@ export function AjustesLembreteDiario() {
         <Alternancia rotulo={texto.pergunta} ligado={l.ligado} onMudar={(ligado) => mudar({ ligado })} />
       </View>
       {l.ligado ? <EscolhaHorario lembrete={l} onMudar={mudar} /> : null}
+      <AvisoSemNotificacoes ligado={l.ligado} />
     </View>
   );
 }
