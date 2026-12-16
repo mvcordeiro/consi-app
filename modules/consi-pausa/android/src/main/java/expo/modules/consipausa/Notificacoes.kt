@@ -27,14 +27,12 @@ internal object Notificacoes {
   const val ID_PAUSA = 4203
   const val ID_CUIDADO_TELA = 4204
   const val CANAL_CUIDADO_TELA = "consi-cuidado-tela-2"
-  const val ID_CONVITE = 4205
-  const val CANAL_CONVITE = "consi-piloto-2"
   const val ID_DIARIO = 4206
   const val CANAL_DIARIO = "consi-diario"
   /** Lembretes de atividades: um id por atividade, a partir daqui. */
   const val ID_ATIVIDADE_BASE = 50000
   const val CANAL_ATIVIDADES = "consi-atividades"
-  private val CANAIS_ANTIGOS = listOf("consi-lembretes", "consi-cuidado-tela", "consi-piloto")
+  private val CANAIS_ANTIGOS = listOf("consi-lembretes", "consi-cuidado-tela", "consi-piloto", "consi-piloto-2")
   /** A pessoa arrastou a fixa para o lado (Android 14+ deixa): o serviço publica de novo. */
   const val ACAO_REPOR = "expo.modules.consipausa.REPOR_NOTIFICACAO"
 
@@ -61,32 +59,8 @@ internal object Notificacoes {
     )
     nm.createNotificationChannel(alto(CANAL_LEMBRETES, texto.getString(R.string.consi_pausa_canal_lembretes), texto.getString(R.string.consi_pausa_canal_lembretes_desc)))
     nm.createNotificationChannel(alto(CANAL_CUIDADO_TELA, texto.getString(R.string.consi_pausa_canal_tela), texto.getString(R.string.consi_pausa_canal_tela_desc)))
-    nm.createNotificationChannel(alto(CANAL_CONVITE, texto.getString(R.string.consi_pausa_canal_piloto), texto.getString(R.string.consi_pausa_canal_piloto_desc)))
     nm.createNotificationChannel(alto(CANAL_DIARIO, texto.getString(R.string.consi_pausa_canal_diario), texto.getString(R.string.consi_pausa_canal_diario_desc)))
     nm.createNotificationChannel(alto(CANAL_ATIVIDADES, texto.getString(R.string.consi_pausa_canal_atividades), texto.getString(R.string.consi_pausa_canal_atividades_desc)))
-  }
-
-  /** Convite do piloto (dia 7). Tocar abre o Consi, onde a folha leva ao formulário. */
-  fun convitePiloto(context: Context, titulo: String, texto: String) {
-    criarCanais(context)
-    publicar(
-      context,
-      ID_CONVITE,
-      NotificationCompat.Builder(context, CANAL_CONVITE)
-        .setSmallIcon(R.drawable.consi_notificacao)
-        .setColor(COR_MARCA)
-        .setContentTitle(titulo)
-        .setContentText(texto)
-        .setStyle(NotificationCompat.BigTextStyle().bigText(texto))
-        .setAutoCancel(true)
-        .setPriority(NotificationCompat.PRIORITY_HIGH)
-        .setDefaults(NotificationCompat.DEFAULT_ALL)
-        .setCategory(NotificationCompat.CATEGORY_REMINDER)
-        .setContentIntent(
-          abrirApp(context)?.let { PendingIntent.getActivity(context, 7, it, PendingIntent.FLAG_IMMUTABLE) },
-        )
-        .build(),
-    )
   }
 
   /**

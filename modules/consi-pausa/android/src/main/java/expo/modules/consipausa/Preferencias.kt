@@ -59,19 +59,6 @@ internal class Preferencias(private val context: Context) {
   /** O vigia precisa rodar: pausa nos apps ligada ou lembretes de tela ligados. */
   val precisaDoVigia get() = ativa || lembretesTela
 
-  /** Convite do piloto: quando o alarme toca (epoch ms; 0 = nada agendado) e o texto que o JS mandou. */
-  var conviteEm: Long
-    get() = prefs.getLong("convite-em", 0L)
-    set(valor) = prefs.edit().putLong("convite-em", valor).apply()
-
-  var conviteTitulo: String
-    get() = prefs.getString("convite-titulo", null) ?: texto(R.string.consi_pausa_piloto_titulo)
-    set(valor) = prefs.edit().putString("convite-titulo", valor).apply()
-
-  var conviteTexto: String
-    get() = prefs.getString("convite-texto", null) ?: texto(R.string.consi_pausa_piloto_texto)
-    set(valor) = prefs.edit().putString("convite-texto", valor).apply()
-
   /** Lembrete diário de escrita (LembreteDiario.kt): ligado, horário, dias (bit 0 = domingo) e as perguntas (JSON). */
   var diarioLigado: Boolean
     get() = prefs.getBoolean("diario-ligado", false)

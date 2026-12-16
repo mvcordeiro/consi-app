@@ -8,7 +8,7 @@ import { useIdioma } from '@/i18n';
 import { CampoTexto } from '../CampoTexto';
 import { Filtro } from '../Filtro';
 import { Folha } from '../Folha';
-import { Icone, type NomeIcone } from '../Icone';
+import { Icone } from '../Icone';
 import { Texto } from '../Texto';
 import { textoGrupo } from './textos';
 import { nomeDoIcone } from './nomesIcones';
@@ -41,7 +41,7 @@ export function FolhaIcone({
   const icones = useMemo(() => {
     const termo = semAcento(busca.trim());
     const lista = CATEGORIAS_ICONES.filter((c) => aba === TODOS || c.nome === aba).flatMap((c) =>
-      c.icones.map((i) => ({ i, categoria: t(c.nome) })),
+      c.icones.map((i) => ({ i, categoria: textoGrupo(idioma, c.nome) })),
     );
     const filtrados = termo
       ? lista.filter(({ i, categoria }) => semAcento(`${nomeDoIcone(idioma, i)} ${categoria}`).includes(termo))

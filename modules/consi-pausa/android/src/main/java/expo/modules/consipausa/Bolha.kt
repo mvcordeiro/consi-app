@@ -173,28 +173,7 @@ internal class Bolha(private val context: Context, private val aoDescartar: () -
       })
     }
     pulso.start()
-    vibrarDeLeve()
-  }
-
-  private fun vibrarDeLeve() {
-    try {
-      val vibrador = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as android.os.VibratorManager).defaultVibrator
-      } else {
-        @Suppress("DEPRECATION")
-        context.getSystemService(Context.VIBRATOR_SERVICE) as android.os.Vibrator
-      }
-      if (!vibrador.hasVibrator()) return
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        // dois toques curtos e fracos (amplitude ~25 %)
-        vibrador.vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0, 35, 90, 35), intArrayOf(0, 64, 0, 64), -1))
-      } else {
-        @Suppress("DEPRECATION")
-        vibrador.vibrate(longArrayOf(0, 35, 90, 35), -1)
-      }
-    } catch (_: Exception) {
-      // sem vibração: fica só a animação
-    }
+    vibrar(longArrayOf(0, 35, 90, 35), intArrayOf(0, 64, 0, 64))
   }
 
   /**

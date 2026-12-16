@@ -6,7 +6,7 @@ const textos = {
   'Protegido no aparelho': ['Protected on your device', 'Protegido en el dispositivo'],
   'Os dados ficam num banco criptografado. A chave que abre esse banco fica no cofre de segurança do Android, que outros apps não conseguem ler.': ['Your data is stored in an encrypted database. Its key stays in Android’s secure storage, where other apps cannot read it.', 'Tus datos se guardan en una base de datos cifrada. La clave permanece en el almacén seguro de Android, donde otras apps no pueden leerla.'],
   'O que sai do celular': ['What leaves your phone', 'Qué sale del teléfono'],
-  'O que você escreve em Sugestões e os seus votos, sem seu nome nem e-mail. No piloto, também quais telas e recursos você usa (nunca o que você escreve), ligado a um código aleatório. Dá para desligar em Privacidade e dados.': ['What you write in Suggestions and your votes, without your name or email. During the pilot, which screens and features you use (never what you write) are also linked to a random code. You can turn this off in Privacy and data.', 'Lo que escribes en Sugerencias y tus votos, sin tu nombre ni correo. Durante el piloto, también se vinculan a un código aleatorio las pantallas y funciones que usas (nunca lo que escribes). Puedes desactivarlo en Privacidad y datos.'],
+  'O que você escreve em Sugestões e os seus votos, sem seu nome nem e-mail.': ['What you write in Suggestions and your votes, without your name or email.', 'Lo que escribes en Sugerencias y tus votos, sin tu nombre ni correo.'],
   'Por que não está na Play Store?': ['Why isn’t it on the Play Store?', '¿Por qué no está en Play Store?'],
   'O Consi está em teste com poucas pessoas. O instalador é gerado a partir deste mesmo código pelo EAS, o serviço de compilação da Expo, e as atualizações chegam pelo próprio app.': ['Consi is being tested with a small group. The installer is built from this same code by EAS, Expo’s build service, and updates arrive through the app.', 'Consi se está probando con un grupo reducido. EAS, el servicio de compilación de Expo, genera el instalador a partir de este mismo código y las actualizaciones llegan a través de la app.'],
   'Feito com': ['Built with', 'Hecho con'],
@@ -18,6 +18,9 @@ const textos = {
   'Ver o código no GitHub': ['View code on GitHub', 'Ver el código en GitHub'],
   'Guardados neste celular': ['Stored on this phone', 'Guardados en este teléfono'],
   'Tudo o que você registra no Consi fica só aqui, criptografado. Se desinstalar o app, os dados somem: exporte antes para guardar uma cópia.': ['Everything you record in Consi stays here, encrypted. If you uninstall the app, your data is deleted: export it first to keep a copy.', 'Todo lo que registras en Consi permanece aquí, cifrado. Si desinstalas la app, los datos desaparecen: expórtalos antes para guardar una copia.'],
+  'Antes de desinstalar, exporte seus registros e anexos em um ZIP. A cópia exportada não tem senha.': ['Before uninstalling, export your entries and attachments as a ZIP. The exported copy has no password.', 'Antes de desinstalar, exporta tus registros y archivos adjuntos en un ZIP. La copia exportada no tiene contraseña.'],
+  'Alguns anexos não estavam disponíveis. O restante está no ZIP.': ['Some attachments were unavailable. The ZIP contains the rest.', 'Algunos archivos adjuntos no estaban disponibles. El resto está en el ZIP.'],
+  'Não deu para apagar tudo. Tente de novo.': ['Could not delete everything. Try again.', 'No se pudo borrar todo. Inténtalo de nuevo.'],
   'Exportar meus dados': ['Export my data', 'Exportar mis datos'],
   'Apagar tudo': ['Delete everything', 'Borrar todo'],
   'Apagar tudo?': ['Delete everything?', '¿Borrar todo?'],
@@ -66,11 +69,6 @@ const textos = {
   'Arraste para cima ou para baixo para mudar a ordem.': ['Drag up or down to change the order.', 'Arrastra hacia arriba o abajo para cambiar el orden.'],
   'Descer': ['Move down', 'Bajar'],
   'Subir': ['Move up', 'Subir'],
-  'Piloto concluído · obrigado': ['Pilot complete · thank you', 'Piloto completado · gracias'],
-  'Avaliar o piloto': ['Review the pilot', 'Evaluar el piloto'],
-  'Já respondi': ['I already responded', 'Ya respondí'],
-  'Piloto concluído. Obrigado por participar.': ['Pilot complete. Thank you for participating.', 'Piloto completado. Gracias por participar.'],
-  'Piloto: os 2 dias terminaram.': ['Pilot: the 2 days are over.', 'Piloto: los 2 días terminaron.'],
 } satisfies Record<string, [string, string]>;
 
 export function textoAjustes(idioma: Idioma, texto: keyof typeof textos): string {

@@ -122,9 +122,6 @@ function lerConfig(): Config | null {
   return { url, anonKey };
 }
 
-/** URL e chave pública da nuvem, ou null sem configuração (usado pelos eventos do piloto, sem login). */
-export const configDaNuvem = lerConfig;
-
 /** `false` enquanto app.json → expo.extra.supabase estiver com os valores de exemplo. */
 export function nuvemConfigurada() {
   return lerConfig() !== null;
@@ -134,64 +131,91 @@ export function nuvemConfigurada() {
 // Armazenamento da sessão
 // ---------------------------------------------------------------------------
 
-/**
- * A sessão (JWT + refresh token + usuário) passa de 2 KB, o limite seguro do SecureStore.
- * Guardamos em pedaços de 512 caracteres (≤ 2048 bytes em UTF-8) mais um contador.
- */
 const TAMANHO_PEDACO = 512;
 const opcoesSeguras: SecureStore.SecureStoreOptions = { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK };
-const chavePedaco = (chave: string, i: number) => `${chave}.${i}`;
-const chaveContagem = (chave: string) => `${chave}.n`;
 
-// Escritas em fila para que um setItem e um removeItem simultâneos não misturem pedaços.
+type BancoSessao = 'a' | 'b' | 'legado';
+type SessaoGravada = { banco: BancoSessao; n: number };
+
+const chavePedaco = (chave: string, banco: BancoSessao, i: number) =>
+  banco === 'legado' ? `${chave}.${i}` : `${chave}.${banco}.${i}`;
+const chavePrincipal = (chave: string) => `${chave}.n`;
+const chaveReserva = (chave: string, banco: BancoSessao) => `${chave}.${banco}.n`;
+
 let fila: Promise<unknown> = Promise.resolve();
 function emFila<T>(tarefa: () => Promise<T>): Promise<T> {
-  const proxima = fila.then(tarefa, tarefa);
+  const proxima = fila.then(tarefa);
   fila = proxima.catch(() => {});
   return proxima;
 }
 
-async function contagem(chave: string) {
-  const n = Number(await SecureStore.getItemAsync(chaveContagem(chave), opcoesSeguras));
-  return Number.isInteger(n) && n > 0 ? n : 0;
+async function sessaoGravada(chave: string): Promise<SessaoGravada | null> {
+  const valor = await SecureStore.getItemAsync(chavePrincipal(chave), opcoesSeguras);
+  if (!valor) return null;
+  const [prefixo, quantidade] = valor.split(':');
+  const n = Number(quantidade ?? prefixo);
+  if (!Number.isSafeInteger(n) || n <= 0) return null;
+  if (quantidade === undefined) return { banco: 'legado', n };
+  if (prefixo === 'a' || prefixo === 'b') return { banco: prefixo, n };
+  return null;
 }
 
-async function apagarPedacos(chave: string, aPartirDe: number, ate: number) {
-  for (let i = aPartirDe; i < ate; i++) {
-    await SecureStore.deleteItemAsync(chavePedaco(chave, i), opcoesSeguras).catch(() => {});
+async function guardarReservaLegada(chave: string, atual: SessaoGravada | null) {
+  if (atual?.banco === 'legado') {
+    await SecureStore.setItemAsync(chaveReserva(chave, 'legado'), String(atual.n), opcoesSeguras);
   }
 }
 
+async function limparBanco(chave: string, banco: BancoSessao) {
+  const reserva = chaveReserva(chave, banco);
+  const n = Number(await SecureStore.getItemAsync(reserva, opcoesSeguras));
+  for (let i = 0; Number.isSafeInteger(n) && i < n; i++) {
+    await SecureStore.deleteItemAsync(chavePedaco(chave, banco, i), opcoesSeguras);
+  }
+  await SecureStore.deleteItemAsync(reserva, opcoesSeguras);
+}
+
 const armazenamentoSeguro: SupportedStorage = {
-  async getItem(chave) {
-    await fila;
-    const n = await contagem(chave);
-    if (!n) return null;
-    let valor = '';
-    for (let i = 0; i < n; i++) {
-      const pedaco = await SecureStore.getItemAsync(chavePedaco(chave, i), opcoesSeguras);
-      if (pedaco === null) return null;
-      valor += pedaco;
-    }
-    return valor;
+  getItem(chave) {
+    return emFila(async () => {
+      const atual = await sessaoGravada(chave);
+      if (!atual) return null;
+      let valor = '';
+      for (let i = 0; i < atual.n; i++) {
+        const pedaco = await SecureStore.getItemAsync(chavePedaco(chave, atual.banco, i), opcoesSeguras);
+        if (pedaco === null) return null;
+        valor += pedaco;
+      }
+      return valor;
+    });
   },
   setItem(chave, valor) {
     return emFila(async () => {
-      const antes = await contagem(chave);
+      const atual = await sessaoGravada(chave);
+      const banco = atual?.banco === 'a' ? 'b' : 'a';
       const n = Math.max(1, Math.ceil(valor.length / TAMANHO_PEDACO));
+      await guardarReservaLegada(chave, atual);
+      await limparBanco(chave, banco);
+      await SecureStore.setItemAsync(chaveReserva(chave, banco), String(n), opcoesSeguras);
       for (let i = 0; i < n; i++) {
         const pedaco = valor.slice(i * TAMANHO_PEDACO, (i + 1) * TAMANHO_PEDACO);
-        await SecureStore.setItemAsync(chavePedaco(chave, i), pedaco, opcoesSeguras);
+        await SecureStore.setItemAsync(chavePedaco(chave, banco, i), pedaco, opcoesSeguras);
       }
-      await SecureStore.setItemAsync(chaveContagem(chave), String(n), opcoesSeguras);
-      await apagarPedacos(chave, n, antes);
+      // Só publica o novo banco quando todos os pedaços já estão no SecureStore.
+      await SecureStore.setItemAsync(chavePrincipal(chave), `${banco}:${n}`, opcoesSeguras);
+      if (atual) await limparBanco(chave, atual.banco).catch(() => {});
     });
   },
   removeItem(chave) {
     return emFila(async () => {
-      const n = await contagem(chave);
-      await SecureStore.deleteItemAsync(chaveContagem(chave), opcoesSeguras).catch(() => {});
-      await apagarPedacos(chave, 0, n);
+      const atual = await sessaoGravada(chave);
+      await guardarReservaLegada(chave, atual);
+      await SecureStore.deleteItemAsync(chavePrincipal(chave), opcoesSeguras);
+      const limpezas = await Promise.allSettled(
+        (['a', 'b', 'legado'] as const).map((banco) => limparBanco(chave, banco)),
+      );
+      const falha = limpezas.find((limpeza) => limpeza.status === 'rejected');
+      if (falha?.status === 'rejected') throw falha.reason;
     });
   },
 };
