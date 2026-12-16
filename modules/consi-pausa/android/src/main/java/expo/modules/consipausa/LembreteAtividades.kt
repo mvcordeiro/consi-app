@@ -55,12 +55,20 @@ internal object LembreteAtividades {
     am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, em, intentDoAlarme(context))
   }
 
-  /** O alarme tocou: avisa as atividades marcadas para o horário que ele mirava. */
+  /**
+   * O alarme tocou: avisa, uma vez cada, as atividades com horário entre o que ele mirava e
+   * agora. Se ele chegou atrasado, um lembrete pontual que venceu nesse meio não é pulado; o
+   * próximo alvo fica depois de agora, então nada se repete.
+   */
   fun disparar(context: Context) {
     val p = Preferencias(context)
     val alvo = p.atividadesAlvo
+    val agora = System.currentTimeMillis()
     if (alvo > 0) {
-      for (i in itens(context, p)) if (proximo(i, alvo - 1) == alvo) Notificacoes.lembreteAtividade(context, i.id, i.titulo)
+      for (i in itens(context, p)) {
+        val vez = proximo(i, alvo - 1)
+        if (vez in alvo..maxOf(alvo, agora)) Notificacoes.lembreteAtividade(context, i.id, i.titulo)
+      }
     }
     agendar(context)
   }
