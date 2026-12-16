@@ -10,7 +10,6 @@ import { useSyncExternalStore } from 'react';
 
 import { gravarEstado, lerEstado, lerMomentos, sincronizarMomentos } from './banco';
 import { idEmocaoAtual } from './nomesEmocoes';
-import { registrar } from './piloto';
 import type { Idioma } from '@/i18n';
 
 export type Anexo =
@@ -157,7 +156,6 @@ export async function adicionarMomento(m: Omit<Momento, 'em'> & { em?: number })
     while (l.some((x) => x.em === em)) em += 1;
     return [{ ...m, em }, ...l];
   });
-  registrar('momento_criado', { origem: m.origem ?? 'diario', escrito: !!m.texto?.trim() });
   return salvos.find((x) => x.em === em)!;
 }
 

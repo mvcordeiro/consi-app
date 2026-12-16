@@ -45,7 +45,28 @@ export default function Detalhe() {
   const encontrado = h.item(id);
   // Uma sugestão já aceita mostra a versão da pessoa.
   const item = encontrado?.tipo === 'catalogo' ? (h.item(`a-${encontrado.a.id}`) ?? encontrado) : encontrado;
-  if (!item || !id) return null;
+  if (!item || !id) {
+    const carregando = !!id && !h.carregado;
+    return (
+      <SafeAreaView style={[styles.tela, { backgroundColor: cores.bg.base }]} edges={['top', 'bottom', 'left', 'right']}>
+        <FundoGranulado contexto="hobbies" />
+        <View style={styles.margem}>
+          <CabecalhoVoltar
+            rotulo={m.atividade}
+            onVoltar={() => {
+              if (router.canGoBack()) router.back();
+              else router.replace('/(abas)/hobbies');
+            }}
+          />
+        </View>
+        <View style={styles.conteudo}>
+          <Texto estilo="Texto/Médio" cor={cores.text.secondary} accessibilityLiveRegion="polite">
+            {carregando ? m.carregandoAtividade : m.atividadeIndisponivel}
+          </Texto>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   const { a } = item;
   const minha = item.minha;

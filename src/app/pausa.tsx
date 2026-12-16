@@ -49,7 +49,6 @@ import {
   useTemposFixos,
 } from '@/data/pausa';
 import type { DesfechoPausa } from '@/data/banco';
-import { registrar } from '@/data/piloto';
 import { registrarAbertura } from '@/data/aberturasFrequentes';
 import { appPorId } from '@/data/apps';
 import { respostasSalvas } from '@/data/onboarding';
@@ -134,7 +133,6 @@ export default function Pausa() {
       const { nome } = await respostasSalvas().catch(() => ({ nome: '' }));
       if (!vivo) return;
       setAbreMuito({ nome, app: appPorId(params.app!)?.nome ?? '' });
-      registrar('pausa_abre_muito', { via: doVigia ? 'vigia' : 'manual' });
     });
     return () => {
       vivo = false;
@@ -197,7 +195,6 @@ export default function Pausa() {
     void registrarDesfecho({ grupo: grupo.id, app: params.app, desfecho, checkinEm: momentoEm ?? undefined, minutos });
   };
   const irParaOApp = (minutos: number) => {
-    registrar('pausa_seguiu', { via: doVigia ? 'vigia' : 'manual', minutos });
     gravarDesfecho('abriu', minutos);
     if (doVigia && seguirParaOApp(params.app, minutos)) {
       marcarLiberacao(params.app, minutos);
@@ -230,7 +227,6 @@ export default function Pausa() {
   };
   // Explorar um hobby no lugar do app também é não abrir: vira "não abriu … e explorou Música".
   const explorarHobby = () => {
-    registrar('pausa_hobby', { via: doVigia ? 'vigia' : 'manual' });
     gravarDesfecho('hobby');
     // o bloqueio tiraria o Consi da frente: fica para quando a pessoa sair do Consi
     if (doVigia) adiarBloqueio(params.app);
@@ -246,7 +242,6 @@ export default function Pausa() {
     router.dismissTo({ pathname: '/hobbies', params: { hobby: hobbyRoda } });
   };
   const naoAbro = () => {
-    registrar('pausa_nao_abri', { via: doVigia ? 'vigia' : 'manual' });
     gravarDesfecho('naoAbriu');
     // O app fica fechado por alguns minutos (Ajustes → Pausa e lembretes). O bloqueio nativo tira
     // o Consi da frente, então só vale quando a tela de "não abri" e o check-in terminarem.

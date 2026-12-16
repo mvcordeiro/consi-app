@@ -12,6 +12,7 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
+import { File } from 'expo-file-system';
 import * as SecureStore from 'expo-secure-store';
 import * as SQLite from 'expo-sqlite';
 import { Platform } from 'react-native';
@@ -29,9 +30,11 @@ export const CHAVE_RESISTENCIAS = 'consi:pausa:nao-abri';
 const MIGROU = 'consi:banco:migrou-asyncstorage';
 
 let aberto: Promise<SQLite.SQLiteDatabase> | null = null;
+let apagando: Promise<void> | null = null;
 
 /** O banco aberto, migrado e com os dados antigos importados. */
 export function banco() {
+  if (apagando) return Promise.reject(new Error('Os dados estão sendo apagados'));
   aberto ??= abrir().catch((e) => {
     aberto = null;
     throw e;
@@ -415,7 +418,7 @@ export async function exportarTudo() {
   const db = await banco();
   const estado: Record<string, unknown> = {};
   for (const { chave, valor } of await db.getAllAsync<{ chave: string; valor: string }>('SELECT chave, valor FROM estado')) {
-    if (chave === MIGROU) continue;
+    if (chave === MIGROU || chave === 'consi:piloto' || chave === 'consi:piloto:fila') continue;
     try {
       estado[chave] = JSON.parse(valor);
     } catch {
@@ -424,23 +427,43 @@ export async function exportarTudo() {
   }
   return {
     app: 'Consi',
-    formato: 1,
+    formato: 2,
     exportadoEm: new Date().toISOString(),
     momentos: await lerMomentos(),
     resistencias: await db.getAllAsync('SELECT em, grupo, app, depois_de_usar, checkin_em, hobby FROM resistencias ORDER BY em DESC'),
+    pausas: await db.getAllAsync('SELECT em, grupo, app, desfecho, checkin_em, minutos FROM pausas ORDER BY em DESC'),
     estado,
   };
 }
 
 /** Apaga o banco, a chave e os anexos. O app precisa recarregar depois. */
-export async function apagarTudo() {
+export function apagarTudo(): Promise<void> {
+  apagando ??= apagarDadosLocais().finally(() => {
+    apagando = null;
+  });
+  return apagando;
+}
+
+async function apagarDadosLocais() {
   if (aberto) {
     const db = await aberto.catch(() => null);
+    await db?.closeAsync();
     aberto = null;
-    await db?.closeAsync().catch(() => {});
   }
-  await SQLite.deleteDatabaseAsync(NOME).catch(() => {});
-  if (nativo) await SecureStore.deleteItemAsync(CHAVE_SEGURA).catch(() => {});
-  apagarAnexos();
-  await AsyncStorage.clear().catch(() => {});
+  try {
+    await SQLite.deleteDatabaseAsync(NOME);
+  } catch (erro) {
+    if (!(erro && typeof erro === 'object' && 'code' in erro && erro.code === 'ERR_DATABASE_NOT_FOUND')) throw erro;
+  }
+  if (nativo) {
+    const dir = SQLite.defaultDatabaseDirectory;
+    const pasta = dir.startsWith('file:') ? dir : `file://${dir}`;
+    for (const sufixo of ['-journal', '-wal', '-shm']) {
+      const sobra = new File(pasta, NOME + sufixo);
+      if (sobra.exists) sobra.delete();
+    }
+    await SecureStore.deleteItemAsync(CHAVE_SEGURA);
+  }
+  await apagarAnexos();
+  await AsyncStorage.clear();
 }

@@ -22,7 +22,6 @@ import {
 import { gravarEstado, lerEstado } from './banco';
 import { sincronizarLembretesAtividades } from './lembretesAtividades';
 import { respostasSalvas } from './onboarding';
-import { registrar } from './piloto';
 
 /**
  * Estado da aba Hobbies, compartilhado com as telas secundárias e gravado no aparelho.
@@ -308,7 +307,6 @@ export function HobbiesProvider({ children }: { children: ReactNode }) {
   const minhaReacao = useCallback((cid: string) => estado.minhasReacoes[cid], [estado.minhasReacoes]);
 
   const aceitar = useCallback((s: Atividade) => {
-    registrar('atividade_aceita');
     const { quando: _quando, ...resto } = atividadeOriginal(s);
     const nova: AtividadeMinha = {
       ...resto,
@@ -344,7 +342,6 @@ export function HobbiesProvider({ children }: { children: ReactNode }) {
   );
 
   const criar = useCallback((d: DadosAtividade) => {
-    registrar('atividade_criada');
     // Publicada, a atividade vai para todos: o sufixo aleatório evita colidir com a de outro aparelho.
     const id = `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
     const publicar = d.visibilidade === 'comunidade';

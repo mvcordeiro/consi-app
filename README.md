@@ -9,10 +9,8 @@
 <br>
 
 <a href="https://github.com/mvcordeiro/consi-app/releases/latest" target="_blank" rel="noopener noreferrer"><img src="docs/img/botoes/baixar-apk.svg" alt="Baixar APK"></a>
-<a href="https://docs.google.com/forms/d/e/1FAIpQLSeHnQlF08s3gLX79otICOQE-sh-Ni8dyouAGYJfmrOq5tdLYQ/viewform" target="_blank" rel="noopener noreferrer"><img src="docs/img/botoes/participar-piloto.svg" alt="Participar do piloto"></a>
 <a href="https://github.com/mvcordeiro/consi-app/issues/new/choose" target="_blank" rel="noopener noreferrer"><img src="docs/img/botoes/sugerir-ideia.svg" alt="Sugerir ideia"></a>
 
-<img src="https://img.shields.io/badge/status-piloto-FAAA27?style=flat-square" alt="Status: piloto">
 <img src="https://img.shields.io/badge/plataforma-Android-3FA66B?style=flat-square&logo=android&logoColor=white" alt="Plataforma: Android">
 <img src="https://img.shields.io/badge/Expo_SDK-58-000020?style=flat-square&logo=expo&logoColor=white" alt="Expo SDK 58">
 <img src="https://img.shields.io/badge/React_Native-0.88-61DAFB?style=flat-square&logo=react&logoColor=white" alt="React Native 0.88">
@@ -31,7 +29,7 @@ Junto com a pausa, o Consi tem um diário para registrar como você está e um e
 
 É para quem sente que abre alguns apps no automático, quer passar menos tempo dentro deles ou quer voltar a fazer coisas de que gosta.
 
-> **Em piloto.** O Consi está em teste com um grupo pequeno de pessoas, só no Android, e muda com frequência.
+> **Disponível no Android.** O Consi muda com frequência.
 
 ## Um projeto acadêmico
 
@@ -119,7 +117,7 @@ A aba Social ainda está em construção.
 - **Pausa e lembretes:** as permissões da pausa e os lembretes de tempo de tela.
 - **Comunidade:** sugestões e novidades.
 - **Privacidade e dados:** onde ficam os seus dados, exportar e apagar.
-- **Sobre:** versão do app, link para o código e o acesso ao formulário do piloto.
+- **Sobre:** versão do app e link para o código.
 
 ### Comunidade
 
@@ -139,9 +137,7 @@ Fica em **Ajustes → Comunidade** e tem duas partes:
 - **Sem conta e sem login.** Você não precisa criar cadastro para usar o Consi.
 - **Seus dados ficam no seu celular.** Diário, check-ins, hobbies, grupos, escolhas da pausa e preferências são guardados em um banco de dados local criptografado. A chave fica no armazenamento seguro do Android.
 - **Você pode levar ou apagar tudo.** Em Ajustes → Privacidade e dados, dá para exportar todos os seus dados em um arquivo ou apagar tudo deste celular. Desinstalar o app também apaga os dados, então exporte antes se quiser guardá-los.
-- **Só duas coisas saem do celular**, para o <a href="https://supabase.com" target="_blank" rel="noopener noreferrer">Supabase</a>:
-  1. **A Comunidade:** as sugestões que você envia, os votos e as denúncias. Para isso, o app cria uma sessão anônima, sem nome nem e-mail, apenas quando você abre essa área.
-  2. **Os dados de uso do piloto:** eventos anônimos, como "abriu o app" ou "não abriu o app na pausa", com um código aleatório gerado na instalação, a versão do app e a data. Nunca vão textos que você escreveu nem nomes dos seus apps ou hobbies. Você pode desligar em **Ajustes → Privacidade e dados → Enviar dados de uso anônimos**.
+- **Comunidade e feedback:** o Consi usa o <a href="https://supabase.com" target="_blank" rel="noopener noreferrer">Supabase</a> para sugestões, votos, denúncias, atividades que você publica e feedback que você envia. Nessas áreas, o app cria uma sessão anônima, sem exigir nome nem e-mail.
 - **Atualizações:** ao abrir, o app confere se há uma atualização das telas e baixa quando houver.
 
 ## Instalar no Android
@@ -159,7 +155,6 @@ O Consi ainda não está na Play Store, por isso o Android avisa que a fonte é 
 
 Depois de instalado, as mudanças nas telas chegam sozinhas: o app baixa a atualização ao abrir e ela vale a partir da próxima abertura. Algumas mudanças maiores pedem um APK novo, que sai na página de Releases.
 
-Quer ajudar no piloto? Use o app por 2 dias e responda ao <a href="https://docs.google.com/forms/d/e/1FAIpQLSeHnQlF08s3gLX79otICOQE-sh-Ni8dyouAGYJfmrOq5tdLYQ/viewform" target="_blank" rel="noopener noreferrer">formulário</a>. Depois do segundo dia, o botão no rodapé de Ajustes abre o formulário já com o seu código do piloto.
 
 ## Rodar o projeto
 
@@ -206,7 +201,7 @@ npx expo lint
 
 ### Usar o seu próprio Supabase
 
-O `app.json` já traz o endereço e a chave **pública** do Supabase do piloto, protegido por regras de acesso no banco. Para usar um projeto seu, rode as migrations de <a href="supabase/migrations" target="_blank" rel="noopener noreferrer">`supabase/migrations`</a> e troque `expo.extra.supabase` no `app.json`. Nunca coloque uma chave `service_role` no app.
+O `app.json` já traz o endereço e a chave **pública** do Supabase, protegido por regras de acesso no banco. Para usar um projeto seu, rode as migrations de <a href="supabase/migrations" target="_blank" rel="noopener noreferrer">`supabase/migrations`</a> e troque `expo.extra.supabase` no `app.json`. Nunca coloque uma chave `service_role` no app.
 
 ## Estrutura de pastas
 
@@ -218,7 +213,7 @@ src/theme/        cores, tipografia e espaços do design system
 modules/          módulos nativos Android: consi-pausa e consi-widgets
 plugins/          config plugin do ícone por emoção
 scripts/          scripts que geram ícones e widgets
-supabase/         migrations do banco da Comunidade e do piloto
+supabase/         migrations do banco da Comunidade
 assets/           ícones, ilustrações e fontes
 docs/img/         imagens deste README (banner, painel de telas e botões)
 ```

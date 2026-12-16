@@ -58,12 +58,16 @@ const cifrado = (b: Uint8Array) => b.length > MAGIA.length && MAGIA.every((x, i)
 async function cifrar(f: File) {
   const bytes = await f.bytes();
   if (cifrado(bytes)) return;
+  f.write(await cifrarBytes(bytes));
+}
+
+async function cifrarBytes(bytes: Uint8Array): Promise<Uint8Array> {
   const selado = await aesEncryptAsync(bytes, await chaveDosAnexos());
   const combinado = (await selado.combined()) as Uint8Array;
   const saida = new Uint8Array(MAGIA.length + combinado.length);
   saida.set(MAGIA, 0);
   saida.set(combinado, MAGIA.length);
-  f.write(saida);
+  return saida;
 }
 
 /**
@@ -83,6 +87,41 @@ export async function guardarArquivo(uri: string): Promise<string> {
     return destino.uri;
   } catch {
     return uri;
+  }
+}
+
+async function lerBytes(uri: string): Promise<Uint8Array> {
+  if (nativo) return new File(uri).bytes();
+  if (!uri.startsWith('blob:') && !uri.startsWith('data:')) throw new Error('Anexo local indisponível');
+  const resposta = await fetch(uri);
+  if (!resposta.ok) throw new Error('Anexo local indisponível');
+  return new Uint8Array(await resposta.arrayBuffer());
+}
+
+export async function lerArquivoParaExportar(uri: string): Promise<Uint8Array> {
+  const bytes = await lerBytes(uri);
+  if (!cifrado(bytes)) return bytes;
+  return aesDecryptAsync(AESSealedData.fromCombined(bytes.subarray(MAGIA.length)), await chaveDosAnexos());
+}
+
+export async function guardarAnexoDiario(uri: string): Promise<string> {
+  if (!nativo) return uri;
+  const origem = new File(uri);
+  const bytes = await lerBytes(uri);
+  if (jaGuardado(uri) && cifrado(bytes)) return uri;
+  const ext = origem.name.includes('.') ? origem.name.slice(origem.name.lastIndexOf('.')) : '';
+  const destino = new File(pastaAnexos(), `${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`);
+  const selado = await cifrarBytes(bytes);
+  try {
+    destino.write(selado);
+    return destino.uri;
+  } catch (erro) {
+    try {
+      if (destino.exists) destino.delete();
+    } catch {
+      // A cópia parcial só contém bytes cifrados.
+    }
+    throw erro;
   }
 }
 
@@ -167,19 +206,20 @@ export function useArquivoAberto(uri: string | null | undefined): string | null 
 }
 
 /** Apaga a pasta de anexos inteira ("Apagar tudo"). */
-export function apagarAnexos() {
+export async function apagarAnexos() {
   if (!nativo) return;
+  await migracao;
+  await Promise.allSettled(abertos.values());
   abertos.clear();
   copias.clear();
   for (const [pai, nome] of [
     [Paths.document, 'anexos'],
     [Paths.cache, 'abertos'],
   ] as const) {
-    try {
-      const d = new Directory(pai, nome);
-      if (d.exists) d.delete();
-    } catch {
-      // nada a apagar
-    }
+    const d = new Directory(pai, nome);
+    if (d.exists) d.delete();
   }
+  await chave;
+  await SecureStore.deleteItemAsync(CHAVE_SEGURA);
+  chave = null;
 }

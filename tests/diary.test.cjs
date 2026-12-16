@@ -40,6 +40,7 @@ test('a failed database open leaves existing data available after retry', async 
   const { lerMomentos } = load('../src/data/banco.ts', {
     '@react-native-async-storage/async-storage': { default: {} },
     'expo-crypto': {},
+    'expo-file-system': { File: class {} },
     'expo-secure-store': {
       async getItemAsync() {
         if (keyUnavailable) {
