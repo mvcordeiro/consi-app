@@ -42,6 +42,8 @@ class VigiaService : Service() {
   private var proximoLembrete = 0L
   /** O "liberado até" que já virou o ciclo do "Cuidar tempo" (para uma escolha nova sempre valer). */
   private var liberacaoAplicada = 0L
+  /** O intervalo (ms) do grupo em que o ciclo atual foi contado; mudou na Home = ciclo novo. */
+  private var intervaloDoCiclo = 0L
   private var ultimaPausa: Pair<String, Long>? = null
   private var inicios: Set<String> = emptySet()
   private var contagemNaNotificacao: Notificacoes.Contagem? = null
@@ -126,7 +128,12 @@ class VigiaService : Service() {
   }
 
   private fun verificar(agora: Long) {
-    if (!Uso.temAcesso(this)) return
+    if (!Uso.temAcesso(this)) {
+      // Sem o Acesso de uso não dá para saber o app na frente: nada de bolha nem contagem velha.
+      trocarPara(null, agora)
+      mostrarContagem(null, null, agora)
+      return
+    }
     // Janela deslizante: alguns Androids (Samsung) gravam os eventos com atraso de vários
     // segundos. O último app que veio para a frente nos últimos 30 s é o que está na frente;
     // sem eventos na janela, nada mudou.
@@ -205,9 +212,11 @@ class VigiaService : Service() {
     // Um tempo escolhido na pausa que ainda vale manda no ciclo: o ciclo guardado pode ser de
     // uma pausa anterior (ex.: 5 min) e não pode passar por cima da escolha nova (ex.: 30 min).
     val liberadoAte = prefs.liberadoAte(app)
+    intervaloDoCiclo = intervalo
     val ciclo = when {
       liberadoAte > agora -> liberadoAte.also { liberacaoAplicada = it }
-      guardado > agora && longe <= intervalo -> guardado
+      // Um ciclo guardado com um intervalo maior (mudado depois na Home) não passa do novo.
+      guardado > agora && longe <= intervalo -> minOf(guardado, agora + intervalo)
       else -> agora + intervalo
     }
     prefs.guardarCiclo(app, ciclo, agora)
@@ -242,7 +251,13 @@ class VigiaService : Service() {
    */
   private fun cuidarTempo(app: String, regra: Regra, agora: Long) {
     val intervalo = regra.intervaloMin * 60_000L
-    if (proximoLembrete == 0L) proximoLembrete = agora + intervalo
+    if (proximoLembrete == 0L || (intervalo != intervaloDoCiclo && prefs.liberadoAte(app) <= agora)) {
+      // Começo do ciclo, ou o intervalo do grupo mudou com o app na frente: conta o novo
+      // intervalo a partir de agora, sem manter o prazo antigo.
+      proximoLembrete = agora + intervalo
+      prefs.guardarCiclo(app, proximoLembrete, agora)
+    }
+    intervaloDoCiclo = intervalo
     // O tempo escolhido na pausa ("Quanto tempo você precisa?") adia o próximo lembrete para o
     // fim dele, e é ele que o timer mostra (antes seguia o intervalo do grupo).
     // Uma escolha nova sempre substitui a contagem anterior, mesmo quando é mais curta.
