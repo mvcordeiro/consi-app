@@ -3,7 +3,6 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { ImagemLocal } from '../ImagemLocal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { guardarArquivo } from '@/data/arquivos';
 import { useIdioma } from '@/i18n';
 import { radius, space, useTema } from '@/theme';
 
@@ -22,7 +21,7 @@ export async function escolherFoto(deOnde: 'camera' | 'galeria'): Promise<string
   } else {
     r = await ImagePicker.launchImageLibraryAsync(opcoes);
   }
-  return !r.canceled && r.assets[0] ? guardarArquivo(r.assets[0].uri) : null;
+  return !r.canceled && r.assets[0] ? r.assets[0].uri : null;
 }
 
 /** Foto anexada (Figma 760:6249): quadrado de 52 px, bg/raised, cantos de 12 px. */

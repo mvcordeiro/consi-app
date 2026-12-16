@@ -117,17 +117,6 @@ class ConsiPausaModule : Module() {
       reiniciarOuParar()
     }
 
-    // ─── Convite do piloto: notificação no dia 7 ────────────────────────────
-    Function("agendarConvitePiloto") { emMs: Double, titulo: String, texto: String ->
-      val p = prefs
-      p.conviteEm = emMs.toLong()
-      p.conviteTitulo = titulo
-      p.conviteTexto = texto
-      ConvitePiloto.agendar(context, emMs.toLong())
-    }
-
-    Function("cancelarConvitePiloto") { ConvitePiloto.cancelar(context) }
-
     // ─── Lembrete diário do Diário ──────────────────────────────────────────
     /** `dias`: bits de domingo (0) a sábado (6). `perguntas`: JSON com a lista de perguntas. */
     Function("definirLembreteDiario") { ligado: Boolean, hora: Int, minuto: Int, dias: Int, perguntas: String ->

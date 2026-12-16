@@ -48,8 +48,7 @@ type ModuloConsiPausa = {
   lembretesTelaLigados(): boolean;
   lembretesTelaMinutos(): number;
   definirLembretesTela(ligados: boolean, minutos: number): void;
-  /** Convite do piloto: notificação em `emMs` (epoch ms). Só existe a partir do APK versionCode 9. */
-  agendarConvitePiloto?(emMs: number, titulo: string, texto: string): void;
+  /** Remove notificações do piloto em APKs anteriores. */
   cancelarConvitePiloto?(): void;
   /** A partir do APK versionCode 12: */
   /** Lembrete diário de escrita (dias: bits de domingo = 0 a sábado = 6; perguntas em JSON). */

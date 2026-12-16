@@ -76,7 +76,7 @@ export function Sobre({ onAdmin }: { onAdmin?: () => void }) {
       <Ajuste
         titulo={tr('O que sai do celular')}
         icone="rede-mundial"
-        descricao={tr('O que você escreve em Sugestões e os seus votos, sem seu nome nem e-mail. No piloto, também quais telas e recursos você usa (nunca o que você escreve), ligado a um código aleatório. Dá para desligar em Privacidade e dados.')}
+        descricao={tr('O que você escreve em Sugestões e os seus votos, sem seu nome nem e-mail.')}
       />
 
       <Divisoria />
@@ -98,7 +98,6 @@ export function Sobre({ onAdmin }: { onAdmin?: () => void }) {
         </>
       ) : null}
 
-      {/* Por último (pedido do produto). O piloto saiu daqui: fica no rodapé da aba Ajustes. */}
       <Divisoria />
       <Ajuste
         titulo={tr('Código aberto')}

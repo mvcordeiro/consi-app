@@ -4,7 +4,6 @@ import { View } from 'react-native';
 
 import { Tela, useEspacoBarra } from '@/components';
 import { LinhaLink, ListaLinks } from '@/components/ajustes';
-import { RodapePiloto } from '@/components/ajustes/RodapePiloto';
 import { versaoDoApp } from '@/components/ajustes/Sobre';
 import { nuvemConfigurada } from '@/data/nuvem/cliente';
 import { souAdmin } from '@/data/nuvem/moderacao';
@@ -70,8 +69,6 @@ export default function Ajustes() {
         {__DEV__ || admin ? <LinhaLink titulo={t('ajustes.testes')} icone="martelo" descricao={t('ajustes.testesDesc')} onPress={() => ir('/ajustes/testes')} /> : null}
       </ListaLinks>
 
-      {/* Piloto: em que dia dos 7 a pessoa está e, depois, o formulário. */}
-      <RodapePiloto />
 
       {/* A barra de navegação flutua sobre o fim da página. */}
       <View style={{ height: espacoBarra }} />

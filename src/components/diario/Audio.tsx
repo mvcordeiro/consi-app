@@ -159,8 +159,8 @@ export function GravandoAudio({ segundos, onParar }: { segundos: number; onParar
  * Gravador do Diário (expo-audio). `iniciar` pede o microfone na primeira vez;
  * `parar` devolve o arquivo e a duração (ou null se nada foi gravado).
  */
-export function useGravador() {
-  const gravador = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, directory: 'document' } as typeof RecordingPresets.HIGH_QUALITY);
+export function useGravador({ guardarAoParar = true } = {}) {
+  const gravador = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, directory: guardarAoParar ? 'document' : 'cache' } as typeof RecordingPresets.HIGH_QUALITY);
   const estado = useAudioRecorderState(gravador, 250);
 
   const iniciar = async (): Promise<'ok' | 'sem-permissao' | 'erro'> => {
@@ -184,7 +184,9 @@ export function useGravador() {
     } catch {
       return null;
     }
-    return gravador.uri ? { uri: await guardarArquivo(gravador.uri), duracao: Math.max(1, duracao) } : null;
+    if (!gravador.uri) return null;
+    const uri = guardarAoParar ? await guardarArquivo(gravador.uri) : gravador.uri;
+    return { uri, duracao: Math.max(1, duracao) };
   };
 
   return { gravando: estado.isRecording, segundos: (estado.durationMillis ?? 0) / 1000, iniciar, parar };

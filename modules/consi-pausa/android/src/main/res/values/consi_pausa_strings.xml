@@ -5,8 +5,6 @@
   <string name="consi_pausa_canal_lembretes_desc">Avisos do Cuidar tempo e a pausa quando ela não pode abrir sozinha.</string>
   <string name="consi_pausa_canal_tela">Cuidado com o tempo de tela</string>
   <string name="consi_pausa_canal_tela_desc">Uma sugestão de pausa depois de muito tempo seguido no celular.</string>
-  <string name="consi_pausa_canal_piloto">Piloto de teste</string>
-  <string name="consi_pausa_canal_piloto_desc">O convite para contar como foi a semana de teste do Consi.</string>
   <string name="consi_pausa_canal_diario">Lembrete do Diário</string>
   <string name="consi_pausa_canal_diario_desc">Uma pergunta para escrever no Diário, nos dias e no horário que você escolheu.</string>
   <string name="consi_pausa_canal_atividades">Lembretes de atividades</string>
@@ -25,8 +23,6 @@
   <string name="consi_pausa_atividade_padrao">Sua atividade</string>
   <string name="consi_pausa_diario_titulo">Um minuto para o seu diário?</string>
   <string name="consi_pausa_diario_pergunta">Como foi o seu dia até aqui?</string>
-  <string name="consi_pausa_piloto_titulo">Como foi sua semana com o Consi?</string>
-  <string name="consi_pausa_piloto_texto">Conta como foi. Leva uns 6 minutos.</string>
   <string-array name="consi_pausa_sugestoes">
     <item>Ajuste a postura: ombros soltos e o celular mais perto da altura dos olhos.</item>
     <item>Olhe para algo bem longe por 20 segundos. Seus olhos agradecem.</item>

@@ -1,5 +1,5 @@
 import { useFonts } from 'expo-font';
-import { Stack, useSegments } from 'expo-router';
+import { Stack } from 'expo-router';
 
 import { migrarAnexos } from '@/data/arquivos';
 import * as SplashScreen from 'expo-splash-screen';
@@ -7,11 +7,9 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, type ReactNode } from 'react';
 
 import { AvisoNovaVersao } from '@/components/AvisoNovaVersao';
-import { AvisoPiloto } from '@/components/AvisoPiloto';
 import { AvisoLembreteDiario } from '@/components/diario/LembreteDiario';
-import { iniciarPiloto, registrar } from '@/data/piloto';
+import { ConsiPausa } from '../../modules/consi-pausa';
 import { useAparencia } from '@/data/aparencia';
-import { useAtualizarAoAbrir } from '@/data/atualizarAoAbrir';
 import { HobbiesProvider } from '@/data/hobbiesEstado';
 import { carregarHobbiesPersonalizados } from '@/data/hobbiesPersonalizados';
 import { useVigia } from '@/data/vigia';
@@ -60,8 +58,6 @@ function ComAparencia({ children }: { children: ReactNode }) {
 
 function Pilha() {
   const { cores, modo } = useTema();
-  // Atualização nova (OTA): aplica já na primeira abertura, sem esperar a próxima.
-  useAtualizarAoAbrir();
   // APK Android: regras dos grupos para o vigia nativo, que abre a pausa antes dos apps.
   useVigia();
   // APK Android: as emoções de hoje para os widgets da tela inicial.
@@ -72,14 +68,13 @@ function Pilha() {
   useEffect(() => {
     void migrarAnexos();
   }, []);
-  // Piloto: eventos de uso anônimos (qual tela abriu, sem conteúdo) e o convite do último dia.
   useEffect(() => {
-    iniciarPiloto();
+    try {
+      ConsiPausa?.cancelarConvitePiloto?.();
+    } catch {
+      // APK antigo sem acesso ao alarme.
+    }
   }, []);
-  const segmentos = useSegments().join('/');
-  useEffect(() => {
-    if (segmentos) registrar('tela', { rota: segmentos });
-  }, [segmentos]);
   return (
     <>
       <StatusBar style={modo === 'dark' ? 'light' : 'dark'} />
@@ -103,7 +98,6 @@ function Pilha() {
       </Stack>
       {/* APK fora da loja: avisa quando há um build nativo mais novo (o JS chega pelo expo-updates). */}
       <AvisoNovaVersao />
-      <AvisoPiloto />
       <AvisoLembreteDiario />
     </>
   );

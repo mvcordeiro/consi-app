@@ -1,3 +1,4 @@
+import { guardarAnexoDiario } from '@/data/arquivos';
 import { apagarEstado, gravarEstado, lerEstado } from '@/data/banco';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -68,7 +69,9 @@ export default function NovoMomento() {
   const respiro = Math.max(24, Math.round(height * 0.16) - Math.max(0, 900 - height) / 3);
   const params = useLocalSearchParams<{ em?: string; emocao?: string; data?: string; pergunta?: string; acao?: string }>();
   const [aviso, mostrarAviso] = useAviso({ comBarra: false });
-  const gravador = useGravador();
+  const gravador = useGravador({ guardarAoParar: false });
+  const salvandoAnexos = useRef(false);
+  const capturandoAnexo = useRef(false);
   const campo = useRef<TextInputInstance | null>(null);
 
   const existente = params.em ? momentoPorEm(params.em) : undefined;
@@ -163,14 +166,41 @@ export default function NovoMomento() {
     if (r === 'sem-permissao') mostrarAviso(t('diario.permissaoMicrofone'));
     else if (r === 'erro') mostrarAviso(t('diario.erroGravacao'));
   };
+  const anexar = async (anexo: Anexo) => {
+    try {
+      return { ...anexo, uri: await guardarAnexoDiario(anexo.uri) };
+    } catch {
+      mostrarAviso(t('diario.erroAnexo'));
+      return anexo;
+    }
+  };
   const pararAudio = async () => {
-    const a = await gravador.parar();
-    if (a) setAnexos((l) => [...l, { tipo: 'audio', uri: a.uri, duracao: a.duracao }]);
+    if (capturandoAnexo.current) return;
+    capturandoAnexo.current = true;
+    try {
+      const a = await gravador.parar();
+      if (!a) return;
+      const anexo = await anexar({ tipo: 'audio', uri: a.uri, duracao: a.duracao });
+      setAnexos((l) => [...l, anexo]);
+      return anexo;
+    } finally {
+      capturandoAnexo.current = false;
+    }
   };
   const adicionarFoto = async (deOnde: 'camera' | 'galeria') => {
+    if (capturandoAnexo.current || salvandoAnexos.current) return;
+    capturandoAnexo.current = true;
     setFolhaFoto(false);
-    const uri = await escolherFoto(deOnde);
-    if (uri) setAnexos((l) => [...l, { tipo: 'foto', uri }]);
+    try {
+      const uri = await escolherFoto(deOnde);
+      if (!uri) return;
+      const anexo = await anexar({ tipo: 'foto', uri });
+      setAnexos((l) => [...l, anexo]);
+    } catch {
+      mostrarAviso(t('diario.erroAnexo'));
+    } finally {
+      capturandoAnexo.current = false;
+    }
   };
   const remover = (a: Anexo) => setAnexos((l) => l.filter((x) => x !== a));
 
@@ -219,12 +249,31 @@ export default function NovoMomento() {
       return;
     }
     setPedirEmocao(false);
-    if (gravador.gravando) await pararAudio();
+    if (capturandoAnexo.current || salvandoAnexos.current) return;
+    salvandoAnexos.current = true;
+    const protegidos: Anexo[] = [];
+    try {
+      const gravado = gravador.gravando ? await pararAudio() : undefined;
+      if (gravador.gravando && !gravado) {
+        mostrarAviso(t('diario.erroGravacao'));
+        return;
+      }
+      for (const anexo of gravado ? [...anexos, gravado] : anexos) {
+        const seguro = { ...anexo, uri: await guardarAnexoDiario(anexo.uri) };
+        protegidos.push(seguro);
+        if (seguro.uri !== anexo.uri) setAnexos((l) => l.map((a) => a === anexo ? seguro : a));
+      }
+    } catch {
+      mostrarAviso(t('diario.erroAnexo'));
+      return;
+    } finally {
+      salvandoAnexos.current = false;
+    }
     const dados: Partial<Momento> = {
       id: escolhida,
       texto: texto.trim() ? texto : undefined,
       destaques: destaques.length ? destaques : undefined,
-      anexos: anexos.length ? anexos : undefined,
+      anexos: protegidos.length ? protegidos : undefined,
       marcadores: marcadores.length ? marcadores : undefined,
     };
     let em = quando;

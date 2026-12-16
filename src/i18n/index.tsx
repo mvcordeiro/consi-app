@@ -4,7 +4,6 @@ import { Platform } from 'react-native';
 
 import { ConsiPausa } from '../../modules/consi-pausa';
 import { atualizarIdiomaLembreteDiario } from '@/data/lembreteDiario';
-import { atualizarIdiomaConvitePiloto } from '@/data/piloto';
 import { definirPreferencias, usePreferencias } from '@/data/preferencias';
 import { definirIdiomaTrava } from '@/data/travaDiario';
 
@@ -50,7 +49,6 @@ export function IdiomaProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     atualizarIdiomaLembreteDiario(idioma);
-    atualizarIdiomaConvitePiloto(idioma);
     definirIdiomaTrava(idioma);
     ConsiPausa?.definirIdioma?.(idioma);
   }, [idioma]);

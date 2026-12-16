@@ -63,7 +63,6 @@ export default function Seguranca() {
           <Item rotulo={t('seguranca.sai2')}>{t('seguranca.sai2Desc')}</Item>
           <Item rotulo="Feedback">{t('seguranca.sai3Desc')}</Item>
           <Item rotulo={t('seguranca.sai4')}>{t('seguranca.sai4Desc')}</Item>
-          <Item rotulo={t('ajustes.dadosPiloto')}>{t('seguranca.sai5Desc')}</Item>
           <Item rotulo={t('seguranca.sai6')}>{t('seguranca.sai6Desc')}</Item>
         </Caixa>
         <Paragrafo>
