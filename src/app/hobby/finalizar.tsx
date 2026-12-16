@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -30,7 +30,7 @@ const ATRASO_MENSAGEM = 500;
  */
 export default function Finalizar() {
   const { cores } = useTema();
-  const { idioma } = useIdioma();
+  const { idioma, t } = useIdioma();
   const m = hobbyFormulario[idioma];
   const { id } = useLocalSearchParams<{ id?: string }>();
   const h = useHobbies();
@@ -39,26 +39,40 @@ export default function Finalizar() {
   const [pedirEmocao, setPedirEmocao] = useState(false);
   const [nota, setNota] = useState('');
   const [feito, setFeito] = useState(false);
+  const [erro, setErro] = useState(false);
+  const [salvando, setSalvando] = useState(false);
+  const emAndamento = useRef(false);
 
   if (!atividade) return null;
 
   const concluir = async () => {
+    if (emAndamento.current) return;
     const texto = nota.trim();
     if (texto && !emocao) {
       setPedirEmocao(true);
       return;
     }
-    const momento = emocao
-      ? await adicionarMomento({
-          id: emocao,
-          texto: texto || undefined,
-          origem: 'hobby',
-          pergunta: atividade.titulo,
-          marcadores: [hobbyInfo(atividade.hobby).nome],
-        }).catch(() => null)
-      : null;
-    h.finalizar(atividade.id, { emocao, nota, momentoEm: momento?.em });
-    setFeito(true);
+    emAndamento.current = true;
+    setSalvando(true);
+    setErro(false);
+    try {
+      const momento = emocao
+        ? await adicionarMomento({
+            id: emocao,
+            texto: texto || undefined,
+            origem: 'hobby',
+            pergunta: atividade.titulo,
+            marcadores: [hobbyInfo(atividade.hobby).nome],
+          })
+        : null;
+      h.finalizar(atividade.id, { emocao, nota, momentoEm: momento?.em });
+      setFeito(true);
+    } catch {
+      setErro(true);
+    } finally {
+      emAndamento.current = false;
+      setSalvando(false);
+    }
   };
 
   if (feito) {
@@ -125,7 +139,8 @@ export default function Finalizar() {
           </Aparecer>
         </ScrollView>
         <View style={styles.rodape}>
-          <Botao rotulo={m.concluir} corRotulo={cores.text['on-primary']} onPress={concluir} />
+          {erro && <Texto estilo="Texto/Pequeno" accessibilityLiveRegion="polite">{t('diario.erroSalvar')}</Texto>}
+          <Botao rotulo={m.concluir} corRotulo={cores.text['on-primary']} disabled={salvando} onPress={concluir} />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

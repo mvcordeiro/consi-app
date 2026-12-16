@@ -1,6 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import {
+  Alert,
   Animated,
   BackHandler,
   Easing,
@@ -201,8 +202,12 @@ export function HeroEmocoes({ nome, altura, alturaTopo, alturaTela: height, onAr
     onArrastando(false);
     // As etiquetas só são recarregadas na volta (useFocusEffect): atualizar agora mudaria o
     // layout da saudação e a ilustração pularia no momento em que a emoção chega na cabeça.
-    salvarEmocao(e.id);
-    setTimeout(() => onEscolher(e), 700);
+    Promise.all([salvarEmocao(e.id), new Promise((resolve) => setTimeout(resolve, 700))])
+      .then(() => onEscolher(e))
+      .catch(() => {
+        resetar();
+        Alert.alert(t('diario.erroSalvar'));
+      });
   };
 
   // Só mede fora do modo imersivo: na web o layout medido já inclui o translateY da descida.

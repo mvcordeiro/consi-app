@@ -54,34 +54,25 @@ async function chaveDoBanco() {
   return chave;
 }
 
-async function conectar() {
-  const db = await SQLite.openDatabaseAsync(NOME);
-  if (nativo) {
-    // Chave bruta de 256 bits em hexadecimal (sem derivação por senha).
-    await db.execAsync(`PRAGMA key = "x'${await chaveDoBanco()}'"`);
-    const cifra = await db.getFirstAsync<{ cipher_version: string }>('PRAGMA cipher_version');
-    if (!cifra && !__DEV__) console.warn('[banco] SQLCipher ausente: o banco não está criptografado.');
-  }
-  await db.execAsync('PRAGMA journal_mode = WAL');
-  // Lê algo de verdade: com a chave errada, o SQLCipher só reclama aqui.
-  await db.getFirstAsync('SELECT count(*) FROM sqlite_master');
-  return db;
-}
-
 async function abrir() {
-  let db: SQLite.SQLiteDatabase;
+  const db = await SQLite.openDatabaseAsync(NOME);
   try {
-    db = await conectar();
-  } catch (e) {
-    // Banco ilegível (chave perdida: ex. backup restaurado sem o Keystore). Sem a chave os
-    // dados não podem ser recuperados; começa um banco novo para o app não ficar travado.
-    console.warn('[banco] não abriu, recriando', e);
-    await SQLite.deleteDatabaseAsync(NOME).catch(() => {});
-    db = await conectar();
+    if (nativo) {
+      // Chave bruta de 256 bits em hexadecimal (sem derivação por senha).
+      await db.execAsync(`PRAGMA key = "x'${await chaveDoBanco()}'"`);
+      const cifra = await db.getFirstAsync<{ cipher_version: string }>('PRAGMA cipher_version');
+      if (!cifra && !__DEV__) console.warn('[banco] SQLCipher ausente: o banco não está criptografado.');
+    }
+    await db.execAsync('PRAGMA journal_mode = WAL');
+    // Lê algo de verdade: com a chave errada, o SQLCipher só reclama aqui.
+    await db.getFirstAsync('SELECT count(*) FROM sqlite_master');
+    await migrar(db);
+    await importarAsyncStorage(db);
+    return db;
+  } catch (erro) {
+    await db.closeAsync().catch(() => {});
+    throw erro;
   }
-  await migrar(db);
-  await importarAsyncStorage(db);
-  return db;
 }
 
 // ─── Esquema ────────────────────────────────────────────────────────────────

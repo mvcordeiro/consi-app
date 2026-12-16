@@ -110,10 +110,17 @@ export default function DiaAberto() {
   );
   const topoFolha = Animated.add(y, aberta ? alto : meio);
 
-  const apagar = (m: Momento) => {
+  const apagar = async (m: Momento) => {
     LayoutAnimation.configureNext(LayoutAnimation.create(duration.slow, 'easeInEaseOut', 'opacity'));
-    apagarMomento(m.em);
-    mostrarAviso(t('diario.apagado'), { rotulo: t('diario.desfazer'), onPress: () => restaurarMomento(m) });
+    try {
+      await apagarMomento(m.em);
+      mostrarAviso(t('diario.apagado'), {
+        rotulo: t('diario.desfazer'),
+        onPress: () => restaurarMomento(m).catch(() => mostrarAviso(t('diario.erroSalvar'))),
+      });
+    } catch {
+      mostrarAviso(t('diario.erroSalvar'));
+    }
   };
 
   return (

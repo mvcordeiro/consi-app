@@ -73,9 +73,15 @@ function Diario() {
     if (!m) return;
     const espera = setTimeout(() => {
       setAvisado(destaque);
-      mostrarAviso(t('diario.guardado'), m, () => {
-        apagarMomento(m.em);
-        mostrarAviso(t('diario.desfeito'), m, () => restaurarMomento(m));
+      mostrarAviso(t('diario.guardado'), m, async () => {
+        try {
+          await apagarMomento(m.em);
+          mostrarAviso(t('diario.desfeito'), m, () => {
+            restaurarMomento(m).catch(() => mostrarAviso(t('diario.erroSalvar'), m));
+          });
+        } catch {
+          mostrarAviso(t('diario.erroSalvar'), m);
+        }
       });
     }, 300);
     return () => clearTimeout(espera);

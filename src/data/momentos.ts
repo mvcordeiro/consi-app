@@ -87,52 +87,31 @@ function avisar() {
   ouvintes.forEach((f) => f());
 }
 
-/** Grava em fila, na ordem das mudanças. */
 let fila: Promise<unknown> = Promise.resolve();
-function gravar(antes: Momento[], depois: Momento[]) {
-  fila = fila.then(() => sincronizarMomentos(antes, depois)).catch(() => {
-    // sem banco, os momentos valem só enquanto o app estiver aberto
+
+function lerLista(): Promise<Momento[]> {
+  if (carregou) return Promise.resolve(lista);
+  carregando ??= (async () => {
+    const salvos = (await lerMomentos()).map(comIdAtual);
+    const limpar = (await lerEstado(CHAVE_SEMENTE).catch(() => null)) === '1';
+    const atuais = limpar ? salvos.filter((m) => !ehExemplo(m)) : salvos;
+    if (limpar) {
+      await sincronizarMomentos(salvos, atuais);
+      await gravarEstado(CHAVE_SEMENTE, 'removidos').catch(() => {});
+    }
+    lista = ordenar(atuais);
+    carregou = true;
+    avisar();
+    return lista;
+  })().finally(() => {
+    carregando = null;
   });
-  return fila;
+  return carregando;
 }
 
-/** Lê os momentos salvos (uma vez). */
+/** Lê os momentos para exibição. Uma leitura malsucedida pode ser tentada de novo. */
 export function carregarMomentos(): Promise<Momento[]> {
-  if (carregou) return Promise.resolve(lista);
-  if (!carregando) {
-    carregando = (async () => {
-      let salvos: Momento[] = [];
-      try {
-        salvos = await lerMomentos();
-      } catch {
-        salvos = [];
-      }
-      // Versões antigas gravavam momentos de exemplo na primeira abertura: tira-os uma vez.
-      let limpar = false;
-      try {
-        limpar = (await lerEstado(CHAVE_SEMENTE)) === '1';
-      } catch {
-        limpar = false;
-      }
-      const lidos = salvos;
-      if (limpar) {
-        salvos = salvos.filter((m) => !ehExemplo(m));
-        try {
-          await gravarEstado(CHAVE_SEMENTE, 'removidos');
-        } catch {
-          // tenta de novo na próxima abertura
-        }
-      }
-      // Ids de emoção anteriores ao #34 (medo, satisfeito…) são lidos com o id novo. O banco não
-      // é regravado só por isso: o momento ganha o id novo quando for editado.
-      lista = ordenar(salvos.map(comIdAtual));
-      carregou = true;
-      if (limpar) await gravar(lidos.map(comIdAtual), lista);
-      avisar();
-      return lista;
-    })();
-  }
-  return carregando;
+  return lerLista().catch(() => lista);
 }
 
 function comIdAtual(m: Momento): Momento {
@@ -140,13 +119,17 @@ function comIdAtual(m: Momento): Momento {
   return id === m.id ? m : { ...m, id };
 }
 
-async function mudar(f: (l: Momento[]) => Momento[]) {
-  await carregarMomentos();
-  const antes = lista;
-  lista = ordenar(f(lista));
-  avisar();
-  await gravar(antes, lista);
-  return lista;
+function mudar(f: (l: Momento[]) => Momento[]) {
+  const operacao = fila.then(async () => {
+    const antes = await lerLista();
+    const depois = ordenar(f(antes));
+    await sincronizarMomentos(antes, depois);
+    lista = depois;
+    avisar();
+    return depois;
+  });
+  fila = operacao.catch(() => {});
+  return operacao;
 }
 
 /** Todos os momentos, do mais recente para o mais antigo. Atualiza sozinho. */
@@ -168,13 +151,12 @@ export const momentoPorEm = (em?: number | string | null) => {
 };
 
 export async function adicionarMomento(m: Omit<Momento, 'em'> & { em?: number }): Promise<Momento> {
-  await carregarMomentos();
-  // o instante é o identificador: dois momentos no mesmo milissegundo ganham +1
   let em = m.em ?? Date.now();
-  while (lista.some((x) => x.em === em)) em += 1;
-  const novo: Momento = { ...m, em };
-  await mudar((l) => [novo, ...l]);
-  return novo;
+  const salvos = await mudar((l) => {
+    while (l.some((x) => x.em === em)) em += 1;
+    return [{ ...m, em }, ...l];
+  });
+  return salvos.find((x) => x.em === em)!;
 }
 
 /** Quando o horário de um momento muda, o instante antigo aponta para o novo. */
@@ -188,22 +170,29 @@ export function emAtual(em: number) {
 }
 
 /** Junta `mudancas` no momento `em`. Trocar `em` (outro horário) também é permitido. */
-export const atualizarMomento = (em: number, mudancas: Partial<Momento>) => {
-  if (mudancas.em && mudancas.em !== em) {
+export async function atualizarMomento(em: number, mudancas: Partial<Momento>) {
+  const salvos = await mudar((l) => {
+    if (!l.some((m) => m.em === em)) throw new Error('Momento não encontrado');
+    if (mudancas.em !== undefined && mudancas.em !== em && l.some((m) => m.em === mudancas.em)) {
+      throw new Error('Já existe um momento nesse horário');
+    }
+    return l.map((m) => (m.em === em ? { ...m, ...mudancas } : m));
+  });
+  if (mudancas.em !== undefined && mudancas.em !== em) {
     renomes.set(em, mudancas.em);
     renomes.delete(mudancas.em);
   }
-  return mudar((l) => l.map((m) => (m.em === em ? { ...m, ...mudancas } : m)));
-};
+  return salvos;
+}
 
 export const apagarMomento = (em: number) => mudar((l) => l.filter((m) => m.em !== em));
 
 /** Devolve um momento apagado (o "Desfazer"). */
-export const restaurarMomento = (m: Momento) => {
-  // voltou com o instante antigo: ele deixa de apontar para outro
+export async function restaurarMomento(m: Momento) {
+  const salvos = await mudar((l) => [...l.filter((x) => x.em !== m.em), m]);
   renomes.delete(m.em);
-  return mudar((l) => [...l.filter((x) => x.em !== m.em), m]);
-};
+  return salvos;
+}
 
 // ─── Datas ──────────────────────────────────────────────────────────────────
 export const DIAS_SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
