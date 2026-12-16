@@ -92,3 +92,27 @@ test('a failed diary save rejects and retry saves the same draft once', async ()
   assert.deepEqual(entries, [draft]);
 });
 
+
+test('a failed diary read is reported and a retry brings the moments back without restarting', async () => {
+  const failure = new Error('temporary read failure');
+  let rejectRead = true;
+  const saved = [{ em: 7, id: 'alegria', texto: 'Ainda aqui' }];
+  const { carregarMomentos, tentarLerDeNovo, useFalhaLeitura } = load('../src/data/momentos.ts', {
+    react: { useSyncExternalStore: (_subscribe, getSnapshot) => getSnapshot() },
+    './banco': {
+      async lerMomentos() {
+        if (rejectRead) throw failure;
+        return saved;
+      },
+      async lerEstado() { return null; },
+      async sincronizarMomentos() {},
+    },
+    './nomesEmocoes': { idEmocaoAtual: (id) => id },
+  });
+
+  assert.deepEqual(await carregarMomentos(), []);
+  assert.equal(useFalhaLeitura(), true);
+  rejectRead = false;
+  assert.deepEqual(await tentarLerDeNovo(), saved);
+  assert.equal(useFalhaLeitura(), false);
+});

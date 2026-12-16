@@ -78,6 +78,8 @@ const CHAVE_SEMENTE = 'consi:diario:exemplos';
 // ─── Armazenamento com aviso a quem estiver ouvindo ─────────────────────────
 let lista: Momento[] = [];
 let carregou = false;
+/** A última leitura falhou: a lista vazia não quer dizer Diário vazio. */
+let falhouLeitura = false;
 let carregando: Promise<Momento[]> | null = null;
 const ouvintes = new Set<() => void>();
 
@@ -101,9 +103,14 @@ function lerLista(): Promise<Momento[]> {
     }
     lista = ordenar(atuais);
     carregou = true;
+    falhouLeitura = false;
     avisar();
     return lista;
-  })().finally(() => {
+  })().catch((erro) => {
+    falhouLeitura = true;
+    avisar();
+    throw erro;
+  }).finally(() => {
     carregando = null;
   });
   return carregando;
@@ -144,6 +151,21 @@ export function useMomentos(): Momento[] {
     () => lista,
   );
 }
+
+/** true quando os momentos não puderam ser lidos. Atualiza sozinho. */
+export function useFalhaLeitura(): boolean {
+  return useSyncExternalStore(
+    (f) => {
+      ouvintes.add(f);
+      return () => ouvintes.delete(f);
+    },
+    () => falhouLeitura,
+    () => falhouLeitura,
+  );
+}
+
+/** Tenta ler os momentos de novo depois de uma falha. */
+export const tentarLerDeNovo = () => carregarMomentos();
 
 export const momentoPorEm = (em?: number | string | null) => {
   const n = Number(em);

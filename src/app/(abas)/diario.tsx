@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 're
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { Alternancia, Filtro, Folha, Icone, Texto, useEspacoBarra } from '@/components';
+import { Alternancia, Botao, Filtro, Folha, Icone, Texto, useEspacoBarra } from '@/components';
 import { Aparecer } from '@/components/animacao';
 import { ChevronDireita, ChevronEsquerda } from '@/components/diario/assets';
 import { useAvisoMomento } from '@/components/diario/AvisoMomento';
@@ -24,6 +24,8 @@ import {
   momentoPorEm,
   nomeMes,
   restaurarMomento,
+  tentarLerDeNovo,
+  useFalhaLeitura,
   useMomentos,
   type Momento,
 } from '@/data/momentos';
@@ -265,6 +267,7 @@ function Indice({
   const { cores } = useTema();
   const { idioma, t } = useIdioma();
   const espacoBarra = useEspacoBarra();
+  const falhouLeitura = useFalhaLeitura();
   const hoje = new Date();
   const esteMes = mes.ano === hoje.getFullYear() && mes.mes === hoje.getMonth();
   const dataMes = new Date(mes.ano, mes.mes, 1);
@@ -351,6 +354,13 @@ function Indice({
               ))}
             </View>
           ))
+        ) : falhouLeitura ? (
+          <View style={[styles.vazio, styles.erroLeitura]} accessibilityLiveRegion="polite">
+            <Texto estilo="Texto/Pequeno" cor={cores.text.secondary} style={styles.centro}>
+              {t('diario.erroLer')}
+            </Texto>
+            <Botao rotulo={t('diario.tentarDeNovo')} estilo="secundario" onPress={() => tentarLerDeNovo()} />
+          </View>
         ) : (
           <View style={styles.vazio}>
             <Texto estilo="Texto/Pequeno" cor={cores.text.tertiary} style={styles.centro}>
@@ -381,6 +391,7 @@ const styles = StyleSheet.create({
   setas: { flexDirection: 'row', gap: 10 },
   lista: { gap: 9 },
   vazio: { paddingVertical: space[40] },
+  erroLeitura: { gap: space[16] },
   registrar: {
     position: 'absolute',
     right: space[12],
