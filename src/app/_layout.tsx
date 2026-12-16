@@ -5,6 +5,7 @@ import { migrarAnexos } from '@/data/arquivos';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, type ReactNode } from 'react';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { AvisoNovaVersao } from '@/components/AvisoNovaVersao';
 import { AvisoLembreteDiario } from '@/components/diario/LembreteDiario';
@@ -40,13 +41,15 @@ export default function RootLayout() {
   if (!carregou && !erro) return null;
 
   return (
-    <IdiomaProvider>
-      <ComAparencia>
-        <HobbiesProvider>
-          <Pilha />
-        </HobbiesProvider>
-      </ComAparencia>
-    </IdiomaProvider>
+    <KeyboardProvider>
+      <IdiomaProvider>
+        <ComAparencia>
+          <HobbiesProvider>
+            <Pilha />
+          </HobbiesProvider>
+        </ComAparencia>
+      </IdiomaProvider>
+    </KeyboardProvider>
   );
 }
 
