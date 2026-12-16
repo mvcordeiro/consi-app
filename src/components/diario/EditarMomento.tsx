@@ -70,12 +70,14 @@ export function EditorMomento({
   marcadoresUsados,
   onFechar,
   onSalvar,
+  ocupado,
   onApagar,
 }: {
   momento: Momento;
   marcadoresUsados: Marcador[];
   /** Cancelar: diz se havia alterações (para a tela perguntar antes de descartar). */
   onFechar: (alterado: boolean) => void;
+  ocupado: boolean;
   onSalvar: (em: number, mudancas: Partial<Momento>) => void;
   onApagar: (m: Momento) => void;
 }) {
@@ -153,7 +155,7 @@ export function EditorMomento({
               </Texto>
             </Pressable>
             <Texto estilo="Títulos/Pequeno">{trad.editar}</Texto>
-            <Pressable onPress={salvar} hitSlop={10} accessibilityRole="button">
+            <Pressable onPress={salvar} disabled={ocupado} hitSlop={10} accessibilityRole="button">
               <Texto estilo="Texto/Botões e rótulos" cor={cores.text.accent}>
                 {trad.salvar}
               </Texto>

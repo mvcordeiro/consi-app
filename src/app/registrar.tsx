@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { Alert, View } from 'react-native';
 
 import { emocaoPorId, salvarEmocao } from '@/data/emocoes';
+import { useIdioma } from '@/i18n';
 import { useTema } from '@/theme';
 
 /** O mesmo link pode chegar duas vezes seguidas (o Android reentrega a intent): grava uma vez. */
@@ -17,6 +18,7 @@ let ultimo: { id: string; em: number } | null = null;
  */
 export default function Registrar() {
   const { cores } = useTema();
+  const { t } = useIdioma();
   const { emocao } = useLocalSearchParams<{ emocao?: string; origem?: string }>();
 
   useEffect(() => {
@@ -26,7 +28,16 @@ export default function Registrar() {
       const agora = Date.now();
       if (e && !(ultimo && ultimo.id === e.id && agora - ultimo.em < 5_000)) {
         ultimo = { id: e.id, em: agora };
-        await salvarEmocao(e.id, 'widget').catch(() => []);
+        try {
+          await salvarEmocao(e.id, 'widget');
+        } catch {
+          ultimo = null;
+          if (vivo) {
+            router.replace('/');
+            Alert.alert(t('diario.erroSalvar'));
+          }
+          return;
+        }
       }
       if (!vivo) return;
       router.replace('/');
@@ -35,7 +46,7 @@ export default function Registrar() {
     return () => {
       vivo = false;
     };
-  }, [emocao]);
+  }, [emocao, t]);
 
   return <View style={{ flex: 1, backgroundColor: cores.bg.base }} />;
 }

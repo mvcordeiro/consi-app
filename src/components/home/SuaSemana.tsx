@@ -166,7 +166,7 @@ export function SuaSemana({
   useNomesEmocoes();
   const [registros, setRegistros] = useState<RegistroEmocao[]>([]);
   // "Dessa vez não abro" na pausa (só leitura aqui).
-  const { idioma } = useIdioma();
+  const { idioma, t } = useIdioma();
   const texto = textos[idioma];
   const [resistencias, setResistencias] = useState<Resistencia[]>([]);
   // Check-in sendo editado (troca de emoção, pela folha).
@@ -174,22 +174,25 @@ export function SuaSemana({
   const [filtro, setFiltro] = useState<FiltroSemana>('tudo');
   const [mostrando, setMostrando] = useState(POR_VEZ);
 
-  const apagar = (r: RegistroEmocao) => {
+  const apagar = async (r: RegistroEmocao) => {
+    const registros = await apagarCheckin(r.em).catch(() => null);
+    if (!registros) return onAviso(t('diario.erroSalvar'));
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setRegistros((l) => l.filter((x) => x.em !== r.em));
-    apagarCheckin(r.em);
+    setRegistros(registros);
     onAviso(texto.apagado, {
       rotulo: texto.desfazer,
       onPress: () => {
         LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-        restaurarCheckin(r).then(setRegistros);
+        restaurarCheckin(r).then(setRegistros).catch(() => onAviso(t('diario.erroSalvar')));
       },
     });
   };
 
-  const trocarEmocao = (id: string) => {
+  const trocarEmocao = async (id: string) => {
     if (!editando) return;
-    editarCheckin(editando.em, id).then(setRegistros);
+    const registros = await editarCheckin(editando.em, id).catch(() => null);
+    if (!registros) return onAviso(t('diario.erroSalvar'));
+    setRegistros(registros);
     setEditando(null);
     const emocao = emocaoPorId(id);
     onAviso(`${texto.atualizado} · ${emocao ? nomeDaEmocaoNoIdioma(emocao, idioma) : ''}`);

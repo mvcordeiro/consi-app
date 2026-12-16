@@ -36,7 +36,6 @@ import {
   type Anexo,
   type Destaque,
   type Marcador,
-  type Momento,
 } from '@/data/momentos';
 import { nomeDaEmocaoNoIdioma } from '@/data/nomesEmocoesTextos';
 import { useIdioma } from '@/i18n';
@@ -92,46 +91,57 @@ export default function NovoMomento() {
   const [marcadores] = useState<Marcador[]>(existente?.marcadores ?? []);
   const [escrevendo, setEscrevendo] = useState(false);
   const [versaoSalva, setVersaoSalva] = useState('');
+  const [rascunhoLido, setRascunhoLido] = useState(!!params.emocao);
   const [folhaFoto, setFolhaFoto] = useState(false);
   const [sair, setSair] = useState(false);
   const [foto, setFoto] = useState<string | null>(null);
   const [pedirEmocao, setPedirEmocao] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+  const salvando = useRef(false);
+  const tinhaRascunho = useRef(false);
+  const timerRascunho = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const filaRascunho = useRef<Promise<void>>(Promise.resolve());
   const [recolher] = useState(() => new Animated.Value(0));
 
   const emocaoAtual = emocaoPorId(emocao);
   const nomeEmocao = emocaoAtual ? nomeDaEmocaoNoIdioma(emocaoAtual, idioma) : undefined;
   const temConteudo = !!texto.trim() || anexos.length > 0;
-  const rascunhavel = !existente;
+  const rascunhavel = !params.em;
 
   // Rascunho: um novo momento sem guardar volta quando a pessoa abrir outro.
   useEffect(() => {
     if (!rascunhavel || params.emocao) return;
+    let vivo = true;
     lerEstado(CHAVE_RASCUNHO)
       .then((bruto) => {
-        if (!bruto) return;
+        if (!vivo || !bruto) return;
         const r = JSON.parse(bruto) as Rascunho;
         if (!r.texto && !r.anexos.length) return;
+        tinhaRascunho.current = true;
         setEmocao((e) => e ?? r.id);
         setTexto(r.texto);
         setDestaques(r.destaques);
         setAnexos(r.anexos);
         mostrarAviso(t('diario.rascunhoVoltou'));
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => { if (vivo) setRascunhoLido(true); });
+    return () => { vivo = false; };
   }, [rascunhavel, params.emocao, mostrarAviso, t]);
 
   // Grava o rascunho 600 ms depois da última mudança; "salvo" aparece quando o gravado é o atual.
   const versao = JSON.stringify({ id: emocao, texto, destaques, anexos } satisfies Rascunho);
   const salvo = versaoSalva === versao;
   useEffect(() => {
-    if (!rascunhavel) return;
-    const t = setTimeout(() => {
-      gravarEstado(CHAVE_RASCUNHO, versao)
+    if (!rascunhavel || !rascunhoLido || (!temConteudo && !tinhaRascunho.current)) return;
+    tinhaRascunho.current = temConteudo;
+    timerRascunho.current = setTimeout(() => {
+      filaRascunho.current = filaRascunho.current.then(() => gravarEstado(CHAVE_RASCUNHO, versao))
         .then(() => setVersaoSalva(versao))
         .catch(() => {});
     }, 600);
-    return () => clearTimeout(t);
-  }, [rascunhavel, versao]);
+    return () => clearTimeout(timerRascunho.current);
+  }, [rascunhavel, rascunhoLido, temConteudo, versao]);
 
   // O momento existente pode ainda não estar carregado (abrindo direto da pausa).
   useEffect(() => {
@@ -190,6 +200,7 @@ export default function NovoMomento() {
     router.back();
   };
   const pedirParaSair = () => {
+    if (salvando.current) return true;
     if (temConteudo && rascunhavel) setSair(true);
     else fechar();
     return true;
@@ -206,45 +217,65 @@ export default function NovoMomento() {
   });
 
   const descartar = () => {
-    apagarEstado(CHAVE_RASCUNHO).catch(() => {});
+    clearTimeout(timerRascunho.current);
+    void filaRascunho.current.then(() => apagarEstado(CHAVE_RASCUNHO)).catch(() => {});
     setSair(false);
     fechar();
   };
 
   // Dá para escrever antes de escolher a emoção; ela só é pedida na hora de guardar.
   const guardar = async (escolhida = emocao) => {
+    if (salvando.current) return;
     if (!escolhida) {
       Keyboard.dismiss();
       setPedirEmocao(true);
       return;
     }
     setPedirEmocao(false);
-    if (gravador.gravando) await pararAudio();
-    const dados: Partial<Momento> = {
-      id: escolhida,
-      texto: texto.trim() ? texto : undefined,
-      destaques: destaques.length ? destaques : undefined,
-      anexos: anexos.length ? anexos : undefined,
-      marcadores: marcadores.length ? marcadores : undefined,
-    };
+    salvando.current = true;
+    setGuardando(true);
     let em = quando;
-    if (existente || params.em) {
-      const antes = momentoPorEm(params.em);
-      await atualizarMomento(Number(params.em), {
-        ...dados,
-        editadoEm: antes?.texto !== dados.texto ? Date.now() : antes?.editadoEm,
-      });
-      em = Number(params.em);
-    } else {
-      // Escrito a partir de uma pergunta da Página de hoje: a pergunta vai junto com o momento.
-      const m = await adicionarMomento({
-        ...(dados as Omit<Momento, 'em'>),
-        em: quando,
-        origem: 'diario',
-        pergunta: params.pergunta || undefined,
-      });
-      em = m.em;
-      apagarEstado(CHAVE_RASCUNHO).catch(() => {});
+    try {
+      let anexosParaSalvar = anexos;
+      if (gravador.gravando) {
+        const a = await gravador.parar();
+        if (a) {
+          anexosParaSalvar = [...anexos, { tipo: 'audio', uri: a.uri, duracao: a.duracao }];
+          setAnexos(anexosParaSalvar);
+        }
+      }
+      const dados = {
+        id: escolhida,
+        texto: texto.trim() ? texto : undefined,
+        destaques: destaques.length ? destaques : undefined,
+        anexos: anexosParaSalvar.length ? anexosParaSalvar : undefined,
+        marcadores: marcadores.length ? marcadores : undefined,
+      };
+      if (params.em) {
+        em = Number(params.em);
+        const antes = momentoPorEm(em);
+        await atualizarMomento(em, {
+          ...dados,
+          editadoEm: antes?.texto !== dados.texto ? Date.now() : antes?.editadoEm,
+        });
+      } else {
+        const m = await adicionarMomento({
+          ...dados,
+          em: quando,
+          origem: 'diario',
+          pergunta: params.pergunta || undefined,
+        });
+        em = m.em;
+        clearTimeout(timerRascunho.current);
+        await filaRascunho.current;
+        await apagarEstado(CHAVE_RASCUNHO).catch(() => {});
+      }
+    } catch {
+      mostrarAviso(t('diario.erroSalvar'));
+      return;
+    } finally {
+      salvando.current = false;
+      setGuardando(false);
     }
     // Novo, Home ou Pausa: fecha tudo por cima das abas e volta para a tela principal do
     // Diário (na visão escolhida, lista ou linha do tempo), com o aviso "Momento guardado".
@@ -403,7 +434,7 @@ export default function NovoMomento() {
           </View>
         ) : (
           <View style={styles.rodape}>
-            <Botao rotulo={t('diario.guardar')} disabled={!emocao && !temConteudo} onPress={() => guardar()} />
+            <Botao rotulo={t('diario.guardar')} disabled={guardando || (!emocao && !temConteudo)} onPress={() => guardar()} />
           </View>
         )}
       </KeyboardAvoidingView>
@@ -430,7 +461,16 @@ export default function NovoMomento() {
             rotulo={t('diario.sairDepois')}
             estilo="secundario"
             apagado
-            onPress={() => {
+            onPress={async () => {
+              clearTimeout(timerRascunho.current);
+              try {
+                await filaRascunho.current;
+                await gravarEstado(CHAVE_RASCUNHO, versao);
+              } catch {
+                setSair(false);
+                mostrarAviso(t('diario.erroSalvar'));
+                return;
+              }
               setSair(false);
               fechar();
             }}

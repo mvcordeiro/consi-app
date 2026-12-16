@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
+  Alert,
   Animated,
   BackHandler,
   Easing,
@@ -342,16 +343,17 @@ export default function Pausa() {
     setSoltou(true);
     setArrastando(false);
     const registro = resistenciaEm.current;
-    salvarEmocao(e.id, 'pausa').then((hoje) => {
+    Promise.all([salvarEmocao(e.id, 'pausa'), new Promise((resolve) => setTimeout(resolve, 700))]).then(([hoje]) => {
       const em = hoje[0]?.em ?? null;
       setMomentoEm(em);
       // Check-in depois do "não abro": vira "não abriu … e se sentiu X".
       if (registro) registro.then((r) => ligarCheckin(r, em));
-    });
-    setTimeout(() => {
       setEmocao(e);
       setEtapa('emocao');
-    }, 700);
+    }).catch(() => {
+      setSoltou(false);
+      Alert.alert(t('diario.erroSalvar'));
+    });
   };
 
   const voltarDaEmocao = useCallback(() => {
