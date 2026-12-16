@@ -1,6 +1,7 @@
 import { useFocusEffect, usePathname } from 'expo-router';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { space as espaco, spaceFixo as space, useTema } from '@/theme';
